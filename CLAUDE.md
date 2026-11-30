@@ -24,7 +24,7 @@ entienda el método y contacte (WhatsApp/Instagram/formulario).
 4. **Sobre Dani** — foto + texto ("soy experto en corredores").
 5. **5 pilares** — el enfoque (título fijo a la izquierda + lista con divisores).
 6. **Cita** a pantalla completa.
-7. **Planes** — 3 tarjetas (¿Encajas en RCD? · Readaptación Completa · Vuelta a Competir).
+7. **Programa RCD** — programa único (3 meses, precio individualizado, no se muestra) precedido del paso gratis "¿Encajas en RCD?" (valoración/videollamada).
 8. **Contacto** — WhatsApp + Instagram + formulario (el formulario abre WhatsApp con el mensaje).
 
 ## Marca
