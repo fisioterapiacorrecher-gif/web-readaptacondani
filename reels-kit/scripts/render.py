@@ -90,6 +90,19 @@ def look(f,t):
             g=np.clip((Y-0.45)*L.get("contrast",1.15)+0.45,0,1)*(1-L.get("vignette",0.22)*VIG)
             return f*(1-m)+np.repeat(g,3,2)*m
     return f
+ENF=E.get("enfasis",[])   # énfasis: resplandor coral en los bordes que late en cada golpe [{"st","en","pulses":[...],"fuerza":0.5}]
+EDGE=np.clip((VIG-0.35)/0.9,0,1)**1.4
+CORAL_HLG=to_hlg(np.array([[[1.0,0.204,0.204]]],np.float32),0.30)
+def enfasis(f,t):
+    for G in ENF:
+        if G["st"]-0.2<=t<G["en"]+0.3:
+            env=max(0.0,min(1.0,(t-G["st"]+0.2)/0.2,(G["en"]+0.3-t)/0.3))
+            ps=[p for p in G.get("pulses",[]) if p<=t]
+            beat=math.exp(-(t-ps[-1])/0.35) if ps else 0.0
+            a=(G.get("base",0.35)+0.65*beat)*env*G.get("fuerza",0.55)
+            f=f*(1-EDGE*a)+CORAL_HLG*(EDGE*a)
+    return f
+import math
 def blurbg(f,amt):
     small=cv2.resize(f,(W//8,H//8),interpolation=cv2.INTER_AREA); small=cv2.GaussianBlur(small,(0,0),5)
     bl=cv2.resize(small,(W,H),interpolation=cv2.INTER_LINEAR)*0.62
@@ -145,6 +158,7 @@ for i in range(NF):
     for CB in BRS:
         if CB.get("card") and CB["st"]<=t<CB["en"]: f=card(f,CB,t)
     f=look(f,t)
+    if ENF: f=enfasis(f,t)
     kd=keydark(t)
     if kd.max()>0: f=f*(1-kd[:,None,None])
     for st,en,im,ccy,csc in cards:
@@ -156,6 +170,7 @@ for i in range(NF):
     for G in GR:
         if G["st"]<=t<=G["en"]:
             if G.get("blur",True): f=blurbg(f,max(0,min(1,(t-G["st"])/0.2,(G["en"]-t)/0.2)))
+            if "cy" in G: G["_mod"].CY=G["cy"]   # altura propia de esta animación (p. ej. iconos sobre el pecho, sin tapar la cara)
             g=G["_mod"].draw(t,G.get("scene",""),G["st"],G["en"],G.get("pulses",[]),G.get("broken",[]))
             IR=G.get("iris")   # transición: la animación se abre en círculo desde un punto (p. ej. el agujero de la camilla)
             if g is not None and IR and t<G["st"]+IR["d"]:

@@ -221,6 +221,15 @@ palabras destacadas, demasiados sonidos y demasiados zooms a la vez. Lo que apro
 | `anim_carga.py` | barras que crecen + flecha menta que sube | "aumenta la capacidad de carga del tendón" |
 | `animacion_estabilidad.py` | `eje`: modelo anatómico de frente (silueta de `assets/modelo_frontal.png`, la lámina de Dani) con CADERA → RODILLA → PIE que se encienden y se unen · `cintilla`: zoom-out desde la cintilla iliotibial hasta la pierna entera con dolor en la cara externa de la rodilla · (`fisio`, `correr`, `fuerza`: personas planas, sustituidas por vídeos reales) | «La clave para recuperar tu cintilla» |
 
+| `anim_verdad.py` | rótulo de capítulo: número en círculo coral + título en 2-3 líneas (`"@1340;1\|NO SIRVEN LOS\|*TRATAMIENTOS\|*PASIVOS"`, `*` = línea coral) | «3 verdades difíciles de asumir»: marca dónde empieza cada punto |
+| `anim_pastilla.py` | cápsula + jeringa (`PASTILLA\|INFILTRACIÓN`) o electrodo (`PASTILLA\|TERAPIA`) que se tachan | "no vas a encontrar ninguna pastilla ni ninguna infiltración" |
+| `anim_flechas.py` | flecha menta ↑ (MEJOR) y coral ↓ (PEOR) que se balancean | "habrá días que mejores, habrá días que te duela" |
+| `anim_guias.py` | tres guías/artículos en abanico + sello coral con ✓ | "lo que recomiendan todas las guías científicas" |
+
+**Versión chill** («3 verdades», dic 2026): iconos **sobre el pecho** (`"cy": 1280` en el gráfico) y **sin desenfoque**
+(`"blur": false`) para que se le vea la cara; rótulos de capítulo a `@1340`. Énfasis de una frase clave
+(`"enfasis"`: resplandor coral en los bordes que late en cada verbo) + empuje de zoom en escalera (`S` 1.02→1.09→1.16→1.24).
+
 Para una idea nueva, crea un módulo con `anim_base.py` (canvas ×2, `to_full`, `fade_io`, easings, colores) y ponlo
 en `graphics` con `"module"`. Ideas que encajan: sol-luna (paso de días), reloj, carga/peso, fibras que se ordenan.
 
@@ -232,6 +241,7 @@ en `graphics` con `"module"`. Ideas que encajan: sol-luna (paso de días), reloj
 - `keys[]`: `st, en, lines[[texto,t,rojo,px]], y, glow:"red", sfx_in, sfx_out, sfx[[nombre,offset,ganancia]], keep_subs`.
 - `graphics[]`: `module, st, en, scene, pulses, blur, hide_subs, sfx_in, sfx_out, sfx[[nombre,t_abs,ganancia]]`.
 - `broll`: `st, en, offset, path, hdr, dark, zoom` (un objeto o una **lista** de varios clips) · `looks[]`: `st, en, fade_in, fade_out, contrast, vignette`.
+- `graphics[].cy`: altura propia de una animación · `enfasis[]`: `st, en, pulses, fuerza, base` (bordes coral que laten)
 - `zoom[]`: `[t, desde, hasta, "L"|"S"|"P"]` · `salida_gain` · `graphic_cy` · sin `outro` = sin @.
 - `sfx[]` (raíz): `[nombre, t_abs, ganancia]` efectos sueltos sobre una frase sin texto (trombón en "no ves la luz").
 - `sombra_suave: true` (sombra de título/textos más discreta, la pidió Dani) · `keydark` (oscurecido tras los textos, 0.10).

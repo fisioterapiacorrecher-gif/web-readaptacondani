@@ -1,0 +1,350 @@
+{
+ "END": 40.5,
+ "video": "ENTRADA/video.mov",
+ "video_end": 40.5,
+ "graphic_cy": 920,
+ "salida_gain": 0.5,
+ "sombra_suave": true,
+ "keydark": 0.1,
+ "hook": {
+  "y0": 760,
+  "lh": 130,
+  "size": 142,
+  "end": 2.62,
+  "sfx_in": null,
+  "sfx_out": null,
+  "lines": [
+   [
+    "LAS 3",
+    0.72,
+    false
+   ],
+   [
+    "VERDADES",
+    1.07,
+    true
+   ],
+   [
+    "MÁS DIFÍCILES",
+    1.5,
+    false
+   ],
+   [
+    "DE ASUMIR",
+    2.13,
+    false
+   ]
+  ]
+ },
+ "keys": [
+  {
+   "st": 12.12,
+   "en": 12.93,
+   "lines": [
+    [
+     "ACTUAR",
+     12.12,
+     true,
+     140
+    ]
+   ],
+   "sfx_out": null,
+   "sfx_in": "golpe_largo"
+  },
+  {
+   "st": 12.95,
+   "en": 14.8,
+   "lines": [
+    [
+     "GESTIONAR",
+     12.95,
+     false,
+     140
+    ],
+    [
+     "LA CARGA",
+     13.42,
+     true,
+     140
+    ]
+   ],
+   "sfx_out": null,
+   "sfx_in": "golpe_largo"
+  },
+  {
+   "st": 15.49,
+   "en": 16.9,
+   "lines": [
+    [
+     "IMPLICARTE",
+     15.49,
+     true,
+     140
+    ]
+   ],
+   "sfx_out": null,
+   "sfx_in": "golpe_largo"
+  },
+  {
+   "st": 35.92,
+   "en": 36.62,
+   "lines": [
+    [
+     "FORMA",
+     35.92,
+     false,
+     140
+    ],
+    [
+     "ACTIVA",
+     36.14,
+     true,
+     140
+    ]
+   ],
+   "sfx_out": null,
+   "sfx_in": null,
+   "sfx": [
+    [
+     "eureka",
+     0.0,
+     2.6
+    ]
+   ]
+  }
+ ],
+ "cards": [],
+ "graphics": [
+  {
+   "module": "anim_verdad",
+   "st": 4.24,
+   "en": 6.0,
+   "scene": "@1340;1|NO SIRVEN LOS|*TRATAMIENTOS|*PASIVOS",
+   "blur": false,
+   "hide_subs": true,
+   "sfx_in": "golpe",
+   "sfx_out": null
+  },
+  {
+   "module": "anim_pastilla",
+   "st": 7.15,
+   "en": 11.45,
+   "cy": 1280,
+   "scene": "PASTILLA|INFILTRACIÓN",
+   "pulses": [
+    7.22,
+    8.28
+   ],
+   "blur": false,
+   "hide_subs": true,
+   "sfx_in": null,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "entrada",
+     7.22
+    ],
+    [
+     "error",
+     8.6,
+     1.0
+    ]
+   ]
+  },
+  {
+   "module": "anim_verdad",
+   "st": 16.93,
+   "en": 18.66,
+   "scene": "@1340;2|NO VA A SER|*LINEAL",
+   "blur": false,
+   "hide_subs": true,
+   "sfx_in": "golpe",
+   "sfx_out": null
+  },
+  {
+   "module": "anim_flechas",
+   "st": 19.0,
+   "en": 21.05,
+   "cy": 1280,
+   "scene": "MEJOR|PEOR",
+   "pulses": [
+    19.03,
+    20.05
+   ],
+   "blur": false,
+   "hide_subs": true,
+   "sfx_in": null,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "entrada",
+     19.03
+    ],
+    [
+     "entrada",
+     20.05
+    ]
+   ]
+  },
+  {
+   "module": "anim_verdad",
+   "st": 26.73,
+   "en": 28.7,
+   "scene": "@1340;3|CÉNTRATE EN|TRABAJAR EL TENDÓN|*DE FORMA ACTIVA",
+   "blur": false,
+   "hide_subs": true,
+   "sfx_in": "golpe",
+   "sfx_out": null
+  },
+  {
+   "module": "anim_guias",
+   "st": 38.28,
+   "en": 41.5,
+   "cy": 1300,
+   "scene": "GUÍAS CIENTÍFICAS",
+   "pulses": [
+    38.3,
+    39.55
+   ],
+   "blur": false,
+   "hide_subs": true,
+   "sfx_in": null,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "entrada",
+     38.3
+    ],
+    [
+     "ding",
+     39.6,
+     1.2
+    ]
+   ]
+  }
+ ],
+ "enfasis": [
+  {
+   "st": 12.05,
+   "en": 16.85,
+   "pulses": [
+    12.12,
+    12.95,
+    15.49
+   ],
+   "fuerza": 0.5,
+   "base": 0.3
+  }
+ ],
+ "zoom": [
+  [
+   0.0,
+   1.0,
+   1.04,
+   "L"
+  ],
+  [
+   2.62,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   4.24,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   6.01,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   7.79,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   11.53,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   12.12,
+   1.02,
+   1.09,
+   "S"
+  ],
+  [
+   12.95,
+   1.09,
+   1.16,
+   "S"
+  ],
+  [
+   15.49,
+   1.16,
+   1.24,
+   "S"
+  ],
+  [
+   16.93,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   19.0,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   21.11,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   23.32,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   26.73,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   30.05,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   33.01,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   35.92,
+   1.07,
+   1.12,
+   "S"
+  ],
+  [
+   36.64,
+   1.0,
+   1.02,
+   "L"
+  ]
+ ],
+ "sfx": []
+}
