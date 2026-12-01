@@ -41,7 +41,7 @@ def dolor(g,px,py,k,u,rays=True,r0=62):
 # ------------------------------------------------------------------ varias
 def varias(t,t0,t1,pulses):
     A=fade_io(t,t0,t1)
-    INF.T.FONT=FONT; INF.T.CY=CY; INF.T.OY=OY
+    INF.T.FONT=FONT; INF.T.CY=CY; INF.T.OY=CY-450
     base=INF.T.draw(t,'A',t0,t1,[],[])
     if base is None: return None
     LX=INF.LX
@@ -274,7 +274,11 @@ def mensaje(t,t0,t1,pulses):
 
 def draw(t,scene,t0,t1,pulses,broken):
     if t<t0 or t>t1: return None
-    if scene=="varias": return varias(t,t0,t1,pulses)
+    if scene=="varias":   # las jeringas suben mucho: la escena va 170 px más abajo para no tocar el texto de arriba
+        global CY
+        c0=CY; CY=c0+170
+        try: return varias(t,t0,t1,pulses)
+        finally: CY=c0
     if scene=="fibras": return fibras(t,t0,t1,pulses)
     if scene=="esconder": return esconder(t,t0,t1,pulses)
     if scene=="mensaje": return mensaje(t,t0,t1,pulses)
