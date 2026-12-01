@@ -316,3 +316,4 @@ a.btn { text-decoration: none; color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .vid:active, .vid-tec:active { transform: none; } }
 .instalar-cod { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
 .instalar-cod b.num { font-size: 22px; letter-spacing: .12em; }
+html, .qsheet, .sheet { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }

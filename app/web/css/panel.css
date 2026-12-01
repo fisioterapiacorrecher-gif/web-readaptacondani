@@ -295,3 +295,7 @@ a.btn.btn-primary { color: var(--black); }
   .task:active, .pt:active, .btn:active, .act:active { transform: none; }
   .toast { transition: opacity .2s var(--ease); transform: translate(-50%, 0); }
 }
+/* Las etiquetas ocultas (.sr) se colocan dentro de su zona: si no, alargan la página y sale una segunda barra en Windows */
+.side, .main { position: relative; }
+/* Barras de desplazamiento finas y del color de la app (Windows las pone gruesas y grises) */
+.side, .main, .az-cuerpo, .az-der, .modal, .tbl-wrap { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
