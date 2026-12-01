@@ -99,7 +99,7 @@
 
   /* ---------- Aviso breve ---------- */
   let tt;
-  function toast(m) { const t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
+  function toast(m) { const t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), Math.min(6000, 2600 + String(m).length * 30)); }
 
   /* ---------- Gráficas SVG (misma escala para marcas, rejilla y etiquetas) ---------- */
   const W = 340, H = 150, L = 34, R = 12, T = 16, B = 24;

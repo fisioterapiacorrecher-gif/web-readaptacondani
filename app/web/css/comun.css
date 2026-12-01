@@ -330,3 +330,5 @@ body.az-abierto { overflow: hidden; }
 .az-sync .btn { justify-self: start; }
 .az-comp-res { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 @media (prefers-reduced-motion: reduce) { .az-b:active, .vp-celda:not([disabled]):active { transform: none; } }
+/* Avisos largos: se parten en varias líneas y nunca se salen de la pantalla */
+.toast { white-space: normal !important; width: max-content; max-width: min(420px, calc(100% - 32px)); text-align: center; line-height: 1.35; border-radius: 16px !important; text-wrap: balance; }
