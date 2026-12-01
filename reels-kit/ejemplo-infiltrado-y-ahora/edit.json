@@ -1,0 +1,412 @@
+{
+ "END": 40.4,
+ "video": "ENTRADA/infiltrado.mov",
+ "video_end": 40.4,
+ "graphic_cy": 920,
+ "zoom_cy": 620,
+ "salida_gain": 0.5,
+ "sombra_suave": true,
+ "keydark": 0.1,
+ "hook": {
+  "y0": 760,
+  "lh": 132,
+  "size": 140,
+  "end": 2.13,
+  "sfx_in": null,
+  "sfx_out": null,
+  "lines": [
+   [
+    "SI TE ACABAS",
+    0.18,
+    false
+   ],
+   [
+    "DE INFILTRAR",
+    0.72,
+    true
+   ],
+   [
+    "O TE LO ESTÁS",
+    1.14,
+    false
+   ],
+   [
+    "PLANTEANDO",
+    1.68,
+    true
+   ]
+  ]
+ },
+ "keys": [
+  {
+   "st": 6.72,
+   "en": 9.32,
+   "lines": [
+    [
+     "UNA O VARIAS",
+     6.72,
+     false,
+     140
+    ],
+    [
+     "INFILTRACIONES",
+     7.59,
+     false,
+     139
+    ]
+   ],
+   "y": 420,
+   "glow": "red",
+   "sfx_in": null,
+   "sfx_out": null
+  },
+  {
+   "st": 10.8,
+   "en": 11.4,
+   "lines": [
+    [
+     "MISMO PUNTO",
+     10.8,
+     true,
+     140
+    ]
+   ],
+   "sfx_in": null,
+   "sfx_out": null
+  },
+  {
+   "st": 13.91,
+   "en": 14.6,
+   "lines": [
+    [
+     "NINGUNO",
+     13.91,
+     true,
+     140
+    ]
+   ],
+   "sfx_in": "error",
+   "sfx_out": null
+  },
+  {
+   "st": 19.26,
+   "en": 20.4,
+   "lines": [
+    [
+     "REALMENTE",
+     19.26,
+     false,
+     140
+    ],
+    [
+     "IMPORTA",
+     19.75,
+     true,
+     140
+    ]
+   ],
+   "sfx_in": null
+  },
+  {
+   "st": 21.75,
+   "en": 23.19,
+   "lines": [
+    [
+     "CORRER",
+     22.21,
+     false,
+     140
+    ],
+    [
+     "SIN DOLOR",
+     22.39,
+     false,
+     140
+    ]
+   ],
+   "y": 420,
+   "glow": "red",
+   "sfx_in": "entrada",
+   "sfx_out": null
+  },
+  {
+   "st": 23.62,
+   "en": 24.98,
+   "lines": [
+    [
+     "ESTRUCTURA",
+     23.62,
+     false,
+     140
+    ],
+    [
+     "DEL TENDÓN",
+     24.32,
+     true,
+     140
+    ]
+   ],
+   "sfx_in": null,
+   "sfx": [
+    [
+     "eureka",
+     0.0,
+     2.6
+    ]
+   ]
+  },
+  {
+   "st": 25.85,
+   "en": 29.33,
+   "lines": [
+    [
+     "FIBRAS DE",
+     25.85,
+     false,
+     140
+    ],
+    [
+     "COLÁGENO",
+     26.24,
+     false,
+     140
+    ]
+   ],
+   "y": 420,
+   "glow": "red",
+   "sfx_in": null,
+   "sfx_out": null
+  },
+  {
+   "st": 29.33,
+   "en": 30.85,
+   "lines": [
+    [
+     "ABSORBER Y",
+     29.33,
+     false,
+     140
+    ],
+    [
+     "LIBERAR ENERGÍA",
+     29.76,
+     false,
+     127
+    ]
+   ],
+   "y": 420,
+   "glow": "red",
+   "sfx_in": null,
+   "sfx_out": null
+  },
+  {
+   "st": 34.42,
+   "en": 36.4,
+   "lines": [
+    [
+     "ESCONDER",
+     34.42,
+     false,
+     140
+    ],
+    [
+     "EL PROBLEMA",
+     34.91,
+     false,
+     140
+    ]
+   ],
+   "y": 420,
+   "glow": "red",
+   "sfx_in": null,
+   "sfx_out": null
+  },
+  {
+   "st": 37.41,
+   "en": 40.4,
+   "lines": [
+    [
+     "CONTÁCTAME",
+     37.41,
+     false,
+     140
+    ]
+   ],
+   "y": 1225,
+   "glow": "red",
+   "sfx_in": null,
+   "sfx_out": null
+  }
+ ],
+ "cards": [],
+ "graphics": [
+  {
+   "module": "anim_infiltrado",
+   "scene": "varias",
+   "st": 6.13,
+   "en": 9.32,
+   "pulses": [
+    6.72,
+    7.39,
+    7.95
+   ],
+   "hide_subs": true,
+   "sfx_out": null
+  },
+  {
+   "module": "anim_infiltrado",
+   "scene": "fibras",
+   "st": 25.23,
+   "en": 30.85,
+   "pulses": [
+    26.12,
+    29.4,
+    29.95
+   ],
+   "hide_subs": true,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "bien",
+     27.42,
+     1.2
+    ]
+   ]
+  },
+  {
+   "module": "anim_infiltrado",
+   "scene": "esconder",
+   "st": 33.82,
+   "en": 36.4,
+   "pulses": [
+    34.42,
+    35.05
+   ],
+   "hide_subs": true,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "transicion",
+     34.42,
+     1.0
+    ]
+   ]
+  },
+  {
+   "module": "anim_infiltrado",
+   "scene": "mensaje",
+   "st": 37.41,
+   "en": 41.4,
+   "pulses": [
+    37.6,
+    38.75,
+    39.55
+   ],
+   "blur": false,
+   "hide_subs": true,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "ding",
+     39.55,
+     1.2
+    ]
+   ]
+  }
+ ],
+ "broll": [
+  {
+   "st": 21.75,
+   "en": 23.19,
+   "offset": 9.0,
+   "path": "ENTRADA/corredores.mp4"
+  }
+ ],
+ "sfx": [
+  [
+   "disco_rayado",
+   9.82,
+   1.0
+  ]
+ ],
+ "zoom": [
+  [
+   0.0,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   4.03,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   9.51,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   11.35,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   15.62,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   19.26,
+   1.0,
+   1.06,
+   "S"
+  ],
+  [
+   20.54,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   23.19,
+   1.0,
+   1.06,
+   "S"
+  ],
+  [
+   25.23,
+   1.0,
+   1.01,
+   "L"
+  ],
+  [
+   30.94,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   33.82,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   35.76,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   37.41,
+   1.0,
+   1.02,
+   "L"
+  ]
+ ]
+}

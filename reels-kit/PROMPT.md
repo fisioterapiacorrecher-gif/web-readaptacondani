@@ -219,6 +219,7 @@ palabras destacadas, demasiados sonidos y demasiados zooms a la vez. Lo que apro
 | `anim_compartir.py` | botón de enviar + aviones de papel repetidos hasta el amigo | CTA "envíaselo a ese amigo" |
 | `anim_sin.py` | jeringa y electrodo que se tachan con señal de prohibido | "sin agujas y sin corrientes molestas" |
 | `anim_carga.py` | barras que crecen + flecha menta que sube | "aumenta la capacidad de carga del tendón" |
+| `anim_infiltrado.py` | `varias`: jeringas que pinchan una tras otra con contador ×N · `fibras`: tendón deshilachado → fibras que se ordenan (sano, ✓) → se estira y libera energía · `esconder`: el dolor tapado por una alfombra (el bulto late y asoman rayitos) · `mensaje`: chat con Dani (se escribe, se envía, ✓✓, "¡Hola! Cuéntame") para el CTA "contáctame" | «Infiltrado, ¿y ahora qué?» |
 | `animacion_estabilidad.py` | `eje`: modelo anatómico de frente (silueta de `assets/modelo_frontal.png`, la lámina de Dani) con CADERA → RODILLA → PIE que se encienden y se unen · `cintilla`: zoom-out desde la cintilla iliotibial hasta la pierna entera con dolor en la cara externa de la rodilla · (`fisio`, `correr`, `fuerza`: personas planas, sustituidas por vídeos reales) | «La clave para recuperar tu cintilla» |
 
 Para una idea nueva, crea un módulo con `anim_base.py` (canvas ×2, `to_full`, `fade_io`, easings, colores) y ponlo
