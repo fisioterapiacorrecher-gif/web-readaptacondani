@@ -37,15 +37,24 @@ enc=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-f","rawvideo","-pix_fmt
   "-c:a","aac","-b:a","192k","-movflags","+faststart",out,"-y"],stdin=subprocess.PIPE)
 BRS=E.get("broll") or []                 # uno o varios vídeos de apoyo: {"st","en","offset","path","hdr",...} o una lista
 if isinstance(BRS,dict): BRS=[BRS]
-for BR in BRS:
-    nb=int(round((BR["en"]-BR["st"])*FPS))
-    sp=f"setpts=PTS/{BR['speed']}," if BR.get("speed") else ""   # "speed": 1.6 -> el clip va más rápido (grabación de pantalla)
-    if BR.get("hdr"):   # vídeo de apoyo grabado en HLG (iPhone): se usa tal cual, sin to_hlg()
-        brp=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-ss",str(BR["offset"]),"-i",BR["path"],"-vf",sp+"fps=30,scale=1080:1920:flags=lanczos:in_color_matrix=bt2020:in_range=tv:out_range=pc,format=rgb48le","-frames:v",str(nb),"-f","rawvideo","-pix_fmt","rgb48le","-"],stdout=subprocess.PIPE)
-        BR["_f"]=[np.frombuffer(brp.stdout.read(W*H*6),np.uint16).reshape(H,W,3) for _ in range(nb)]
+def load_frames(path,offset,nb,hdr,speed=None):
+    sp=f"setpts=PTS/{speed}," if speed else ""   # "speed": 1.6 -> el clip va más rápido (grabación de pantalla)
+    if hdr:   # vídeo de apoyo grabado en HLG (iPhone): se usa tal cual, sin to_hlg()
+        brp=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-ss",str(offset),"-i",path,"-vf",sp+"fps=30,scale=1080:1920:flags=lanczos:in_color_matrix=bt2020:in_range=tv:out_range=pc,format=rgb48le","-frames:v",str(nb),"-f","rawvideo","-pix_fmt","rgb48le","-"],stdout=subprocess.PIPE)
+        fr=[np.frombuffer(brp.stdout.read(W*H*6),np.uint16).reshape(H,W,3) for _ in range(nb)]
     else:
-        brp=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-ss",str(BR["offset"]),"-i",BR["path"],"-vf",sp+"fps=30,scale=1080:1920:flags=lanczos","-frames:v",str(nb),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
-        BR["_f"]=[np.frombuffer(brp.stdout.read(W*H*3),np.uint8).reshape(H,W,3) for _ in range(nb)]
+        brp=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-ss",str(offset),"-i",path,"-vf",sp+"fps=30,scale=1080:1920:flags=lanczos","-frames:v",str(nb),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
+        fr=[np.frombuffer(brp.stdout.read(W*H*3),np.uint8).reshape(H,W,3) for _ in range(nb)]
+    brp.wait(); return fr
+for BR in BRS:
+    if BR.get("segs"):   # tarjeta que va cambiando de clip: [{"path","offset","dur","label"}...]; todos HLG o todos SDR
+        BR["_f"]=[]; BR["_cuts"]=[]; t_=0.0
+        for k_,S_ in enumerate(BR["segs"]):
+            d_=S_["dur"] if k_<len(BR["segs"])-1 else BR["en"]-BR["st"]-t_
+            BR["_cuts"].append((t_,S_.get("label")))
+            BR["_f"]+=load_frames(S_["path"],S_["offset"],int(round(d_*FPS)),BR.get("hdr"),S_.get("speed")); t_+=d_
+        continue
+    BR["_f"]=load_frames(BR["path"],BR["offset"],int(round((BR["en"]-BR["st"])*FPS)),BR.get("hdr"),BR.get("speed"))
 Z=E["zoom"]
 def eo(x): x=min(1,max(0,x)); return 1-(1-x)**3
 def zoom(t):
@@ -73,6 +82,7 @@ def keydark(t):
 def over(dst,src,cx,cy,alpha):
     h,w=src.shape[:2]; x0=int(round(cx-w/2)); y0=int(round(cy-h/2))
     x1,y1=max(0,x0),max(0,y0); x2,y2=min(W,x0+w),min(H,y0+h)
+    if x2<=x1 or y2<=y1: return
     s=src[y1-y0:y2-y0,x1-x0:x2-x0]; a=s[:,:,3:4]*alpha
     dst[y1:y2,x1:x2]=dst[y1:y2,x1:x2]*(1-a)+s[:,:,:3]*a
 LOOKS=E.get("looks",[])   # tramos en blanco y negro: [{"st","en","fade_in","fade_out","contrast","vignette"}]
@@ -108,11 +118,15 @@ def card(f,CB,t):
     def back_(x,s_=1.6): x=min(1,max(0,x))-1; return x*x*((s_+1)*x+s_)+1
     sc=0.22+(S0-0.22)*back_(u/ti); rot=C.get("rot",-9)*(1-eo(u/ti)); dy=0.0; al=min(1,u/0.08)
     sc+=C.get("push",0.05)*max(0,u-ti)/max(0.1,d_-ti-to)                    # zoom suave mientras se ve
+    lab=C.get("label"); cut0=0.0
+    for tc_,lb_ in CB.get("_cuts",[]):
+        if u>=tc_: lab=lb_ or lab; cut0=tc_
+    if cut0>0: q_=u-cut0; sc*=1+0.06*np.exp(-q_*10)*np.cos(q_*18)          # pequeño rebote al cambiar de ejercicio
     if u>d_-to:                                                            # sale: se encoge un poco y sube rápido
         q=(u-(d_-to))/to; q2=q*q; sc*=1-0.18*q; dy=-1500*q2; rot+=6*q2; al*=1-q2*0.5
     brf=CB["_f"]; k=min(len(brf)-1,int(u*FPS)); b=brf[k].astype(np.float32)/(65535 if CB.get("hdr") else 255)
     if not CB.get("hdr"): b=to_hlg(b)
-    M_=cv2.getRotationMatrix2D((540,960),rot,sc); M_[1,2]+=cy-960+dy
+    M_=cv2.getRotationMatrix2D((540,960),rot,sc); M_[1,2]+=cy-960+dy; M_[0,2]+=C.get("cx",540)-540   # "cx": tarjeta a un lado
     m=card_mask(C.get("radius",70)); mw=cv2.warpAffine(m,M_,(W,H),flags=cv2.INTER_LINEAR)
     bw=cv2.warpAffine(b,M_,(W,H),flags=cv2.INTER_LINEAR)
     sm=cv2.resize(mw,(W//8,H//8),interpolation=cv2.INTER_AREA); sm=cv2.GaussianBlur(sm,(0,0),6)
@@ -122,7 +136,44 @@ def card(f,CB,t):
     rw=cv2.warpAffine(_cm["ring"],M_,(W,H),flags=cv2.INTER_LINEAR)*al        # borde fino blanco hueso
     f=f*(1-rw[...,None])+to_hlg(np.array([[[1.0,0.984,0.91]]],np.float32),0.30)*rw[...,None]
     a=(mw*al)[...,None]
-    return f*(1-a)+bw*a
+    f=f*(1-a)+bw*a
+    if lab:   # rótulo bajo la tarjeta (nombre del ejercicio): píldora coral con texto blanco hueso
+        CB.setdefault("_lab",{})
+        if lab not in CB["_lab"]: CB["_lab"][lab]=label_img(lab,C.get("label_size",58))
+        L=CB["_lab"][lab]; bx,by=M_@np.array([540,1920+C.get("label_gap",40)/max(sc,0.3),1.0])
+        k=min(1,max(0,(u-max(cut0,ti*0.6))/0.22)); k=eo(k)*al
+        if k>0.01:
+            ls=cv2.resize(L,None,fx=(0.8+0.2*k),fy=(0.8+0.2*k),interpolation=cv2.INTER_AREA)
+            over(f,np.dstack([to_hlg(ls[...,:3],0.30),ls[...,3]]),bx,by+ls.shape[0]/2,k)
+    return f
+def label_img(txt,size):
+    from PIL import Image, ImageDraw, ImageFont
+    fnt=ImageFont.truetype(FONTS+'/Montserrat-900.ttf',size); w=int(fnt.getlength(txt)); h=int(size*1.0)
+    px,py=34,22; im=Image.new('RGBA',(w+2*px+40,h+2*py+40),(0,0,0,0)); d=ImageDraw.Draw(im)
+    d.rounded_rectangle([20,20,20+w+2*px,20+h+2*py],radius=(h+2*py)//2,fill=(255,52,52,255))
+    d.text((20+px,20+py+h*0.54),txt,font=fnt,fill=(255,251,232,255),anchor="lm")
+    a=np.array(im).astype(np.float32)/255
+    sh=cv2.GaussianBlur(a[...,3],(0,0),8)*0.45; out=np.zeros_like(a); out[...,3]=np.maximum(a[...,3],sh)
+    out[...,:3]=a[...,:3]*(a[...,3:4]/np.maximum(out[...,3:4],1e-3))
+    return out
+def graficos(f,t,top_):
+    for G in GR:
+        if G["st"]<=t<=G["en"] and bool(G.get("top"))==top_:
+            if G.get("blur",True): f=blurbg(f,max(0,min(1,(t-G["st"])/0.2,(G["en"]-t)/0.2)))
+            g=G["_mod"].draw(t,G.get("scene",""),G["st"],G["en"],G.get("pulses",[]),G.get("broken",[]))
+            IR=G.get("iris")   # transición: la animación se abre en círculo desde un punto (p. ej. el agujero de la camilla)
+            if g is not None and IR and t<G["st"]+IR["d"]:
+                q=(t-G["st"])/IR["d"]; q=q*q*(3-2*q); r=IR.get("r0",0)+(1300-IR.get("r0",0))*q
+                dist=np.sqrt((_vx-IR["cx"])**2+(_vy-IR["cy"])**2)
+                m=np.clip((r-dist)/6+0.5,0,1); g=g.copy(); g[...,3]*=m
+                ring=np.exp(-((dist-r)/9)**2)+0.45*np.exp(-((dist-r)/40)**2)   # aro coral con halo en el borde
+                f=f*(1-np.clip(ring,0,1)[...,None])+to_hlg(np.array([[[1.0,0.204,0.204]]],np.float32),0.30)*np.clip(ring,0,1)[...,None]
+            if g is not None:
+                ys=np.where(g[...,3].max(1)>0)[0]
+                if len(ys):
+                    y0,y1=ys[0],ys[-1]+1; gg=g[y0:y1]; a=gg[...,3:4]
+                    f[y0:y1]=f[y0:y1]*(1-a)+to_hlg(gg[...,:3],0.30)*a
+    return f
 fb=W*H*6; ob=W*H*2*3; last=None
 for i in range(NF):
     raw=dec.stdout.read(fb)
@@ -153,22 +204,7 @@ for i in range(NF):
             if t>en-0.18: q=(en-t)/0.18; a*=q; s*=0.97+0.03*q
             f=blurbg(f,max(0,min(1,(t-st)/0.18,(en-t)/0.18)))
             over(f,cv2.resize(im,None,fx=s*csc,fy=s*csc,interpolation=cv2.INTER_AREA),540,ccy,a)
-    for G in GR:
-        if G["st"]<=t<=G["en"]:
-            if G.get("blur",True): f=blurbg(f,max(0,min(1,(t-G["st"])/0.2,(G["en"]-t)/0.2)))
-            g=G["_mod"].draw(t,G.get("scene",""),G["st"],G["en"],G.get("pulses",[]),G.get("broken",[]))
-            IR=G.get("iris")   # transición: la animación se abre en círculo desde un punto (p. ej. el agujero de la camilla)
-            if g is not None and IR and t<G["st"]+IR["d"]:
-                q=(t-G["st"])/IR["d"]; q=q*q*(3-2*q); r=IR.get("r0",0)+(1300-IR.get("r0",0))*q
-                dist=np.sqrt((_vx-IR["cx"])**2+(_vy-IR["cy"])**2)
-                m=np.clip((r-dist)/6+0.5,0,1); g=g.copy(); g[...,3]*=m
-                ring=np.exp(-((dist-r)/9)**2)+0.45*np.exp(-((dist-r)/40)**2)   # aro coral con halo en el borde
-                f=f*(1-np.clip(ring,0,1)[...,None])+to_hlg(np.array([[[1.0,0.204,0.204]]],np.float32),0.30)*np.clip(ring,0,1)[...,None]
-            if g is not None:
-                ys=np.where(g[...,3].max(1)>0)[0]
-                if len(ys):
-                    y0,y1=ys[0],ys[-1]+1; gg=g[y0:y1]; a=gg[...,3:4]
-                    f[y0:y1]=f[y0:y1]*(1-a)+to_hlg(gg[...,:3],0.30)*a
+    f=graficos(f,t,False)
     o=np.frombuffer(ovr.stdout.read(ob),np.uint8).reshape(2*H,W,3)
     bk=o[:H]; wh=o[H:]
     diff=(wh.astype(np.int16)-bk.astype(np.int16)).mean(2)
@@ -178,6 +214,7 @@ for i in range(NF):
         b=bk[y0:y1,x0:x1].astype(np.float32)/255; a=np.clip(1-diff[y0:y1,x0:x1]/255.0,0,1)[...,None]
         col=np.clip(b/np.maximum(a,1e-3),0,1)
         f[y0:y1,x0:x1]=f[y0:y1,x0:x1]*(1-a)+to_hlg(col,0.40)*a
+    f=graficos(f,t,True)   # "top": el gráfico va por encima de los textos (p. ej. la cruz que tacha el título)
     enc.stdin.write((np.clip(f,0,1)*65535+0.5).astype(np.uint16).tobytes())
     if i%300==0: print("frame",i,flush=True)
 enc.stdin.close(); enc.wait(); dec.terminate(); ovr.terminate(); print("done")

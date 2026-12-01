@@ -28,7 +28,9 @@ KA,KB,KBL=("&HA8&","&HD0&",18) if SOFT else ("&H50&","&H90&",14)
 def D(layer,st,en,style,tags,text): ev.append(f"Dialogue: {layer},{ts(st)},{ts(en)},{style},,0,0,0,,{{{tags}}}{text}")
 cards=E["cards"]+E.get("graphics",[]); keys=[(K["st"],K["en"]) for K in E["keys"] if not K.get("keep_subs")]   # keep_subs: el texto convive con el subtítulo
 def in_card(t): return any(c["st"]-0.05<=t<c["en"]+0.05 for c in cards)
-keys+=[(G["st"],G["en"]) for G in E.get("graphics",[]) if G.get("hide_subs")]   # gráficos que sustituyen al subtítulo (p. ej. listas)
+keys+=[(G["st"],G["en"]) for G in E.get("graphics",[]) if G.get("hide_subs")]
+_B=E.get("broll") or []; _B=[_B] if isinstance(_B,dict) else _B
+keys+=[(B["st"],B["en"]) for B in _B if B.get("hide_subs")]   # tarjeta con rótulo propio (nombre del ejercicio)   # gráficos que sustituyen al subtítulo (p. ej. listas)
 def in_key(t): return any(a-0.08<=t<b for a,b in keys)
 def clip_to_key(st,en):
     for a,b in keys:

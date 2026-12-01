@@ -219,6 +219,8 @@ palabras destacadas, demasiados sonidos y demasiados zooms a la vez. Lo que apro
 | `anim_compartir.py` | botón de enviar + aviones de papel repetidos hasta el amigo | CTA "envíaselo a ese amigo" |
 | `anim_sin.py` | jeringa y electrodo que se tachan con señal de prohibido | "sin agujas y sin corrientes molestas" |
 | `anim_carga.py` | barras que crecen + flecha menta que sube | "aumenta la capacidad de carga del tendón" |
+| `anim_cruz.py` | cruz roja de pincel (dos trazos + rebote) que tacha lo que hay en pantalla; con `"top": true` va **encima** de los textos | «El mejor ejercicio no existe»: tacha el título EL MEJOR EJERCICIO sobre el montaje inicial (+ B/N y 2 golpes) |
+| `anim_dosis.py` | medidor POCA (gris) / JUSTA (menta) / MUCHA (coral) con aguja; `scene` = ángulos, `pulses` = tiempos | "la clave está en la dosis de carga"; "a ciegas" = la aguja va de un lado a otro; "poco peso" = se queda en POCA |
 | `animacion_estabilidad.py` | `eje`: modelo anatómico de frente (silueta de `assets/modelo_frontal.png`, la lámina de Dani) con CADERA → RODILLA → PIE que se encienden y se unen · `cintilla`: zoom-out desde la cintilla iliotibial hasta la pierna entera con dolor en la cara externa de la rodilla · (`fisio`, `correr`, `fuerza`: personas planas, sustituidas por vídeos reales) | «La clave para recuperar tu cintilla» |
 
 Para una idea nueva, crea un módulo con `anim_base.py` (canvas ×2, `to_full`, `fade_io`, easings, colores) y ponlo
@@ -231,7 +233,11 @@ en `graphics` con `"module"`. Ideas que encajan: sol-luna (paso de días), reloj
 - `hook`: `y0, lh, size, end, lines[[texto,t,rojo]], sfx_in, sfx_out`.
 - `keys[]`: `st, en, lines[[texto,t,rojo,px]], y, glow:"red", sfx_in, sfx_out, sfx[[nombre,offset,ganancia]], keep_subs`.
 - `graphics[]`: `module, st, en, scene, pulses, blur, hide_subs, sfx_in, sfx_out, sfx[[nombre,t_abs,ganancia]]`.
-- `broll`: `st, en, offset, path, hdr, dark, zoom` (un objeto o una **lista** de varios clips) · `looks[]`: `st, en, fade_in, fade_out, contrast, vignette`.
+- `broll`: `st, en, offset, path, hdr, dark, zoom, punch` (un objeto o una **lista** de varios clips).
+  **Tarjeta lateral** (clips de ejercicios "en un cuadradito, sin ocupar toda la pantalla"): `"card": {cx, cy, scale, rot, radius,
+  push, label_size, label_gap}` + `"segs": [{path, offset, dur, label}]` → una sola tarjeta que va cambiando de clip
+  con un pequeño rebote y rótulo coral (SENTADILLA → SALTO AL CAJÓN → SENTADILLA BÚLGARA); `"hide_subs": true`.
+  **Montaje inicial** (solo voz, clips cortados en las palabras): lista de broll a pantalla completa con `"punch": 0.05`. · `looks[]`: `st, en, fade_in, fade_out, contrast, vignette`.
 - `zoom[]`: `[t, desde, hasta, "L"|"S"|"P"]` · `salida_gain` · `graphic_cy` · sin `outro` = sin @.
 - `sfx[]` (raíz): `[nombre, t_abs, ganancia]` efectos sueltos sobre una frase sin texto (trombón en "no ves la luz").
 - `sombra_suave: true` (sombra de título/textos más discreta, la pidió Dani) · `keydark` (oscurecido tras los textos, 0.10).

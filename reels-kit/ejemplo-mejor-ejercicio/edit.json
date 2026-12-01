@@ -1,0 +1,546 @@
+{
+ "END": 42.4,
+ "video": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/video.mov",
+ "video_end": 42.4,
+ "graphic_cy": 920,
+ "salida_gain": 0.5,
+ "sombra_suave": true,
+ "keydark": 0.1,
+ "hook": {
+  "y0": 668,
+  "lh": 128,
+  "size": 140,
+  "end": 3.62,
+  "sfx_in": null,
+  "sfx_out": null,
+  "lines": [
+   [
+    "EL MEJOR",
+    0.84,
+    false
+   ],
+   [
+    "EJERCICIO",
+    1.2,
+    true
+   ],
+   [
+    "PARA TU",
+    1.93,
+    false
+   ],
+   [
+    "TENDINITIS",
+    2.29,
+    false
+   ]
+  ]
+ },
+ "cards": [],
+ "broll": [
+  {
+   "st": 0.0,
+   "en": 0.84,
+   "offset": 0.35,
+   "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/c6CE0.MP4",
+   "hdr": true,
+   "dark": 0.86,
+   "zoom": 0.06,
+   "punch": 0.05
+  },
+  {
+   "st": 0.84,
+   "en": 1.2,
+   "offset": 0.35,
+   "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/IMG_4722.MOV",
+   "hdr": true,
+   "dark": 0.86,
+   "zoom": 0.06,
+   "punch": 0.05
+  },
+  {
+   "st": 1.2,
+   "en": 1.69,
+   "offset": 4.6,
+   "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/bulgara.mov",
+   "hdr": true,
+   "dark": 0.86,
+   "zoom": 0.06,
+   "punch": 0.05
+  },
+  {
+   "st": 1.69,
+   "en": 2.29,
+   "offset": 3.7,
+   "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/cajon.mov",
+   "hdr": true,
+   "dark": 0.86,
+   "zoom": 0.06,
+   "punch": 0.05
+  },
+  {
+   "st": 2.29,
+   "en": 2.95,
+   "offset": 14.6,
+   "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/c026F.MP4",
+   "hdr": true,
+   "dark": 0.86,
+   "zoom": 0.06,
+   "punch": 0.05
+  },
+  {
+   "st": 2.95,
+   "en": 3.62,
+   "offset": 1.15,
+   "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/sentadilla.mov",
+   "hdr": true,
+   "dark": 0.86,
+   "zoom": 0.06,
+   "punch": 0.05
+  },
+  {
+   "st": 18.66,
+   "en": 23.67,
+   "hdr": true,
+   "hide_subs": true,
+   "card": {
+    "cx": 785,
+    "cy": 640,
+    "scale": 0.4,
+    "rot": -8,
+    "radius": 60,
+    "push": 0.03,
+    "label_size": 44,
+    "label_gap": 36
+   },
+   "segs": [
+    {
+     "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/sentadilla.mov",
+     "offset": 1.0,
+     "dur": 1.0799999999999983,
+     "label": "SENTADILLA"
+    },
+    {
+     "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/cajon.mov",
+     "offset": 3.55,
+     "dur": 0.8100000000000023,
+     "label": "SALTO AL CAJÓN"
+    },
+    {
+     "path": "/tmp/claude-0/-home-user-web-readaptacondani/1712cb4f-350d-594e-b783-966d5791e7a3/scratchpad/v1/ENTRADA/bulgara.mov",
+     "offset": 4.3,
+     "dur": 3.12,
+     "label": "SENTADILLA BÚLGARA"
+    }
+   ]
+  }
+ ],
+ "looks": [
+  {
+   "st": 3.08,
+   "en": 3.62,
+   "fade_in": 0.0,
+   "fade_out": 0.0,
+   "contrast": 1.2,
+   "vignette": 0.3
+  }
+ ],
+ "graphics": [
+  {
+   "module": "anim_cruz",
+   "top": true,
+   "st": 3.0,
+   "en": 3.62,
+   "scene": "540,860,700",
+   "pulses": [
+    3.08
+   ],
+   "blur": false,
+   "sfx_in": null,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "golpe",
+     3.08,
+     1.0
+    ],
+    [
+     "golpe",
+     3.24,
+     0.8
+    ]
+   ]
+  },
+  {
+   "module": "anim_dosis",
+   "st": 15.23,
+   "en": 18.2,
+   "scene": "170,25,92",
+   "pulses": [
+    15.45,
+    15.85,
+    16.23
+   ],
+   "hide_subs": true,
+   "sfx_in": "entrada",
+   "sfx_out": null,
+   "sfx": [
+    [
+     "eureka",
+     16.23,
+     2.6
+    ]
+   ]
+  },
+  {
+   "module": "anim_dosis",
+   "st": 23.67,
+   "en": 29.75,
+   "scene": "165,90,30,150,60,168",
+   "pulses": [
+    23.8,
+    24.46,
+    27.11,
+    27.35,
+    27.55,
+    28.0
+   ],
+   "hide_subs": true,
+   "sfx_in": "entrada",
+   "sfx_out": null
+  },
+  {
+   "module": "anim_cruz",
+   "top": true,
+   "st": 33.0,
+   "en": 33.86,
+   "scene": "540,1180,330",
+   "pulses": [
+    33.16
+   ],
+   "blur": false,
+   "sfx_in": null,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "golpe",
+     33.16,
+     0.9
+    ]
+   ]
+  }
+ ],
+ "keys": [
+  {
+   "st": 9.35,
+   "en": 10.69,
+   "lines": [
+    [
+     "NO ES LA",
+     9.35,
+     false,
+     140
+    ],
+    [
+     "PREGUNTA",
+     9.67,
+     true,
+     140
+    ]
+   ],
+   "y": 1180,
+   "sfx_in": "error",
+   "sfx_out": null
+  },
+  {
+   "st": 16.23,
+   "en": 18.2,
+   "lines": [
+    [
+     "DOSIS",
+     16.23,
+     false,
+     140
+    ],
+    [
+     "DE CARGA",
+     16.58,
+     false,
+     140
+    ]
+   ],
+   "y": 420,
+   "sfx_in": null,
+   "sfx_out": null,
+   "glow": "red"
+  },
+  {
+   "st": 22.45,
+   "en": 23.67,
+   "lines": [
+    [
+     "EL MEJOR",
+     22.45,
+     false,
+     140
+    ],
+    [
+     "O EL PEOR",
+     23.14,
+     true,
+     140
+    ]
+   ],
+   "y": 1400,
+   "sfx_in": null,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "golpe",
+     0.6900000000000013,
+     0.8
+    ]
+   ]
+  },
+  {
+   "st": 24.46,
+   "en": 26.65,
+   "lines": [
+    [
+     "BIEN",
+     24.46,
+     false,
+     140
+    ],
+    [
+     "DOSIFICADA",
+     24.59,
+     false,
+     140
+    ]
+   ],
+   "y": 420,
+   "sfx_in": null,
+   "sfx_out": null,
+   "glow": "red",
+   "sfx": [
+    [
+     "acierto",
+     0.2,
+     2.2
+    ]
+   ]
+  },
+  {
+   "st": 27.11,
+   "en": 27.9,
+   "lines": [
+    [
+     "A CIEGAS",
+     27.11,
+     false,
+     140
+    ]
+   ],
+   "y": 420,
+   "sfx_in": null,
+   "sfx_out": null,
+   "glow": "red"
+  },
+  {
+   "st": 27.9,
+   "en": 29.75,
+   "lines": [
+    [
+     "POCO PESO",
+     27.9,
+     false,
+     140
+    ]
+   ],
+   "y": 420,
+   "sfx_in": null,
+   "sfx_out": null,
+   "glow": "red"
+  },
+  {
+   "st": 32.62,
+   "en": 33.86,
+   "lines": [
+    [
+     "EJERCICIO",
+     32.62,
+     false,
+     140
+    ],
+    [
+     "PERFECTO",
+     33.16,
+     false,
+     140
+    ]
+   ],
+   "y": 1180,
+   "sfx_in": null,
+   "sfx_out": null
+  },
+  {
+   "st": 35.36,
+   "en": 36.9,
+   "lines": [
+    [
+     "DOSIS",
+     35.36,
+     false,
+     140
+    ],
+    [
+     "JUSTA",
+     35.72,
+     true,
+     140
+    ]
+   ],
+   "y": 1180,
+   "sfx_in": null,
+   "sfx_out": null,
+   "sfx": [
+    [
+     "arpegio",
+     0.0,
+     1.4
+    ]
+   ]
+  },
+  {
+   "st": 40.97,
+   "en": 42.9,
+   "lines": [
+    [
+     "SÍGUEME",
+     40.97,
+     false,
+     140
+    ]
+   ],
+   "y": 1330,
+   "sfx_in": "golpe",
+   "sfx_out": null,
+   "glow": "red"
+  }
+ ],
+ "sfx": [
+  [
+   "entrada",
+   18.7,
+   1.0
+  ],
+  [
+   "entrada",
+   19.74,
+   0.8
+  ],
+  [
+   "entrada",
+   20.55,
+   0.8
+  ],
+  [
+   "trombon",
+   29.9,
+   1.0
+  ]
+ ],
+ "zoom": [
+  [
+   0.0,
+   1.0,
+   1.0,
+   "L"
+  ],
+  [
+   3.62,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   6.19,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   8.69,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   10.83,
+   1.05,
+   1.07,
+   "L"
+  ],
+  [
+   13.89,
+   1.0,
+   1.06,
+   "S"
+  ],
+  [
+   15.2,
+   1.0,
+   1.0,
+   "L"
+  ],
+  [
+   18.32,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   23.6,
+   1.0,
+   1.0,
+   "L"
+  ],
+  [
+   29.75,
+   1.04,
+   1.06,
+   "L"
+  ],
+  [
+   31.2,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   33.86,
+   1.04,
+   1.05,
+   "L"
+  ],
+  [
+   35.36,
+   1.04,
+   1.1,
+   "S"
+  ],
+  [
+   36.97,
+   1.0,
+   1.02,
+   "L"
+  ],
+  [
+   40.97,
+   1.05,
+   1.07,
+   "L"
+  ]
+ ]
+}
