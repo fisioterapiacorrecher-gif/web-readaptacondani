@@ -503,8 +503,8 @@
       <p><b>Claves generadas.</b> Cópialas ahora en Netlify: <b>Site configuration → Environment variables → Add a variable</b>, una por una, con estos nombres exactos.
         La clave privada no se guarda en ningún otro sitio: si cierras esta página sin copiarla, genera otras.</p>
       ${fila('VAPID_PUBLIC_KEY', nuevas.pub)}${fila('VAPID_PRIVATE_KEY', nuevas.priv)}${fila('PUSH_SECRETO', nuevas.secreto)}
-      <p class="mute">Después, en Netlify: <b>Deploys → Trigger deploy → Deploy site</b> para que las use. Listo: los pacientes verán «Activar notificaciones» en su app.</p>`
-      : `<p>${activas ? '<b>Activadas.</b> Los pacientes pueden activarlas desde su app; al publicar una semana les llega un aviso al móvil.' : 'Aún no están activadas. Genera las claves una vez y cópialas en Netlify.'}</p>
+      <p class="mute">Cópialas en Cloudflare: tu proyecto › <b>Settings › Variables and Secrets › Add</b> (tipo «Secret», en Production), con estos tres nombres. Después, <b>Deployments › … › Retry deployment</b> para que las use. Listo: los pacientes verán «Activar notificaciones» en su app.</p>`
+      : `<p>${activas ? '<b>Activadas.</b> Los pacientes pueden activarlas desde su app; al publicar una semana les llega un aviso al móvil.' : 'Aún no están activadas. Genera las claves una vez y cópialas en Cloudflare.'}</p>
       <label class="cfg-row">Si un paciente no tiene notificaciones activadas
         <select id="push-email"><option value="si" ${c.EMAIL_SI_NO_HAY_NOTIFICACIONES !== 'no' ? 'selected' : ''}>Enviarle el aviso por email</option><option value="no" ${c.EMAIL_SI_NO_HAY_NOTIFICACIONES === 'no' ? 'selected' : ''}>No avisarle</option></select></label>
       <button class="btn ${activas ? 'btn-ghost' : 'btn-primary'}" type="button" id="push-gen">${activas ? 'Generar claves nuevas' : 'Generar claves'}</button>
@@ -520,7 +520,7 @@
         const pub = b64u(await crypto.subtle.exportKey('raw', k.publicKey));
         const priv = (await crypto.subtle.exportKey('jwk', k.privateKey)).d;
         const secreto = b64u(crypto.getRandomValues(new Uint8Array(32)));
-        const url = (c.APP_URL || 'https://app.rcdclinic.com').replace(/\/$/, '') + '/.netlify/functions/push';
+        const url = (c.APP_URL || 'https://app.rcdclinic.com').replace(/\/$/, '') + '/api/push';
         CFG.config = (await api('guardarConfig', { cambios: { PUSH_CLAVE_PUBLICA: pub, PUSH_SECRETO: secreto, PUSH_URL: url } })).config;
         pintarPush({ pub, priv, secreto });
       } catch (x) { toast(x.message || 'No se han podido generar las claves.'); btn.disabled = false; }

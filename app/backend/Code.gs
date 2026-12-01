@@ -67,7 +67,7 @@ const CONFIG_INICIAL = {
   RECORDATORIO_ENCUESTA_REPITE_HORA: '12', // lunes
   RECORDATORIOS_ACTIVOS: 'si',
   // Notificaciones en el móvil (se rellenan desde el panel: Ajustes › Notificaciones)
-  PUSH_URL: 'https://app.rcdclinic.com/.netlify/functions/push',
+  PUSH_URL: 'https://app.rcdclinic.com/api/push',   // función de Cloudflare Pages (app/functions/api/push.js)
   PUSH_CLAVE_PUBLICA: '',
   PUSH_SECRETO: '',
   EMAIL_SI_NO_HAY_NOTIFICACIONES: 'si',
