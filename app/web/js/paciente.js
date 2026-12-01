@@ -488,6 +488,8 @@
       : promptInstalar ? 'Tenla en tu pantalla de inicio como una app más, sin tener que buscar el enlace.'
       : 'En el menú <b>⋮</b> del navegador → <b>«Instalar aplicación»</b> o «Añadir a pantalla de inicio». Después, ábrela siempre desde el icono.';
     $('#instalar-btn').hidden = !promptInstalar;
+    // Samsung Internet: Play Protect marca como «no segura» la app instalada desde ahí; con Chrome no pasa
+    if (/SamsungBrowser/i.test(navigator.userAgent)) $('#instalar-text').innerHTML = 'Para instalarla sin avisos, ábrela en <b>Chrome</b>: copia la dirección <b>app.rcdclinic.com</b>, pégala en Chrome y allí pulsa <b>⋮ → «Instalar aplicación»</b>. Desde el navegador de Samsung, el móvil puede decir que es una app «no segura» (no lo es).';
     $('#instalar-codigo')?.addEventListener('click', async e => {
       const b = e.currentTarget; b.disabled = true;
       try {

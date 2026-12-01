@@ -307,11 +307,12 @@
 
   function mensajeSugerido() {
     const p = F.paciente, total = p.semanas, rest = total - destino + 1, dm = F.progreso.dolor.find(d => d.semana === F.semana);
-    if (destino === 1) return `¡Bienvenido a RCD, ${p.nombre.split(' ')[0]}! Esta es tu primera semana. Lo importante ahora es la constancia, no la carga. Cualquier duda, escríbeme.`;
-    const id = destino === total ? 'ultima' : rest <= 3 ? 'semanal-final' : destino <= 4 ? 'semanal-inicio' : 'semanal-medio';
+    // La fase de la semana que se va a publicar (de su plantilla): el mensaje cuenta en qué nos centramos
+    const t = plantillaDe(p), fase = t?.fases?.find(f => destino >= f.de && destino <= f.a);
+    const id = destino === 1 ? 'primera' : destino === total ? 'ultima' : rest <= 3 ? 'semanal-final' : fase && fase.de === destino ? 'fase-nueva' : destino <= 4 ? 'semanal-inicio' : 'semanal-medio';
     const m = D.mensajes.find(x => x.id === id);
     const meses = Math.floor(F.semana / 4);
-    const vars = { nombre: p.nombre.split(' ')[0], semana: F.semana, semana_siguiente: destino, semanas_restantes: rest, dolor_medio: dm ? fmt(dm.media) : '—', meses: meses === 1 ? '1 mes' : meses + ' meses', cuestionario: p.cuestionario || '' };
+    const vars = { nombre: p.nombre.split(' ')[0], semana: F.semana, semana_siguiente: destino, semanas_restantes: rest, dolor_medio: dm ? fmt(dm.media) : '—', meses: meses === 1 ? '1 mes' : meses + ' meses', cuestionario: p.cuestionario || '', fase: fase ? fase.nombre.toLowerCase() : 'tu plan', objetivo: fase?.objetivo || 'seguir progresando sin que el dolor pase de 4/10' };
     return m.texto.replace(/\{(\w+)\}/g, (x, k) => vars[k] ?? x);
   }
 

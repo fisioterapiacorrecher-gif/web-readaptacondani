@@ -13,8 +13,8 @@ window.RCD = (() => {
       id: 'rotuliana', nombre: 'Tendinopatía rotuliana', corto: 'Rotuliana', origen: 'dani', semanas: 12, cuestionario: 'VISA-P',
       nota: 'Tu protocolo base de Drive. 3 días de fuerza + 1 de cardio.',
       fases: [
-        { de: 1, a: 2, nombre: 'Control del dolor' }, { de: 3, a: 5, nombre: 'Fuerza' },
-        { de: 6, a: 9, nombre: 'Fuerza y energía' }, { de: 10, a: 11, nombre: 'Pliometría' }, { de: 12, a: 12, nombre: 'Alta' },
+        { de: 1, a: 2, nombre: 'Control del dolor', objetivo: 'bajar el dolor del tendón con isométricos y cargar sin que moleste' }, { de: 3, a: 5, nombre: 'Fuerza', objetivo: 'ganar fuerza en cuádriceps y cadera, con más carga y buen control' },
+        { de: 6, a: 9, nombre: 'Fuerza y energía', objetivo: 'que el tendón aguante más carga y a más velocidad' }, { de: 10, a: 11, nombre: 'Pliometría', objetivo: 'volver a saltar y preparar el tendón para correr' }, { de: 12, a: 12, nombre: 'Alta', objetivo: 'hacer juntos las pruebas de alta' },
       ],
       plan: [
         W(1, 'Control del dolor', [
@@ -70,8 +70,8 @@ window.RCD = (() => {
       id: 'aquiles', nombre: 'Tendinopatía aquílea', corto: 'Aquiles', origen: 'dani', semanas: 12, cuestionario: 'VISA-A',
       nota: 'Tu protocolo de Drive hasta la semana 9. Las semanas 10–12 son una propuesta para completarlo.',
       fases: [
-        { de: 1, a: 2, nombre: 'Isométricos' }, { de: 3, a: 6, nombre: 'Isotónicos' },
-        { de: 7, a: 9, nombre: 'Fuerza unilateral' }, { de: 10, a: 11, nombre: 'Pliometría y carrera' }, { de: 12, a: 12, nombre: 'Alta' },
+        { de: 1, a: 2, nombre: 'Isométricos', objetivo: 'calmar el tendón con isométricos de gemelo y sóleo' }, { de: 3, a: 6, nombre: 'Isotónicos', objetivo: 'ganar fuerza en gemelo y sóleo con el movimiento completo' },
+        { de: 7, a: 9, nombre: 'Fuerza unilateral', objetivo: 'trabajar a una pierna y con más carga' }, { de: 10, a: 11, nombre: 'Pliometría y carrera', objetivo: 'los saltos y la vuelta progresiva a correr' }, { de: 12, a: 12, nombre: 'Alta', objetivo: 'hacer juntos las pruebas de alta' },
       ],
       plan: [
         W(1, 'Isométricos', [
@@ -127,8 +127,8 @@ window.RCD = (() => {
       id: 'isquio', nombre: 'Tendinopatía proximal de isquiotibiales', corto: 'Isquios', origen: 'propuesta', semanas: 12, cuestionario: 'VISA-H',
       nota: 'Propuesta de partida. Al principio evita la flexión de cadera profunda con carga (compresión del tendón).',
       fases: [
-        { de: 1, a: 2, nombre: 'Isométricos sin compresión' }, { de: 3, a: 5, nombre: 'Isotónicos en rango medio' },
-        { de: 6, a: 8, nombre: 'Rango largo y excéntricos' }, { de: 9, a: 11, nombre: 'Velocidad y sprint' }, { de: 12, a: 12, nombre: 'Alta' },
+        { de: 1, a: 2, nombre: 'Isométricos sin compresión', objetivo: 'calmar el tendón sin estirarlo ni comprimirlo' }, { de: 3, a: 5, nombre: 'Isotónicos en rango medio', objetivo: 'ganar fuerza en los isquios sin llegar todavía al rango largo' },
+        { de: 6, a: 8, nombre: 'Rango largo y excéntricos', objetivo: 'la fuerza en rango largo y los excéntricos' }, { de: 9, a: 11, nombre: 'Velocidad y sprint', objetivo: 'recuperar la velocidad y el sprint' }, { de: 12, a: 12, nombre: 'Alta', objetivo: 'hacer juntos las pruebas de alta' },
       ],
       plan: [
         W(1, 'Isométricos sin compresión', [
@@ -172,8 +172,8 @@ window.RCD = (() => {
       id: 'cintilla', nombre: 'Síndrome de la cintilla iliotibial', corto: 'Cintilla', origen: 'propuesta', semanas: 12, cuestionario: 'LEFS',
       nota: 'Propuesta de partida. Fuerza de abductores, control monopodal y vuelta a correr dejando las bajadas para el final.',
       fases: [
-        { de: 1, a: 2, nombre: 'Control de carga' }, { de: 3, a: 5, nombre: 'Fuerza de cadera' },
-        { de: 6, a: 8, nombre: 'Unilateral y vuelta a correr' }, { de: 9, a: 11, nombre: 'Pliometría lateral' }, { de: 12, a: 12, nombre: 'Alta' },
+        { de: 1, a: 2, nombre: 'Control de carga', objetivo: 'bajar la irritación ajustando la carga de carrera' }, { de: 3, a: 5, nombre: 'Fuerza de cadera', objetivo: 'ganar fuerza de glúteo y cadera' },
+        { de: 6, a: 8, nombre: 'Unilateral y vuelta a correr', objetivo: 'el trabajo a una pierna y la vuelta progresiva a correr' }, { de: 9, a: 11, nombre: 'Pliometría lateral', objetivo: 'los saltos y los cambios de dirección' }, { de: 12, a: 12, nombre: 'Alta', objetivo: 'hacer juntos las pruebas de alta' },
       ],
       plan: [
         W(1, 'Control de carga', [
@@ -214,11 +214,14 @@ window.RCD = (() => {
     },
   ];
 
-  /* Mensajes automáticos. Variables: {nombre} {semana} {semana_siguiente} {semanas_restantes} {dolor_medio} {meses} {cuestionario} */
+  /* Mensajes automáticos. Variables: {nombre} {semana} {semana_siguiente} {semanas_restantes} {dolor_medio} {meses} {cuestionario}
+     {fase} (nombre de la fase de la semana que se publica) y {objetivo} (en qué nos centramos en esa fase, de la plantilla) */
   const mensajes = [
-    { id: 'semanal-inicio', cuando: 'Cada domingo · semanas 1 a 4', texto: '¡Semana {semana} hecha, {nombre}! Ahora lo importante es la constancia, no la carga. Rellena tu encuesta y te preparo la semana {semana_siguiente}.' },
-    { id: 'semanal-medio', cuando: 'Cada domingo · desde la semana 5 hasta 4 semanas antes del final', texto: 'Semana {semana} completada. Tu dolor medio ha sido {dolor_medio}/10. Seguimos sumando: rellena la encuesta y te preparo la siguiente.' },
-    { id: 'semanal-final', cuando: 'Cada domingo · últimas 3 semanas', texto: 'Quedan {semanas_restantes} semanas, {nombre}. Ya puedes ver tus pruebas de alta en Progreso: vamos a por ellas.' },
+    { id: 'primera', cuando: 'Al publicar la semana 1', texto: '¡Te doy la bienvenida a RCD, {nombre}! Empezamos con la fase de {fase}: esta semana nos centramos en {objetivo}. Cualquier duda, escríbeme.' },
+    { id: 'fase-nueva', cuando: 'Al empezar una fase nueva', texto: 'Semana {semana_siguiente}, {nombre}: empezamos una fase nueva, {fase}. Esta semana nos centramos en {objetivo}.' },
+    { id: 'semanal-inicio', cuando: 'Semanas 2 a 4 (dentro de la misma fase)', texto: 'Semana {semana_siguiente}, {nombre}. Seguimos con {fase}: esta semana nos centramos en {objetivo}.' },
+    { id: 'semanal-medio', cuando: 'Desde la semana 5 hasta 4 semanas antes del final', texto: 'Semana {semana_siguiente}. Seguimos con {fase}: nos centramos en {objetivo}. La semana pasada tu dolor medio fue {dolor_medio}/10.' },
+    { id: 'semanal-final', cuando: 'Últimas 3 semanas', texto: 'Quedan {semanas_restantes} semanas, {nombre}. Esta semana nos centramos en {objetivo}. Ya puedes ver tus pruebas de alta en Progreso: vamos a por ellas.' },
     { id: 'mensual', cuando: 'Cada 4 semanas', texto: 'Hoy cumples {meses} en RCD. Toca tu revisión mensual: el cuestionario {cuestionario} (5 minutos). Si quieres una videollamada de seguimiento, escríbeme por WhatsApp.' },
     { id: 'ultima', cuando: 'Al empezar la última semana', texto: 'Última semana, {nombre}. Esta semana hacemos juntos las pruebas de alta. Si salen bien, ¡a correr sin dolor!' },
   ];
