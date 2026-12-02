@@ -68,6 +68,8 @@ palabras destacadas, demasiados sonidos y demasiados zooms a la vez. Lo que apro
 ## 3. ESTILO DEFINITIVO
 
 ### 3.1 Color
+- **NUNCA cambies el color si Dani no lo pide expresamente** (ni filtros, ni LUT, ni retoques, ni "mejoras").
+  Si la cara se ve rara, suele ser la luz del vídeo original: compáralo con el original antes de tocar nada.
 - **El color debe ser el del original.** Nada de SDR/LUT/tonemapping (lo vio naranja 3 veces).
 - Todo se trabaja y exporta en **HDR HLG** (`render.py`). Gráficos SDR → HLG con `to_hlg()`; blanco de texto 0.40,
   imágenes 0.203, animaciones 0.30. Vídeo de apoyo HLG: `"hdr": true` en `broll` (no pasa por `to_hlg`).
