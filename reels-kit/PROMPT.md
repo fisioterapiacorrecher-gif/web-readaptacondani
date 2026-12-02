@@ -69,11 +69,6 @@ palabras destacadas, demasiados sonidos y demasiados zooms a la vez. Lo que apro
 
 ### 3.1 Color
 - **El color debe ser el del original.** Nada de SDR/LUT/tonemapping (lo vio naranja 3 veces).
-- **DOLBY VISION (dic 2026)**: los vídeos del iPhone son HLG **+ Dolby Vision perfil 8.4** (capa RPU con metadatos
-  dinámicos). El render conserva los píxeles idénticos (medido en la cara), pero **pierde la capa Dolby Vision** y el
-  iPhone/Instagram lo muestran distinto ("la cara se ve rara", "naranja"). Hay que **reinyectar la RPU del original**
-  en el vídeo final (`dovi_tool extract-rpu` del original → `inject-rpu` en el HEVC final → mux con dvcC perfil 8.4,
-  p. ej. MP4Box `:dvp=8.4`). Solo encaja fotograma a fotograma si no hay cortes (mismo nº de fotogramas).
 - Todo se trabaja y exporta en **HDR HLG** (`render.py`). Gráficos SDR → HLG con `to_hlg()`; blanco de texto 0.40,
   imágenes 0.203, animaciones 0.30. Vídeo de apoyo HLG: `"hdr": true` en `broll` (no pasa por `to_hlg`).
 - Única excepción aprobada: el **vídeo de apoyo en blanco y negro** (`looks`) para que se note que es otro clip.
