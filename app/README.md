@@ -191,6 +191,12 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - En el iPhone, la tarjeta «Instala la app» tiene «Sacar código para la app» (`codigoApp`, tipo `app`: 30 min, 3 usos).
 - La pantalla de entrada dice «Tengo un código». Si `MailApp` falla, queda en el Registro y el paciente entra igual.
 
+## Ideas anotadas (siguientes cambios)
+
+- **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el
+  paciente no sabe qué día entrenar. Mostrar la semana L–D con los días de entrenamiento marcados. Falta decidir con
+  Dani quién asigna los días (él al publicar, el paciente o reparto automático).
+
 ## Pendiente de Dani
 
 - Confirmado: «Recuperación tras fuerza» y «Cansancio general» existen. «Malestar asociado a la lesión» se quita (decisión de Dani).
