@@ -295,10 +295,6 @@ Trabaja en el scratchpad: `vN/ENTRADA/` (descargas) y `vN/TRABAJO/`.
     ```
 12. **Entregar** con `SendUserFile` (nombre claro: `Reel_<tema>_vN.mp4`), resumen corto de qué cambió y qué
     sonidos revisar. Recuérdale subirlo desde el iPhone (HDR).
-12b. **Portada** (si la pide): `scripts/portada.py frame.png Portada.jpg 560 "VERDADES:w|DIFÍCILES DE:w|GESTIONAR:r"`.
-    Aprobada («3 verdades»): número grande en coral a la izquierda + texto en **3 líneas** a su lado (blanco, última en rojo),
-    bajo la cara y dentro del recorte 3:4. Fotograma: mirando a cámara, ojos abiertos, boca cerrada o casi, gesto relajado
-    (en «3 verdades» eligió el 12,25 s: serio, boca cerrada; escanea la cara cada 0,25 s; SDR con `tonemap=hable:desat=0`, sin zoom fuerte que deforme la cara).
 13. Cuando apruebe, guarda su `edit.json` como `ejemplo-<tema>/` y lo aprendido en este prompt; commit + push.
 
 ### Trucos técnicos
