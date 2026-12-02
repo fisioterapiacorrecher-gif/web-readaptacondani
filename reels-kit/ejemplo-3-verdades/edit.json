@@ -12,7 +12,7 @@
   "size": 142,
   "end": 2.62,
   "sfx_in": null,
-  "sfx_out": null,
+  "sfx_out": "salida",
   "lines": [
    [
     "LAS 3",
@@ -49,7 +49,14 @@
     ]
    ],
    "sfx_out": null,
-   "sfx_in": "golpe_largo"
+   "sfx_in": null,
+   "sfx": [
+    [
+     "golpe_largo",
+     0.0,
+     1.5
+    ]
+   ]
   },
   {
    "st": 12.95,
@@ -69,7 +76,14 @@
     ]
    ],
    "sfx_out": null,
-   "sfx_in": "golpe_largo"
+   "sfx_in": null,
+   "sfx": [
+    [
+     "golpe_largo",
+     0.0,
+     1.5
+    ]
+   ]
   },
   {
    "st": 15.49,
@@ -83,7 +97,14 @@
     ]
    ],
    "sfx_out": null,
-   "sfx_in": "golpe_largo"
+   "sfx_in": null,
+   "sfx": [
+    [
+     "golpe_largo",
+     0.0,
+     1.5
+    ]
+   ]
   },
   {
    "st": 35.92,
@@ -106,9 +127,9 @@
    "sfx_in": null,
    "sfx": [
     [
-     "eureka",
+     "eureka_corto",
      0.0,
-     2.6
+     2.2
     ]
    ]
   }
