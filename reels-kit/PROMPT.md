@@ -73,8 +73,7 @@ palabras destacadas, demasiados sonidos y demasiados zooms a la vez. Lo que apro
   dinámicos). El render conserva los píxeles idénticos (medido en la cara), pero **pierde la capa Dolby Vision** y el
   iPhone/Instagram lo muestran distinto ("la cara se ve rara", "naranja"). Hay que **reinyectar la RPU del original**
   en el vídeo final (`dovi_tool extract-rpu` del original → `inject-rpu` en el HEVC final → mux con dvcC perfil 8.4,
-  p. ej. MP4Box `:dvp=8.4`). Hecho en **`scripts/dolby_vision.sh`** (etiqueta `hvc1`, no `hev1`: el iPhone la necesita).
-  Solo encaja fotograma a fotograma si no hay cortes (mismo nº de fotogramas). **Hazlo SIEMPRE en el definitivo.**
+  p. ej. MP4Box `:dvp=8.4`). Solo encaja fotograma a fotograma si no hay cortes (mismo nº de fotogramas).
 - Todo se trabaja y exporta en **HDR HLG** (`render.py`). Gráficos SDR → HLG con `to_hlg()`; blanco de texto 0.40,
   imágenes 0.203, animaciones 0.30. Vídeo de apoyo HLG: `"hdr": true` en `broll` (no pasa por `to_hlg`).
 - Única excepción aprobada: el **vídeo de apoyo en blanco y negro** (`looks`) para que se note que es otro clip.
@@ -294,7 +293,7 @@ Trabaja en el scratchpad: `vN/ENTRADA/` (descargas) y `vN/TRABAJO/`.
 10. **Comprobar** fotogramas clave (título, cada texto, cada animación, b-roll, final): solapes, caras tapadas.
 11. **Versiones de prueba → comprimidas** (<30 MB, HDR) para ir rápido. **Cuando Dani diga "este es el bueno", el
     definitivo va SIEMPRE en la máxima calidad**: el `HQ.mp4` del render (CRF 17, ~17 Mbps) sin volver a comprimir el
-    vídeo, con la capa Dolby Vision del original (`scripts/dolby_vision.sh`), con nombre `Reel_<tema>_DEFINITIVO.mp4`.
+    vídeo, solo la pista de audio final (`-c:v copy -c:a aac -b:a 256k`), con nombre `Reel_<tema>_DEFINITIVO.mp4`.
     Si solo cambia el audio, no se vuelve a renderizar. Instagram recomprime: subirle algo ya comprimido pierde mucha
     calidad. Recuérdale activar en Instagram «Subir con la máxima calidad» (Configuración → Uso de datos y calidad multimedia).
     Compresión de las pruebas:
