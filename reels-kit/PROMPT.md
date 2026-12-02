@@ -286,7 +286,12 @@ Trabaja en el scratchpad: `vN/ENTRADA/` (descargas) y `vN/TRABAJO/`.
    compresión. Encadena render + compresión en un solo comando y avisa a Dani de cuánto falta si pregunta.
    Si hay dos vídeos, **en cola** (uno detrás de otro), no a la vez.
 10. **Comprobar** fotogramas clave (título, cada texto, cada animación, b-roll, final): solapes, caras tapadas.
-11. **Comprimir** (<30 MB, HDR):
+11. **Versiones de prueba → comprimidas** (<30 MB, HDR) para ir rápido. **Cuando Dani diga "este es el bueno", el
+    definitivo va SIEMPRE en la máxima calidad**: el `HQ.mp4` del render (CRF 17, ~17 Mbps) sin volver a comprimir el
+    vídeo, solo la pista de audio final (`-c:v copy -c:a aac -b:a 256k`), con nombre `Reel_<tema>_DEFINITIVO.mp4`.
+    Si solo cambia el audio, no se vuelve a renderizar. Instagram recomprime: subirle algo ya comprimido pierde mucha
+    calidad. Recuérdale activar en Instagram «Subir con la máxima calidad» (Configuración → Uso de datos y calidad multimedia).
+    Compresión de las pruebas:
     ```bash
     X="colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc:range=limited:log-level=error"
     ffmpeg -i HQ.mp4 -c:v libx265 -preset medium -b:v 3600k -x265-params "pass=1:$X" -an -f mp4 /dev/null -y
