@@ -512,4 +512,15 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   paso('el código de WhatsApp sobrevive al email, vale en varios dispositivos y el paciente saca uno para la app instalada');
 }
 
+{
+  const r = ok(api({ action: 'crearPaciente', token: admin, nombre: 'Lola Lesion', email: 'lola.otra@ejemplo.com', plantilla: 'Fascitis plantar crónica del pie izquierdo', cuestionario: 'LEFS', canal: 'Club de running Les Planes' }));
+  assert.strictEqual(r.paciente.plantilla, 'Fascitis plantar crónica del pie izquierdo');
+  let lp = ok(api({ action: 'pacientes', token: admin })).pacientes.find(x => x.id === r.paciente.id);
+  assert.strictEqual(lp.canal, 'Club de running Les Planes');
+  ok(api({ action: 'editarPaciente', token: admin, pacienteId: r.paciente.id, cambios: { canal: 'instagram' } }));
+  lp = ok(api({ action: 'pacientes', token: admin })).pacientes.find(x => x.id === r.paciente.id);
+  assert.strictEqual(lp.canal, 'instagram');
+  paso('se puede crear un paciente con otra lesión (sin protocolo) y con otro canal escrito a mano');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

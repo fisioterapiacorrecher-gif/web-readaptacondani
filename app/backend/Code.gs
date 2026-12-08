@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -417,10 +417,10 @@ const ACC = {
     if (!texto_(req.nombre, 120)) throw publico_('Falta el nombre.');
     if (buscar_('Pacientes', p => canonEmail_(p.email) === canon && p.estado !== 'archivado').length) throw publico_('Ya hay un paciente con ese email.');
     const p = {
-      id: id_(), nombre: texto_(req.nombre, 120), email, telefono: texto_(req.telefono, 30), plantilla: texto_(req.plantilla, 40),
+      id: id_(), nombre: texto_(req.nombre, 120), email, telefono: texto_(req.telefono, 30), plantilla: texto_(req.plantilla, 80),   // id de protocolo o el nombre de otra lesión
       plan: texto_(req.plan, 60), semanas: Number(req.semanas) || 12, fechaInicio: req.fechaInicio || lunesDe_(new Date()),
       estado: 'pendiente', semanaActual: 1, cuestionario: texto_(req.cuestionario, 10), creado: new Date().toISOString(), notas: '',
-      canal: opcion_(req.canal, CANALES), deporte: texto_(req.deporte, 40), fechaSalida: '', motivoBaja: '',
+      canal: canalLibre_(req.canal), deporte: texto_(req.deporte, 40), fechaSalida: '', motivoBaja: '',
     };
     anadir_('Pacientes', p);
     // Si viene de una llamada de venta, la llamada queda como «compró» y enlazada al paciente
@@ -433,7 +433,7 @@ const ACC = {
   editarPaciente(req) {
     const campos = {};
     ['nombre', 'telefono', 'plan', 'estado', 'notas', 'cuestionario', 'canal', 'deporte', 'motivoBaja', 'ladoLesion'].forEach(k => { if (k in req.cambios) campos[k] = texto_(req.cambios[k], 2000); });
-    if ('canal' in campos) campos.canal = opcion_(campos.canal, CANALES);
+    if ('canal' in campos) campos.canal = canalLibre_(campos.canal);
     if ('deporte' in campos) campos.deporte = campos.deporte.slice(0, 40);
     if ('ladoLesion' in campos) campos.ladoLesion = opcion_(campos.ladoLesion, ['derecha', 'izquierda', 'ambas']);
     if ('semanaActual' in req.cambios) campos.semanaActual = Number(req.cambios.semanaActual) || 1;
@@ -1201,6 +1201,8 @@ const CANALES = ['instagram', 'whatsapp', 'referido', 'otro'];
 const MOTIVOS_BAJA = ['Precio', 'Falta de tiempo', 'Mejoró y lo deja', 'Otra lesión', 'No responde', 'Otro'];
 const CAMPOS_SETTER = ['bienvenidas', 'contestadas', 'inboundsInstagram', 'inboundsWhatsapp', 'followUps'];
 const TIPOS_OBJETIVO = { llamadas: 'Llamadas de venta', clientes: 'Clientes nuevos', ingresos: 'Ingresos (€)', bienvenidas: 'Bienvenidas dadas', inbounds: 'Inbounds', manual: '' };
+/** Canal de captación: uno de la lista o, si es «Otro», lo que Dani escriba (p. ej. «Google»). */
+function canalLibre_(v) { return opcion_(v, CANALES) || texto_(v, 60); }
 function opcion_(v, lista) { const s = String(v || '').trim().toLowerCase(); return lista.indexOf(s) >= 0 ? s : ''; }
 function publicoSetter_(x) { const o = { fecha: fecha_(x.fecha), notas: x.notas || '' }; CAMPOS_SETTER.forEach(k => o[k] = Number(x[k]) || 0); return o; }
 /* Todo como texto: una fila pegada a mano en la hoja puede traer el teléfono como número */

@@ -26,7 +26,8 @@
     const cambios = {};
     const set = (k, v) => { cambios[k] = v; h[k] = v; $('#hc-save', cont).disabled = false; $('#hc-estado', cont).textContent = 'Cambios sin guardar'; };
     const plantilla = F.paciente.plantilla;
-    const tests = H.objetiva[plantilla] || H.objetiva.aquiles;
+    // Otra lesión (sin protocolo): las pruebas comunes a todos los guiones
+    const tests = H.objetiva[plantilla] || H.objetiva.aquiles.filter(t => H.objetiva.rotuliana.includes(t));
     const nota = (k, ph = 'Tus correcciones o especificaciones…') => `<textarea class="hc-in" data-k="${k}" rows="2" placeholder="${esc(ph)}">${esc(h[k] || '')}</textarea>`;
     const linea = (k, ph = '') => `<input class="hc-in" type="text" data-k="${k}" value="${esc(h[k] || '')}" placeholder="${esc(ph)}">`;
     const cons = F.consentimientos || [];

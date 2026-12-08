@@ -223,8 +223,14 @@
     <label>Email (con el que entrará)<input type="email" id="np-email" inputmode="email" placeholder="nombre@ejemplo.com" autocomplete="off"></label>
     <label>Teléfono (WhatsApp)<input type="text" id="np-phone" inputmode="tel" placeholder="34 600 000 000" autocomplete="off"></label>
     <label>Lesión · plantilla<select id="np-tpl"></select></label>
+    <div class="two" id="np-otra" hidden>
+      <label>¿Qué lesión?<input type="text" id="np-lesion" list="np-lesiones" maxlength="80" placeholder="Fascitis plantar" autocomplete="off"></label>
+      <label>Cuestionario mensual<select id="np-cuest"><option value="LEFS">LEFS (general de pierna)</option><option value="VISA-A">VISA-A (Aquiles)</option><option value="VISA-P">VISA-P (rotuliano)</option><option value="VISA-H">VISA-H (isquios)</option><option value="">Ninguno</option></select></label>
+    </div>
+    <datalist id="np-lesiones"></datalist>
     <div class="two">
-      <label>Canal de captación<select id="np-canal"><option value="">—</option><option value="instagram">Instagram</option><option value="whatsapp">WhatsApp</option><option value="referido">Referido</option><option value="otro">Otro</option></select></label>
+      <label>Canal de captación<select id="np-canal"><option value="">—</option><option value="instagram">Instagram</option><option value="whatsapp">WhatsApp</option><option value="referido">Referido</option><option value="otro">Otro…</option></select></label>
+      <label id="np-canal-otro-l" hidden>¿Cuál?<input type="text" id="np-canal-otro" maxlength="60" placeholder="Google, club de running…" autocomplete="off"></label>
       <label>Deporte<input type="text" id="np-deporte" list="deportes" maxlength="40" placeholder="Running" autocomplete="off"></label>
     </div>
     <datalist id="deportes"><option value="Running"><option value="Trail running"><option value="Triatlón"><option value="Ciclismo"><option value="Fútbol"><option value="Pádel"><option value="Otro"></datalist>

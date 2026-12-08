@@ -399,16 +399,18 @@
       <p class="mute">Email de acceso: <b>${esc(p.email)}</b> · Empezó el ${esc(p.fechaInicio)} · <b>Su plan y su acceso terminan el ${esc(finPlan(p))}</b> · Plantilla: ${esc(plantillaDe(p)?.nombre || p.plantilla || '—')}</p>
       <p class="mute">Para renovar o ampliar su plan, sube la duración: su acceso se amplía solo.</p>
       <div class="two"><label class="cfg-row">Plan<input id="d-plan" type="text" value="${esc(p.plan || '')}"></label><label class="cfg-row">Duración (semanas)<input id="d-sem" type="number" min="1" value="${p.semanas}"></label></div>
-      <div class="two"><label class="cfg-row">Canal de captación<select id="d-canal"><option value="">—</option>${Object.entries(window.RCDGestion.CANALES).map(([k, v]) => `<option value="${k}" ${p.canal === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <div class="two"><label class="cfg-row">Canal de captación<select id="d-canal"><option value="">—</option>${Object.entries(window.RCDGestion.CANALES).map(([k, v]) => `<option value="${k}" ${p.canal === k || (k === 'otro' && p.canal && !window.RCDGestion.CANALES[p.canal]) ? 'selected' : ''}>${k === 'otro' ? 'Otro…' : v}</option>`).join('')}</select>
+          <input type="text" id="d-canal-otro" maxlength="60" placeholder="¿Cuál?" value="${esc(p.canal && !window.RCDGestion.CANALES[p.canal] ? p.canal : '')}" ${p.canal === 'otro' || (p.canal && !window.RCDGestion.CANALES[p.canal]) ? '' : 'hidden'}></label>
         <label class="cfg-row">Deporte<input id="d-deporte" type="text" list="deportes" maxlength="40" value="${esc(p.deporte || '')}"></label></div>
       ${p.estado === 'baja' ? `<p class="mute">De baja desde el ${esc(fechaLarga(p.fechaSalida))} · Motivo: <b>${esc(p.motivoBaja || '—')}</b>${p.notaBaja ? ' · ' + esc(p.notaBaja) : ''}</p>` : p.estado === 'alta' && p.fechaSalida ? `<p class="mute">De alta desde el ${esc(fechaLarga(p.fechaSalida))}</p>` : ''}
       <div class="two"><label class="cfg-row">Estado<select id="d-estado">${['pendiente', 'activo', 'pausado', 'alta', 'baja', 'archivado'].filter(e => e !== 'baja' || p.estado === 'baja').map(e => `<option value="${e}" ${p.estado === e ? 'selected' : ''}>${estadoTxt(e)}</option>`).join('')}</select></label>
         <label class="cfg-row">Semana actual<input id="d-actual" type="number" min="1" value="${p.semanaActual}"></label></div>
       <p class="mute">«Archivado» quita el acceso al paciente y lo oculta de la lista. Sus datos se quedan en tu hoja. Para una baja con motivo, usa la pestaña «Alta».</p>
       <button class="btn btn-primary" type="button" id="d-save">Guardar cambios</button>`;
+    $('#d-canal').addEventListener('change', e => { $('#d-canal-otro').hidden = e.target.value !== 'otro'; if (e.target.value === 'otro') $('#d-canal-otro').focus(); });
     $('#d-save').addEventListener('click', async () => {
       try {
-        await api('editarPaciente', { pacienteId: p.id, cambios: { nombre: $('#d-nombre').value, telefono: $('#d-tel').value, canal: $('#d-canal').value, deporte: $('#d-deporte').value.trim(), plan: $('#d-plan').value, semanas: $('#d-sem').value, estado: $('#d-estado').value, semanaActual: $('#d-actual').value } });
+        await api('editarPaciente', { pacienteId: p.id, cambios: { nombre: $('#d-nombre').value, telefono: $('#d-tel').value, canal: $('#d-canal').value === 'otro' ? ($('#d-canal-otro').value.trim() || 'otro') : $('#d-canal').value, deporte: $('#d-deporte').value.trim(), plan: $('#d-plan').value, semanas: $('#d-sem').value, estado: $('#d-estado').value, semanaActual: $('#d-actual').value } });
         toast('Datos guardados'); await recargarLateral(); if ($('#d-estado').value === 'archivado') { $('#ficha').hidden = true; $('#sin-paciente').hidden = false; } else abrir(p.id);
       } catch (e) { toast(e.message); }
     });
@@ -533,14 +535,21 @@
   });
 
   /* ================= Nuevo paciente ================= */
-  $('#np-tpl').innerHTML = D.plantillas.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
+  $('#np-tpl').innerHTML = D.plantillas.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('') + '<option value="__otra">Otra lesión…</option>';
+  /* «Otra lesión»: se escribe (te sugiere las que ya usaste) y se elige su cuestionario. «Otro» canal: se escribe cuál. */
+  const esProtocolo = id => D.plantillas.some(t => t.id === id);
+  $('#np-tpl').addEventListener('change', () => {
+    const otra = $('#np-tpl').value === '__otra'; $('#np-otra').hidden = !otra;
+    if (otra) { $('#np-lesiones').innerHTML = [...new Set(pacientes.map(p => p.plantilla).filter(x => x && !esProtocolo(x)))].map(x => `<option value="${esc(x)}">`).join(''); $('#np-lesion').focus(); }
+  });
+  $('#np-canal').addEventListener('change', () => { const o = $('#np-canal').value === 'otro'; $('#np-canal-otro-l').hidden = !o; if (o) $('#np-canal-otro').focus(); });
   let creado = null, desdeLlamada = null;
   /* Adivina la plantilla por la lesión escrita en la llamada */
   const plantillaPorLesion = t => { const s = String(t || '').toLowerCase(); return s.includes('rotul') ? 'rotuliana' : s.includes('aquil') ? 'aquiles' : s.includes('isquio') ? 'isquio' : s.includes('cintilla') ? 'cintilla' : ''; };
   const paso = n => $$('#np .np-step').forEach(s => s.hidden = s.dataset.step !== String(n));
   function abrirNP(llamada) {
     desdeLlamada = llamada && llamada.id ? llamada : null;
-    ['#np-name', '#np-email', '#np-phone', '#np-deporte'].forEach(s => $(s).value = ''); $('#np-canal').value = ''; $('#np-err').textContent = ''; $('#np-create').disabled = true;
+    ['#np-name', '#np-email', '#np-phone', '#np-deporte', '#np-lesion', '#np-canal-otro'].forEach(s => $(s).value = ''); $('#np-canal').value = ''; $('#np-tpl').selectedIndex = 0; $('#np-otra').hidden = true; $('#np-canal-otro-l').hidden = true; $('#np-err').textContent = ''; $('#np-create').disabled = true;
     $('#np-title').textContent = desdeLlamada ? 'Nuevo paciente · desde la llamada' : 'Nuevo paciente';
     if (desdeLlamada) {
       $('#np-name').value = desdeLlamada.nombre || ''; $('#np-phone').value = desdeLlamada.telefono || ''; $('#np-canal').value = desdeLlamada.canal || '';
@@ -554,11 +563,14 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#np').hidden) cerrarNP(); });
   ['#np-name', '#np-email'].forEach(s => $(s).addEventListener('input', () => { $('#np-create').disabled = $('#np-name').value.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#np-email').value.trim()); }));
   $('#np-create').addEventListener('click', async () => {
-    const t = D.plantillas.find(p => p.id === $('#np-tpl').value), btn = $('#np-create'); btn.disabled = true; $('#np-err').textContent = '';
+    const otra = $('#np-tpl').value === '__otra', lesion = $('#np-lesion').value.trim();
+    if (otra && !lesion) { $('#np-err').textContent = 'Escribe qué lesión tiene.'; $('#np-lesion').focus(); return; }
+    const canalOtro = $('#np-canal-otro').value.trim();
+    const t = otra ? { id: lesion, cuestionario: $('#np-cuest').value, alta: [] } : D.plantillas.find(p => p.id === $('#np-tpl').value), btn = $('#np-create'); btn.disabled = true; $('#np-err').textContent = '';
     try {
       const r = await api('crearPaciente', { nombre: $('#np-name').value.trim(), email: $('#np-email').value.trim(), telefono: $('#np-phone').value.replace(/[^\d]/g, ''),
         plantilla: t.id, plan: $('#np-plan').value, semanas: +$('#np-weeks').value, cuestionario: t.cuestionario, alta: t.alta.map(a => ({ prueba: a.prueba, criterio: a.criterio })),
-        canal: $('#np-canal').value, deporte: $('#np-deporte').value.trim(), llamadaId: desdeLlamada ? desdeLlamada.id : '' });
+        canal: $('#np-canal').value === 'otro' ? (canalOtro || 'otro') : $('#np-canal').value, deporte: $('#np-deporte').value.trim(), llamadaId: desdeLlamada ? desdeLlamada.id : '' });
       if (desdeLlamada) { desdeLlamada = null; ctxVentas.refrescar?.(); }
       creado = r.paciente;
       const enlace = `${urlApp()}/#i=${r.token}`;
