@@ -93,7 +93,7 @@
     actualId = id; verVista('v-patient'); pintarLateral();
     $('#sin-paciente').hidden = true; $('#ficha').hidden = false;
     $('#p-name').textContent = 'Cargando…'; $('#p-sub').textContent = '';
-    if (id !== F?.paciente?.id) $('.tab[data-pane="review"]').click(); // otro paciente: vuelve a «Revisión semanal»
+    if (id !== F?.paciente?.id) { $('.tab[data-pane="review"]').click(); semVer = null; } // otro paciente: vuelve a «Revisión semanal» y a su semana actual
     try { F = await api('ficha', { pacienteId: id }); } catch (e) { toast(e.message); return; }
     pintarFicha();
   }
@@ -105,7 +105,8 @@
     const tel = String(p.telefono || '').replace(/\D/g, '');
     $('#p-wa').hidden = !tel; $('#p-wa').href = `https://wa.me/${tel}`;
     $('#p-code').hidden = false; $('#p-code-wa').hidden = true; $('#p-link').hidden = false; $('#p-link-wa').hidden = true;
-    pintarRevision(); pintarRegistros(); pintarAlta(); pintarDatos();
+    if (!semVer || semVer > Math.max(F.semana, ...F.prescripcion.map(x => x.semana))) semVer = F.semana;
+    pintarRevision(); prepararPlan(); pintarRegistros(); pintarAlta(); pintarDatos();
     window.RCDHistoria.pintar($('#hc'), F, api, () => recargarLateral());
     window.RCDFinanzas.pintarPagos($('#pagos'), F, api);
     window.RCDVideosPanel.pintar($('#vids'), F, api, () => recargarLateral().catch(() => {}));
@@ -140,8 +141,19 @@
 
   /* ---------- Revisión semanal ---------- */
   const deSemana = (lista, s) => lista.filter(x => x.semana === s);
+  let semVer = null;   // semana que se está revisando (‹ › para ver otras)
   function pintarRevision() {
-    const s = F.semana, P = F.progreso;
+    const s = semVer || F.semana, P = F.progreso, ultima = Math.max(F.semana, ...F.prescripcion.map(x => x.semana), 1);
+    const w = window.RCDSemanas.info(F, s);
+    $('#rev-nav').innerHTML = `<button class="act" type="button" id="rev-ant" ${s <= 1 ? 'disabled' : ''} aria-label="Semana anterior">‹</button>
+      <p><b>Semana ${s}</b> <span class="mute">· ${window.RCDSemanas.rango(w.inicio)}${s === F.semana ? ' · la actual' : ''}</span></p>
+      <button class="act" type="button" id="rev-sig" ${s >= ultima ? 'disabled' : ''} aria-label="Semana siguiente">›</button>
+      ${s !== F.semana ? '<button class="act" type="button" id="rev-hoy">Ir a la actual</button>' : ''}`;
+    $('#rev-ant').addEventListener('click', () => { semVer = s - 1; pintarRevision(); });
+    $('#rev-sig').addEventListener('click', () => { semVer = s + 1; pintarRevision(); });
+    $('#rev-hoy')?.addEventListener('click', () => { semVer = F.semana; pintarRevision(); });
+    $('#esq-title').textContent = `La semana ${s}: planificado y hecho`;
+    window.RCDSemanas.esquema($('#esquema'), $('#ses-sem'), F, s);
     const presc = deSemana(F.prescripcion, s);
     const dm = P.dolor.find(d => d.semana === s), dmPrev = P.dolor.find(d => d.semana === s - 1);
     const adh = P.adherencia.find(a => a.semana === s)?.valor;
@@ -184,8 +196,6 @@
     const ult = F.dolor.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(-14);
     if (ult.length) lineas($('#chart-daily'), ult.map(d => d.dolor), { max: 10, limite: 4, ticks: [0, 5, 10], etiquetas: ult.map((d, i) => i === 0 || i === ult.length - 1 ? d.fecha.slice(8) + '/' + d.fecha.slice(5, 7) : '') });
     else vacio($('#chart-daily'), 'Sin registros de dolor todavía');
-
-    prepararPlan();
   }
 
   /* ---------- Preparar la semana siguiente ---------- */
@@ -208,8 +218,19 @@
         dolor: dol.length ? Math.max(...dol) : null };
     });
     if (!plan.length && t) usarPlantilla(true);
+    tiraEstado = window.RCDSemanas.estadoTira(F, destino, sesionesPlan());
     $('#note').value = mensajeSugerido();
     pintarPlan();
+  }
+  /* Días de entrenar de la semana que se prepara (tira L–D) */
+  let tiraEstado = null, tiraSesiones = '';
+  const sesionesPlan = () => [...new Set(plan.map(r => r.dia))].sort((a, b) => a - b);
+  function pintarTira() {
+    const ses = sesionesPlan();
+    if (tiraEstado.orden.length > ses.length) tiraEstado.orden = tiraEstado.orden.slice(0, ses.length);
+    if (ses.length && !tiraEstado.orden.length) tiraEstado = window.RCDSemanas.estadoTira(F, destino, ses);
+    tiraSesiones = ses.join(',');
+    window.RCDSemanas.tira($('#plan-dias'), F, destino, tiraEstado, ses, () => contar(true));
   }
   function semanaPlantilla(t, n) {
     for (let k = Math.min(n, t.plan.length); k >= 1; k--) { const w = t.plan.find(x => x.n === k); if (w && w.dias) return w; }
@@ -288,13 +309,16 @@
     $$('#rx-list .rx-extra input').forEach(inp => inp.addEventListener('input', () => { plan[inp.dataset.i][inp.dataset.x] = inp.value; }));
     contar();
   }
-  function contar() {
+  function contar(desdeTira) {
+    if (tiraEstado && !desdeTira && sesionesPlan().join(',') !== tiraSesiones) pintarTira();   // cambió el nº de sesiones
     const pend = plan.filter(r => !r.accion).length, mano = plan.filter(r => r.auto && r.vals && !igual(r.vals, r.auto)).length;
     const v = r => r.vals || r.base || {};
     const sinDosis = plan.filter(r => r.tipo !== 'cardio' && (!Number(v(r).series) || !String(v(r).valor ?? '').trim())).length;
     $('#decisions').textContent = !plan.length ? '' : sinDosis ? `Faltan series y reps en ${sinDosis} ejercicio${sinDosis > 1 ? 's' : ''}.`
       : `${plan.length - pend} de ${plan.length} decididos${mano ? ` · ${mano} ajustado${mano > 1 ? 's' : ''} a mano` : ''} · se guarda la propuesta y tu ajuste para aprender tu criterio`;
-    $('#publish').disabled = !plan.length || pend > 0 || sinDosis > 0;
+    const sinDias = plan.length && tiraEstado && !window.RCDSemanas.paraPublicar(tiraEstado, sesionesPlan());
+    if (sinDias && !sinDosis) $('#decisions').textContent = 'Marca los días de entrenamiento de la semana (arriba).';
+    $('#publish').disabled = !plan.length || pend > 0 || sinDosis > 0 || !!sinDias;
     $('#publish').textContent = `Publicar semana ${destino}`;
   }
   $('#add-ex').addEventListener('click', () => {
@@ -325,25 +349,21 @@
     });
     const decisiones = plan.filter(r => r.id).map(r => ({ prescripcionId: r.id, ejercicio: r.ejercicio, accion: r.accion, propuesta: r.auto || r.base || {}, final: r.vals || r.base || {}, dolorMedio: dmSem }));
     try {
-      const r = await api('publicarSemana', { pacienteId: F.paciente.id, semana: destino, ejercicios, decisiones, mensaje: $('#note').value.trim(), avisar: true });
+      const dias = window.RCDSemanas.paraPublicar(tiraEstado, sesionesPlan()) || {};
+      const r = await api('publicarSemana', { pacienteId: F.paciente.id, semana: destino, ejercicios, decisiones, mensaje: $('#note').value.trim(), avisar: true, inicio: dias.inicio, dias: dias.dias });
       const quien = F.paciente.nombre.split(' ')[0];
       toast(`Semana ${destino} publicada · ${r.aviso === 'notificacion' ? quien + ' recibirá una notificación en el móvil' : r.aviso === 'email' ? quien + ' recibirá un email' : 'la verá al abrir su app'}`);
       // Guarda en la biblioteca los vídeos nuevos para la próxima vez
       const nuevos = plan.filter(r => r.video && r.video !== videoDe(r.ejercicio));
       for (const r of nuevos) { try { CFG.biblioteca = (await api('guardarBiblioteca', { nombre: r.ejercicio, video: r.video })).biblioteca; } catch { } }
-      await Promise.all([recargarLateral(), abrir(F.paciente.id)]);
+      semVer = null; await Promise.all([recargarLateral(), abrir(F.paciente.id)]);
     } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = `Publicar semana ${destino}`; }
   });
 
   /* ---------- Registros ---------- */
   function pintarRegistros() {
-    const items = F.sesiones.map(s => ({ f: s.fecha, t: `Semana ${s.semana} · Día ${s.dia}`, s: `Antes ${s.dolorAntes === '' ? '—' : s.dolorAntes} · después ${s.dolorDespues}${s.minutos ? ` · ${s.minutos} min` : ''}`, c: s.comentario, v: s.dolorDespues }))
-      .concat(F.dolor.map(d => ({ f: d.fecha, t: 'Dolor diario', s: '', c: d.nota, v: d.dolor })))
-      .concat(F.encuestas.map(e => ({ f: e.fecha, t: `Encuesta semana ${e.semana}`, s: e.respuestas.cambios || '', c: '', v: null })))
-      .sort((a, b) => b.f.localeCompare(a.f)).slice(0, 60);
+    window.RCDSemanas.registros($('#log'), F, s => { semVer = s; $('.tab[data-pane="review"]').click(); pintarRevision(); $('#main').scrollTop = 0; });
     const dfmt = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-    $('#log').innerHTML = items.length ? items.map(x => `<div class="log-item"><span class="d">${dfmt(x.f)}</span><div><b>${esc(x.t)}</b>${x.s ? `<p class="mute">${esc(x.s)}</p>` : ''}${x.c ? `<p class="soft" style="font-size:14px;margin-top:4px">«${esc(x.c)}»</p>` : ''}</div>${x.v !== null && x.v !== '' ? `<span class="v lvl-${nivel(x.v)}">${x.v}</span>` : '<span></span>'}</div>`).join('')
-      : '<p class="mute">Aún no hay registros.</p>';
     $('#cuest').innerHTML = F.cuestionarios.length ? F.cuestionarios.map(c => `<div class="log-item"><span class="d">${dfmt(c.fecha)}</span><div><b>${esc(c.tipo)}</b><p class="mute">Semana ${c.semana}</p></div><span class="v">${c.puntuacion}</span></div>`).join('')
       : '<p class="mute">Aún no ha hecho ningún cuestionario.</p>';
   }
@@ -405,12 +425,14 @@
       ${p.estado === 'baja' ? `<p class="mute">De baja desde el ${esc(fechaLarga(p.fechaSalida))} · Motivo: <b>${esc(p.motivoBaja || '—')}</b>${p.notaBaja ? ' · ' + esc(p.notaBaja) : ''}</p>` : p.estado === 'alta' && p.fechaSalida ? `<p class="mute">De alta desde el ${esc(fechaLarga(p.fechaSalida))}</p>` : ''}
       <div class="two"><label class="cfg-row">Estado<select id="d-estado">${['pendiente', 'activo', 'pausado', 'alta', 'baja', 'archivado'].filter(e => e !== 'baja' || p.estado === 'baja').map(e => `<option value="${e}" ${p.estado === e ? 'selected' : ''}>${estadoTxt(e)}</option>`).join('')}</select></label>
         <label class="cfg-row">Semana actual<input id="d-actual" type="number" min="1" value="${p.semanaActual}"></label></div>
+      <div class="cfg-row frec-row"><span>Recordatorio del dolor diario <span class="mute">(solo si ese día no lo ha apuntado)</span></span><div id="d-frec"></div></div>
       <p class="mute">«Archivado» quita el acceso al paciente y lo oculta de la lista. Sus datos se quedan en tu hoja. Para una baja con motivo, usa la pestaña «Alta».</p>
       <button class="btn btn-primary" type="button" id="d-save">Guardar cambios</button>`;
+    const leerFrec = window.RCDSemanas.frecuencia($('#d-frec'), p.recordatorioDolor, { general: true });
     $('#d-canal').addEventListener('change', e => { $('#d-canal-otro').hidden = e.target.value !== 'otro'; if (e.target.value === 'otro') $('#d-canal-otro').focus(); });
     $('#d-save').addEventListener('click', async () => {
       try {
-        await api('editarPaciente', { pacienteId: p.id, cambios: { nombre: $('#d-nombre').value, telefono: $('#d-tel').value, canal: $('#d-canal').value === 'otro' ? ($('#d-canal-otro').value.trim() || 'otro') : $('#d-canal').value, deporte: $('#d-deporte').value.trim(), plan: $('#d-plan').value, semanas: $('#d-sem').value, estado: $('#d-estado').value, semanaActual: $('#d-actual').value } });
+        await api('editarPaciente', { pacienteId: p.id, cambios: { nombre: $('#d-nombre').value, telefono: $('#d-tel').value, canal: $('#d-canal').value === 'otro' ? ($('#d-canal-otro').value.trim() || 'otro') : $('#d-canal').value, deporte: $('#d-deporte').value.trim(), recordatorioDolor: leerFrec(), plan: $('#d-plan').value, semanas: $('#d-sem').value, estado: $('#d-estado').value, semanaActual: $('#d-actual').value } });
         toast('Datos guardados'); await recargarLateral(); if ($('#d-estado').value === 'archivado') { $('#ficha').hidden = true; $('#sin-paciente').hidden = false; } else abrir(p.id);
       } catch (e) { toast(e.message); }
     });
@@ -492,7 +514,10 @@
     const c = CFG.config || {};
     $('#cfg').innerHTML = CAMPOS.map(([k, l, t]) => `<label class="cfg-row">${l}${t === 'select'
       ? `<select data-k="${k}"><option value="si" ${c[k] !== 'no' ? 'selected' : ''}>Activados</option><option value="no" ${c[k] === 'no' ? 'selected' : ''}>Desactivados</option></select>`
-      : `<input data-k="${k}" type="${t}" ${t === 'number' ? 'min="0" max="23"' : ''} value="${esc(c[k] ?? '')}">`}</label>`).join('');
+      : `<input data-k="${k}" type="${t}" ${t === 'number' ? 'min="0" max="23"' : ''} value="${esc(c[k] ?? '')}">`}</label>`).join('')
+      + `<div class="cfg-row frec-row"><span>Frecuencia del recordatorio de dolor (para todos; en la ficha de cada paciente puedes cambiarla)</span><div id="cfg-frec"></div><input type="hidden" data-k="RECORDATORIO_DOLOR_FRECUENCIA" id="cfg-frec-v"></div>`;
+    const leer = window.RCDSemanas.frecuencia($('#cfg-frec'), c.RECORDATORIO_DOLOR_FRECUENCIA || 'diario', { alCambiar: () => { $('#cfg-frec-v').value = leer(); } });
+    $('#cfg-frec-v').value = leer();
     pintarPush();
     $('#msgs').innerHTML = D.mensajes.map(m => `<div class="card msg"><p class="eyebrow">${esc(m.cuando)}</p><p class="preview">${esc(m.texto)}</p></div>`).join('');
   }

@@ -523,4 +523,54 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   paso('se puede crear un paciente con otra lesión (sin protocolo) y con otro canal escrito a mano');
 }
 
+/* ---------- Semana del calendario, dolor de días anteriores, recordatorio por paciente y botón del email ---------- */
+{
+  const r = ok(api({ action: 'crearPaciente', token: admin, nombre: 'Marta Semana', email: 'marta.semana@ejemplo.com', plantilla: 'rotuliana' }));
+  const id = r.paciente.id;
+  ok(api({ action: 'publicarSemana', token: admin, pacienteId: id, semana: 1, inicio: '2030-01-09', dias: { 1: 3, 2: 0 }, ejercicios: [{ dia: 1, ejercicio: 'A', series: 3, valor: '8' }, { dia: 2, ejercicio: 'B', series: 3, valor: '8' }] }));
+  const f = ok(api({ action: 'ficha', token: admin, pacienteId: id }));
+  assert.deepStrictEqual(f.semanas[0], { semana: 1, inicio: '2030-01-07', dias: { 1: 3, 2: 0 } });   // el lunes de esa semana; Día 1 = jueves, Día 2 = lunes
+  ok(api({ action: 'publicarSemana', token: admin, pacienteId: id, semana: 2, dias: { 1: 2, 2: 2 }, ejercicios: [{ dia: 1, ejercicio: 'A', series: 3, valor: '8' }, { dia: 2, ejercicio: 'B', series: 3, valor: '8' }, { dia: 3, ejercicio: 'C', series: 3, valor: '8' }] }));
+  assert.deepStrictEqual(ok(api({ action: 'ficha', token: admin, pacienteId: id })).semanas[1].dias, { 1: 0, 2: 2, 3: 4 });   // repetidos → reparto por defecto (L, X, V)
+  paso('cada semana publicada guarda su semana del calendario y qué día toca cada sesión (con reparto por defecto)');
+
+  ok(api({ action: 'pedirCodigo', email: 'marta.semana@ejemplo.com' }));
+  const tM = ok(api({ action: 'verificarCodigo', email: 'marta.semana@ejemplo.com', codigo: ultimoCodigo() })).token;
+  assert.ok(ok(api({ action: 'yo', token: tM })).semanaInfo.dias);
+  const d = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); };
+  ok(api({ action: 'guardarDolor', token: tM, dolor: 3, fecha: d(2) }));
+  ok(api({ action: 'guardarDolor', token: tM, dolor: 5, fecha: d(2) }));   // corrige ese día
+  assert.ok(!api({ action: 'guardarDolor', token: tM, dolor: 3, fecha: d(9) }).ok);
+  assert.ok(!api({ action: 'guardarDolor', token: tM, dolor: 3, fecha: d(-1) }).ok);
+  const dol = ok(api({ action: 'ficha', token: admin, pacienteId: id })).dolor.filter(x => x.fecha === d(2));
+  assert.ok(dol.length === 1 && dol[0].dolor === 5);
+  paso('el paciente puede apuntar el dolor de un día de la última semana (no de más atrás ni del futuro)');
+
+  ok(api({ action: 'editarPaciente', token: admin, pacienteId: id, cambios: { recordatorioDolor: 'dias:4,0,2' } }));
+  assert.strictEqual(ok(api({ action: 'pacientes', token: admin })).pacientes.find(x => x.id === id).recordatorioDolor, 'dias:0,2,4');
+  ok(api({ action: 'editarPaciente', token: admin, pacienteId: id, cambios: { recordatorioDolor: 'cada 5 dias' } }));
+  assert.strictEqual(ok(api({ action: 'pacientes', token: admin })).pacientes.find(x => x.id === id).recordatorioDolor, '');
+  nueva();
+  const P = { id, fechaInicio: '2030-01-07', recordatorioDolor: 'cada3' }, cfg = ctx.leerConfig_();
+  const en = s => new Date(s + 'T21:00:00');
+  assert.deepStrictEqual(['2030-01-07', '2030-01-08', '2030-01-10'].map(x => ctx.tocaRecordatorioDolor_(P, cfg, en(x))), [true, false, true]);
+  assert.deepStrictEqual(['2030-01-07', '2030-01-08'].map(x => ctx.tocaRecordatorioDolor_(Object.assign({}, P, { recordatorioDolor: 'dias:1' }), cfg, en(x))), [false, true]);
+  assert.strictEqual(ctx.tocaRecordatorioDolor_(Object.assign({}, P, { recordatorioDolor: '' }), cfg, en('2030-01-08')), true);   // la general: cada día
+  paso('el recordatorio de dolor sigue la frecuencia del paciente (cada 3 días, días concretos) o la general');
+
+  ok(api({ action: 'guardarConfig', token: admin, cambios: { EMAIL_SI_NO_HAY_NOTIFICACIONES: 'si' } }));
+  const antes = correos.length;
+  ok(api({ action: 'publicarSemana', token: admin, pacienteId: id, semana: 2, avisar: true, ejercicios: [{ dia: 1, ejercicio: 'A', series: 3, valor: '8' }] }));
+  const mail = correos.slice(antes).find(c => c.to === 'marta.semana@ejemplo.com');
+  const enlace = (mail.htmlBody.match(/#e=([0-9a-f]+)/) || [])[1];
+  assert.ok(enlace && /Abrir RCD/.test(mail.htmlBody));
+  const t1 = ok(api({ action: 'entrarConEnlace', enlace })).token;
+  assert.ok(ok(api({ action: 'yo', token: t1 })).paciente.id === id);
+  ok(api({ action: 'entrarConEnlace', enlace })); ok(api({ action: 'entrarConEnlace', enlace }));
+  assert.ok(!api({ action: 'entrarConEnlace', enlace }).ok);   // 3 entradas como máximo
+  assert.ok(!api({ action: 'entrarConEnlace', enlace: 'abc' }).ok);
+  assert.ok(!api({ action: 'verificarCodigo', email: 'marta.semana@ejemplo.com', codigo: enlace.slice(0, 6) }).ok);
+  paso('el botón «Abrir RCD» del email entra sin código (hasta 3 veces en 7 días)');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

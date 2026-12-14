@@ -191,6 +191,23 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - En el iPhone, la tarjeta «Instala la app» tiene «Sacar código para la app» (`codigoApp`, tipo `app`: 30 min, 3 usos).
 - La pantalla de entrada dice «Tengo un código». Si `MailApp` falla, queda en el Registro y el paciente entra igual.
 
+## Días de la semana, dolor atrasado, recordatorio y enlace del correo (motor 1.11.0, 14/12/2026)
+
+- **Días de entrenar**: al preparar la semana, Dani toca los días en una tira L–D (el primer día tocado = sesión 1…).
+  Se guarda en la tabla `Semanas` (`inicio` = lunes, `dias` = {sesión: 0–6}). Sin elegir: 2 sesiones → L y J; 3 → L, X, V.
+- **Paciente**: tira de la semana completa (menta = hecha, coral = hoy, rojo = pasada sin hacer) y dolor de los
+  **últimos 7 días** (puede apuntar días atrás).
+- **Revisión semanal**: flechas ‹ › para ver cualquier semana, esquema de la semana (planificado / hecho / sin hacer,
+  dolor antes → después y dolor diario) y sesiones con comentarios. **Registros**: una fila por semana; al abrirla,
+  sus sesiones, y botón «Abrir en la revisión semanal».
+- **Recordatorio de dolor**: general en Ajustes (`RECORDATORIO_DOLOR_FRECUENCIA`) y propio en Datos del paciente
+  (`recordatorioDolor`): diario, cada 2, cada 3, solo días de entrenar, días concretos o nunca. Va por notificación y,
+  si no tiene, por correo.
+- **Botón «Abrir RCD» de los correos**: lleva `#e=<enlace>` (7 días, 3 usos) que entra sin código. En iPhone sin la app
+  abierta enseña el icono para abrirla desde la pantalla de inicio.
+- **Sábado 13/12 («Hola» vacío)**: no hubo caída de Cloudflare. La app ahora reintenta, guarda una copia de los datos
+  y, si no conecta, la enseña con aviso o muestra un error con «Reintentar» (nunca la pantalla vacía).
+
 ## Ideas anotadas (siguientes cambios)
 
 - **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el

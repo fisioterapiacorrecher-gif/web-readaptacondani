@@ -20,10 +20,21 @@
       alEntrar: () => { $('#acceso').hidden = true; cargar(); },
     });
   }
+  /* Copia de los últimos datos: si el motor tarda o falla, la app enseña lo último en vez de quedarse vacía */
+  const COPIA = 'rcd_paciente_copia';
+  const leerCopia = () => { try { return JSON.parse(localStorage.getItem(COPIA) || 'null'); } catch { return null; } };
+  const guardarCopia = y => { try { localStorage.setItem(COPIA, JSON.stringify(Object.assign({}, y, { _guardado: Date.now() }))); } catch { } };
+  function avisoCarga(texto) {
+    let a = $('#carga-aviso');
+    if (!a) { a = document.createElement('div'); a.id = 'carga-aviso'; a.className = 'notice warn show carga-aviso'; $('#view-hoy').prepend(a); }
+    a.hidden = !texto;
+    if (texto) { a.innerHTML = `<svg><use href="#i-alert"></use></svg><div><p>${esc(texto)}</p><button class="btn btn-ghost" type="button" id="carga-reintentar">Reintentar</button></div>`; $('#carga-reintentar').addEventListener('click', () => cargar()); }
+  }
   async function cargar() {
-    $('#cargando').hidden = false;
+    $('#cargando').hidden = false; $('#cargando').textContent = 'Cargando…';
     try {
       Y = await api('yo');
+      guardarCopia(Y); avisoCarga('');
       $('#cargando').hidden = true;
       if (Y.presesion && !Y.presesion.hecha && window.RCDPresesion) {   // primera vez: formulario pre-sesión
         $('#app').hidden = true; $('#presesion').hidden = false;
@@ -31,15 +42,24 @@
         return;
       }
       $('#app').hidden = false;
-      pintarTodo();
+      try { pintarTodo(); } catch (err) { console.error(err); avisoCarga('Algo no se ha mostrado bien. Pulsa «Reintentar» y, si sigue, escríbele a Dani.'); }
     } catch (e) {
       if (e.codigo === 'sesion' || e.codigo === 'permiso') return mostrarAcceso();
-      $('#cargando').textContent = e.message;
+      const copia = leerCopia();
+      if (copia && copia.paciente) {   // sin conexión con el motor: lo último que tenía guardado
+        Y = copia; $('#cargando').hidden = true; $('#app').hidden = false;
+        try { pintarTodo(); } catch (err) { console.error(err); }
+        const h = new Date(copia._guardado).toLocaleString('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+        avisoCarga(`No he podido conectar con RCD. Estás viendo tus datos del ${h}. Lo que apuntes ahora puede no guardarse.`);
+        return;
+      }
+      $('#cargando').innerHTML = `<div class="carga-error"><p>${esc(e.message)}</p><button class="btn btn-primary" type="button" id="cargando-reintentar">Reintentar</button></div>`;
+      $('#cargando-reintentar').addEventListener('click', () => cargar());
     }
   }
   $('#avatar').addEventListener('click', async () => {
     if (!confirmarSalida()) return;
-    try { await api('salir'); } catch { } api.setToken(null); mostrarAcceso();
+    try { await api('salir'); } catch { } api.setToken(null); try { localStorage.removeItem(COPIA); } catch { } mostrarAcceso();
   });
   let pidioSalir = 0;
   function confirmarSalida() { if (Date.now() - pidioSalir < 3000) return true; pidioSalir = Date.now(); toast('Toca otra vez para cerrar sesión'); return false; }
@@ -89,7 +109,9 @@
     $('#dani-card').hidden = !Y.mensaje; $('#dani-text').textContent = Y.mensaje; $('#dani-eyebrow').textContent = `Mensaje de Dani · semana ${Y.semana}`;
     const dias = [...new Set(Y.prescripcion.map(x => x.dia))].sort((a, b) => a - b);
     const hechos = new Set(Y.sesiones.map(s => s.dia));
-    dia = dias.find(d => !hechos.has(d)) ?? dias[0] ?? 1;
+    // Por defecto: la sesión de hoy si no está hecha; si no, la primera pendiente
+    const deHoy = dias.find(d => fechaSesion(d) === Y.hoy && !hechos.has(d));
+    dia = deHoy ?? dias.find(d => !hechos.has(d)) ?? dias[0] ?? 1;
     pintarDias(dias, hechos);
     pintarHoy();
     pintarDolor();
@@ -103,10 +125,33 @@
   }
   function pintarVideos() { window.RCDVideosPaciente.pintarHoy($('#videos-hoy'), Y, api, () => { pintarVideos(); if (!$('#view-progreso').hidden) window.RCDVideosPaciente.pintarProgreso($('#videos-prog'), Y); }); }
 
+  /* La semana del calendario de este plan: lunes de inicio y qué día de la semana toca cada sesión (0 = lunes) */
+  const DIAS_LARGOS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  const POR_DEFECTO = { 1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6] };
+  function infoSemana() {
+    const sesiones = [...new Set(Y.prescripcion.map(x => x.dia))].sort((a, b) => a - b);
+    const si = Y.semanaInfo || {};
+    const inicio = si.inicio ? new Date(si.inicio + 'T12:00:00') : lunes(Y.hoy);
+    const dias = {}; sesiones.forEach((s, i) => { dias[s] = si.dias && si.dias[s] != null ? Number(si.dias[s]) : (POR_DEFECTO[Math.min(7, sesiones.length)] || [])[i] ?? i; });
+    return { inicio, dias };
+  }
+  const fechaSesion = s => { const w = infoSemana(), d = new Date(w.inicio); d.setDate(d.getDate() + (w.dias[s] ?? 0)); return iso(d); };
+  const nombreSesion = s => { const f = fechaSesion(s), d = new Date(f + 'T12:00:00'); return `${DIAS_LARGOS[(d.getDay() + 6) % 7]} ${d.getDate()}`; };
   function pintarDias(dias, hechos) {
-    $('#dias').innerHTML = dias.map(d => `<button class="chip" type="button" data-d="${d}" aria-pressed="${d === dia}">Día ${d}${hechos.has(d) ? ' ✓' : ''}</button>`).join('');
-    $$('#dias .chip').forEach(c => c.addEventListener('click', () => { dia = +c.dataset.d; $$('#dias .chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); pintarHoy(); }));
-    $('#dias').hidden = dias.length < 2;
+    const w = infoSemana(), porDia = {};
+    Object.entries(w.dias).forEach(([s, d]) => porDia[d] = Number(s));
+    $('#dias').className = 'semana-tira'; $('#dias').setAttribute('aria-label', 'Tu semana: toca un día de entrenamiento');
+    $('#dias').innerHTML = DIAS.map((letra, i) => {
+      const f = new Date(w.inicio); f.setDate(f.getDate() + i);
+      const s = porDia[i], fecha = iso(f), hoy = fecha === Y.hoy, hecha = s != null && hechos.has(s);
+      const estado = s == null ? 'descanso' : hecha ? 'hecha' : fecha < Y.hoy ? 'pasada' : 'entreno';
+      const etiqueta = `${DIAS_LARGOS[i]} ${f.getDate()}${s != null ? `, sesión ${s}${hecha ? ', hecha' : ''}` : ', descanso'}`;
+      return s == null
+        ? `<div class="dia-s descanso${hoy ? ' hoy' : ''}" aria-label="${etiqueta}"><b>${letra}</b><span class="num">${f.getDate()}</span><i>–</i></div>`
+        : `<button class="dia-s ${estado}${hoy ? ' hoy' : ''}" type="button" data-d="${s}" aria-pressed="${s === dia}" aria-label="${etiqueta}"><b>${letra}</b><span class="num">${f.getDate()}</span><i>${hecha ? '✓' : 'S' + s}</i></button>`;
+    }).join('');
+    $$('#dias [data-d]').forEach(c => c.addEventListener('click', () => { dia = +c.dataset.d; $$('#dias [data-d]').forEach(x => x.setAttribute('aria-pressed', String(x === c))); pintarHoy(); }));
+    $('#dias').hidden = !dias.length;
   }
 
   const delDia = () => Y.prescripcion.filter(x => x.dia === dia);
@@ -117,7 +162,7 @@
   function pintarHoy() {
     const lista = delDia();
     const sesionHecha = Y.sesiones.some(s => s.dia === dia);
-    $('#hoy-eyebrow').textContent = `Semana ${Y.semana} de ${Y.paciente.semanas} · Día ${dia}`;
+    $('#hoy-eyebrow').textContent = Y.prescripcion.length ? `Semana ${Y.semana} de ${Y.paciente.semanas} · Sesión ${dia} · ${nombreSesion(dia)}` : `Semana ${Y.semana} de ${Y.paciente.semanas}`;
     if (!Y.prescripcion.length) {
       $('#sesion-card').hidden = true; $('#before-card').hidden = true; $('#finish-card').hidden = true;
       $('#ex-list').innerHTML = `<p class="vacio">Dani está preparando tu plan. Te avisaremos por email cuando tu primera semana esté lista.</p>`;
@@ -231,13 +276,27 @@
   /* ---------- Dolor ---------- */
   function lunes(fechaISO) { const d = new Date(fechaISO + 'T12:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let diaDolor = null;   // día que se está apuntando (null = hoy)
   function pintarDolor() {
     const porFecha = Object.fromEntries(Y.dolor.map(d => [d.fecha, d.dolor]));
-    const l = lunes(Y.hoy);
-    $('#weekpain').innerHTML = DIAS.map((n, i) => {
-      const d = new Date(l); d.setDate(l.getDate() + i); const f = iso(d), v = porFecha[f];
-      return `<div class="wp${f === Y.hoy ? ' today' : ''}"><b>${n}</b><span class="num" ${v !== undefined ? `data-level="${nivel(v)}"` : ''}>${v ?? '–'}</span></div>`;
+    const atras = !!Y.semanaInfo;   // apuntar días anteriores necesita el motor 1.11 o posterior
+    const hoy = new Date(Y.hoy + 'T12:00:00'), elegido = diaDolor || Y.hoy;
+    $('#weekpain').innerHTML = Array.from({ length: 7 }, (_, k) => {
+      const d = new Date(hoy); d.setDate(hoy.getDate() - 6 + k); const f = iso(d), v = porFecha[f];
+      const cls = `wp${f === Y.hoy ? ' today' : ''}${f === elegido ? ' sel' : ''}`;
+      const dentro = `<b>${DIAS[(d.getDay() + 6) % 7]} ${d.getDate()}</b><span class="num" ${v !== undefined ? `data-level="${nivel(v)}"` : ''}>${v ?? '–'}</span>`;
+      return atras ? `<button class="${cls}" type="button" data-f="${f}" aria-pressed="${f === elegido}" aria-label="Dolor del ${DIAS_LARGOS[(d.getDay() + 6) % 7]} ${d.getDate()}: ${v ?? 'sin apuntar'}">${dentro}</button>` : `<div class="${cls}">${dentro}</div>`;
     }).join('');
+    $$('#weekpain [data-f]').forEach(b => b.addEventListener('click', () => {
+      diaDolor = b.dataset.f === Y.hoy ? null : b.dataset.f; pintarDolor();
+      limpiarEscala('daily'); $('#pain-save').disabled = true; $('#pain-good').classList.remove('show'); $('#pain-warn').classList.remove('show');
+      const v = porFecha[b.dataset.f]; if (v !== undefined) $$('[data-scale="daily"] button')[v]?.click();
+      document.querySelector('#view-dolor .card.q').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    const d = new Date(elegido + 'T12:00:00');
+    $('#t-dolor').textContent = diaDolor ? `¿Cuánto te dolió el ${DIAS_LARGOS[(d.getDay() + 6) % 7]}?` : '¿Cuánto te duele hoy?';
+    $('#dolor-label').textContent = diaDolor ? `Dolor del ${DIAS_LARGOS[(d.getDay() + 6) % 7]} ${d.getDate()} en el tendón` : 'Dolor de hoy en el tendón';
+    $('#dolor-otro').hidden = !atras;
     const ult = Y.dolor.slice(-14);
     if (ult.length) lineas($('#chart-daily'), ult.map(d => d.dolor), { max: 10, limite: 4, ticks: [0, 5, 10], etiquetas: ult.map((d, i) => i === 0 || i === ult.length - 1 ? d.fecha.slice(8) + '/' + d.fecha.slice(5, 7) : '') });
     else vacio($('#chart-daily'), 'Aquí verás tu dolor de cada día');
@@ -245,9 +304,12 @@
   $('#pain-save').addEventListener('click', async () => {
     const btn = $('#pain-save'); btn.disabled = true;
     try {
-      await api('guardarDolor', { dolor: escalas.daily, nota: $('#daily-note').value });
-      Y.dolor = Y.dolor.filter(d => d.fecha !== Y.hoy).concat([{ fecha: Y.hoy, dolor: escalas.daily }]);
-      $('#daily-note').value = ''; pintarDolor(); $('#dot-dolor').hidden = true; toast('Dolor de hoy guardado');
+      const fecha = diaDolor || Y.hoy;
+      await api('guardarDolor', { dolor: escalas.daily, nota: $('#daily-note').value, fecha });
+      Y.dolor = Y.dolor.filter(d => d.fecha !== fecha).concat([{ fecha, dolor: escalas.daily }]).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+      guardarCopia(Y);
+      toast(diaDolor ? 'Dolor de ese día guardado' : 'Dolor de hoy guardado');
+      diaDolor = null; $('#daily-note').value = ''; pintarDolor(); if (fecha === Y.hoy) $('#dot-dolor').hidden = true;
     } catch (x) { toast(x.message); btn.disabled = false; }
   });
 
@@ -510,7 +572,26 @@
 
   /* ---------- Arranque: enlace personal («¿Eres tú?»), sesión guardada o entrada con email ---------- */
   const invitacion = window.RCDInvitacion?.leerDeLaDireccion();
-  if (api.conToken()) cargar();
+  const enlaceCorreo = (() => { const m = location.hash.match(/[#&]e=([0-9a-f]{32,128})/i); if (!m) return null; try { history.replaceState(null, '', location.pathname + location.search); } catch { } return m[1].toLowerCase(); })();
+  async function entrarConCorreo() {
+    $('#acceso').hidden = true; $('#cargando').hidden = false;
+    try { const r = await api('entrarConEnlace', { enlace: enlaceCorreo }); api.setToken(r.token); cargar(); }
+    catch (e) { toast(e.message); mostrarAcceso(); }
+  }
+  if (enlaceCorreo && !api.conToken()) {
+    if (esIOS && !instalada) {
+      // iPhone: un enlace no puede abrir la app instalada. Le enseñamos el icono, o sigue aquí sin pedir código.
+      $('#cargando').hidden = true; $('#acceso').hidden = true;
+      const caja = document.createElement('section'); caja.id = 'abrir-app'; $('#acceso').before(caja);   // aparte, para no borrar el formulario de entrada
+      caja.innerHTML = `<div class="login abrir-app">
+        <div class="login-brand"><svg class="spark"><use href="#spark"></use></svg><div><b>RCD CLINIC</b><small>Readapta con Dani</small></div></div>
+        <h1>Abre RCD</h1>
+        <div class="card abrir-icono"><img src="img/icono-180.png" alt="" width="72" height="72"><p>¿Tienes la app en tu pantalla de inicio? <b>Toca este icono</b> en tu iPhone y lo tendrás todo ahí, con tus avisos.</p></div>
+        <button class="btn btn-primary btn-block" type="button" id="abrir-aqui">Seguir aquí, en el navegador</button>
+        <p class="mute">Si todavía no la tienes instalada, sigue aquí y te explicamos cómo añadirla.</p></div>`;
+      $('#abrir-aqui').addEventListener('click', () => { caja.remove(); entrarConCorreo(); });
+    } else entrarConCorreo();
+  } else if (api.conToken()) cargar();
   else if (invitacion) {
     $('#cargando').hidden = true; $('#acceso').hidden = false;
     window.RCDInvitacion.pantalla($('#acceso'), api, invitacion, {

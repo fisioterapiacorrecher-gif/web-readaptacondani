@@ -317,3 +317,35 @@ a.btn { text-decoration: none; color: var(--text); }
 .instalar-cod { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
 .instalar-cod b.num { font-size: 22px; letter-spacing: .12em; }
 html, .qsheet, .sheet { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+/* Tu semana (L–D): días de entrenar, hechos en verde menta y hoy resaltado */
+.semana-tira { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.semana-tira[hidden] { display: none; }
+.dia-s { display: grid; justify-items: center; gap: 2px; padding: 8px 0 7px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; transition: transform .16s var(--ease), background-color .16s var(--ease); }
+.dia-s b { font-family: var(--font-accent); font-size: 11px; font-weight: 500; color: var(--text-mute); }
+.dia-s .num { font-size: 17px; font-weight: 700; line-height: 1.1; }
+.dia-s i { font-style: normal; font-family: var(--font-accent); font-size: 11px; font-weight: 600; min-height: 15px; }
+.dia-s.descanso { border-style: dashed; background: transparent; }
+.dia-s.descanso .num, .dia-s.descanso i { color: var(--text-mute); font-weight: 500; }
+.dia-s.entreno i { color: var(--coral); }
+.dia-s.pasada { border-color: rgba(255,52,52,.55); }
+.dia-s.pasada i { color: var(--coral); }
+.dia-s.hecha { background: var(--mint); border-color: var(--mint); color: #000; }
+.dia-s.hecha b, .dia-s.hecha i { color: #000; }
+.dia-s.hoy { box-shadow: 0 0 0 2px var(--coral); }
+.dia-s[aria-pressed="true"]:not(.hecha) { background: var(--text); color: var(--bg); border-color: var(--text); }
+.dia-s[aria-pressed="true"]:not(.hecha) b, .dia-s[aria-pressed="true"]:not(.hecha) i { color: var(--bg); }
+.dia-s.hecha[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--text); }
+button.dia-s:active { transform: scale(0.95); }
+/* Dolor: los últimos 7 días se pueden tocar para apuntar uno olvidado */
+button.wp { font: inherit; color: inherit; cursor: pointer; }
+.wp.sel { background: var(--surface-2); border-color: var(--text); }
+.wp b { white-space: nowrap; }
+/* Aviso de carga (sin conexión con el motor) y error con reintentar */
+.carga-aviso div { display: grid; gap: 8px; }
+.carga-aviso .btn { justify-self: start; min-height: 38px; }
+.carga-error { display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 320px; margin: 0 auto; }
+/* Botón «Abrir RCD» del email en iPhone */
+.abrir-icono { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; }
+.abrir-icono img { border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) { button.dia-s:active { transform: none; } }

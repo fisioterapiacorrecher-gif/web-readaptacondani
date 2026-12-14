@@ -91,7 +91,7 @@
   <section class="view" id="view-dolor" hidden aria-labelledby="t-dolor">
     <div><p class="eyebrow">Diario de dolor · 10 segundos</p><h1 id="t-dolor">¿Cuánto te duele hoy?</h1></div>
     <div class="card q">
-      <p class="label">Dolor de hoy en el tendón</p>
+      <p class="label" id="dolor-label">Dolor de hoy en el tendón</p>
       <div class="scale" data-scale="daily"></div>
       <p class="pain-word" id="daily-word">Toca un número de 0 a 10</p>
       <div class="notice good" id="pain-good"><svg><use href="#i-check"></use></svg><p>Dentro de lo esperado. Sigue con el plan.</p></div>
@@ -100,8 +100,9 @@
       <textarea id="daily-note" placeholder="Ej.: me ha molestado al bajar escaleras"></textarea>
     </div>
     <button class="btn btn-primary btn-block" type="button" id="pain-save" disabled>Guardar</button>
-    <h2>Esta semana</h2>
-    <div class="weekpain" id="weekpain" aria-label="Dolor de cada día de esta semana"></div>
+    <h2>Últimos 7 días</h2>
+    <p class="mute" id="dolor-otro" hidden>¿Se te olvidó algún día? Tócalo y apúntalo.</p>
+    <div class="weekpain" id="weekpain" aria-label="Dolor de cada uno de los últimos 7 días"></div>
     <h2>Últimos 14 días</h2>
     <div class="card">
       <svg class="chart" id="chart-daily" viewBox="0 0 340 150" role="img" aria-label="Dolor diario de los últimos 14 días"></svg>

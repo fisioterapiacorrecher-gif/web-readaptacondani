@@ -299,3 +299,75 @@ a.btn.btn-primary { color: var(--black); }
 .side, .main { position: relative; }
 /* Barras de desplazamiento finas y del color de la app (Windows las pone gruesas y grises) */
 .side, .main, .az-cuerpo, .az-der, .modal, .tbl-wrap { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+/* ---------- Semanas: navegación de la revisión, esquema, registros, tira de días, recordatorio ---------- */
+.rev-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.rev-nav p { margin: 0; }
+.rev-nav .act:disabled, .tira-sem .act:disabled { opacity: .35; cursor: default; }
+.esquema { display: grid; gap: 10px; }
+.esquema-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.es-dia { display: grid; gap: 4px; text-align: center; min-width: 0; }
+.es-cab { margin: 0; font-size: 12px; color: var(--text-mute); }
+.es-cab b { color: var(--text); }
+.es-caja { display: grid; align-content: center; justify-items: center; gap: 2px; min-height: 72px; padding: 6px 2px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; line-height: 1.2; }
+.es-caja small { font-size: 11px; color: var(--text-mute); }
+.es-s { font-size: 13px; }
+.es-d { font-size: 14px; font-weight: 700; }
+.es-dia.descanso .es-caja { background: transparent; border-style: dashed; }
+.es-dia.hecha .es-caja { background: var(--mint); border-color: var(--mint); color: var(--black); }
+.es-dia.hecha .es-caja small { color: rgba(0,0,0,.65); }
+.es-dia.falta .es-caja { background: rgba(255,52,52,.14); border-color: var(--coral); color: var(--coral); }
+.es-dia.falta .es-caja small { color: var(--coral); }
+.es-dia.hoy .es-cab b { color: var(--coral); }
+.es-dia.hoy .es-caja { box-shadow: 0 0 0 2px var(--coral); }
+.es-dolor { margin: 0; font-size: 13px; font-weight: 700; }
+.es-pie { margin: 0; font-size: 13px; }
+
+.reg-tabla { display: grid; }
+.reg-fila { display: grid; grid-template-columns: minmax(96px, 1.1fr) 1.4fr .8fr 1fr 20px; gap: 10px; align-items: center; padding: 10px 8px; }
+.reg-det summary.reg-fila { padding: 10px 8px; font-weight: 400; }
+.reg-det summary span { font-size: 14px; color: var(--text); font-weight: inherit; }
+.reg-det summary .lvl-ok { color: var(--mint); } .reg-det summary .lvl-mid { color: var(--warn); } .reg-det summary .lvl-high { color: var(--coral); }
+.reg-det summary span.mute, .reg-det summary .mute { color: var(--text-mute); }
+.reg-cab { font-size: 12px; color: var(--text-mute); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--border); }
+.reg-det { border-bottom: 1px solid var(--border); }
+.reg-det summary { cursor: pointer; list-style: none; border-radius: 10px; }
+.reg-det summary::-webkit-details-marker { display: none; }
+.reg-det[open] summary { background: var(--surface-2); }
+.reg-dolor { display: flex; align-items: flex-end; gap: 10px; }
+.reg-barras { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+.reg-barras span { display: block; width: 7px; flex: none; border-radius: 2px; background: currentColor; }
+.reg-barras span.rb-vacio { background: var(--surface-3); }
+.reg-cuerpo { display: grid; gap: 6px; padding: 8px 4px 14px; font-size: 14px; }
+.reg-cuerpo p { margin: 0; }
+.reg-cuerpo .btn { justify-self: start; margin-top: 4px; }
+@media (hover: hover) and (pointer: fine) { .reg-det summary:hover { background: var(--surface-2); } }
+
+.plan-dias { display: grid; gap: 10px; margin-bottom: 12px; }
+.tira-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tira-cab .sec-title { margin: 0; }
+.tira-sem { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.tira-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tira-d { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; min-height: 64px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; cursor: pointer; touch-action: manipulation;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease); }
+.tira-d span { font-size: 12px; color: var(--text-mute); }
+.tira-d i { font-style: normal; font-size: 12px; font-weight: 700; min-height: 1.2em; }
+.tira-d.on { background: var(--coral); border-color: var(--coral); color: var(--black); }
+.tira-d.on span { color: rgba(0,0,0,.7); }
+.tira-d:active { transform: scale(0.97); }
+.tira-pie { margin: 0; font-size: 13px; }
+@media (hover: hover) and (pointer: fine) { .tira-d:not(.on):hover { background: var(--surface-3); } }
+
+.frec-row { display: grid; gap: 8px; }
+.frec-sel { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-in); padding: 10px 12px; font-size: 16px; max-width: 320px; width: 100%; }
+.frec-dias { margin-top: 8px; }
+@media (max-width: 560px) {
+  .reg-fila { grid-template-columns: 1fr 1fr 20px; }
+  .reg-fila > span:nth-child(3) { grid-column: 1; } .reg-fila > span:nth-child(4) { grid-column: 2; }
+  .reg-cab { display: none; }
+  .es-caja { min-height: 64px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .tira-d:active { transform: none; } }
+.es-desc { width: 6px; height: 6px; border-radius: 50%; background: var(--surface-3); }

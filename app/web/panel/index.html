@@ -113,10 +113,15 @@
         </div>
 
         <section class="pane" id="pane-review" aria-label="Revisión semanal">
+          <div class="rev-nav" id="rev-nav"></div>
           <div class="kpis" id="kpis"></div>
           <div class="rule" id="rule" hidden></div>
           <div class="grid-2">
             <div style="display:grid;gap:18px;min-width:0">
+              <p class="sec-title" id="esq-title">La semana</p>
+              <div class="card esquema" id="esquema"></div>
+              <p class="sec-title">Sesiones y comentarios de la semana</p>
+              <div class="card log" id="ses-sem"></div>
               <p class="sec-title" id="survey-title">Encuesta de la semana</p>
               <div class="card tbl-wrap" id="survey-box"></div>
               <p class="sec-title">Dolor diario · últimos 14 días</p>
@@ -124,6 +129,7 @@
             </div>
             <div style="display:grid;gap:18px;min-width:0">
               <div class="rx-top"><p class="sec-title" id="prep-title">Preparar semana</p><button class="btn btn-ghost" type="button" id="from-tpl">Usar ejercicios de la plantilla</button></div>
+              <div class="card plan-dias" id="plan-dias"></div>
               <div class="rx-list" id="rx-list"></div>
               <div class="card add-row">
                 <label class="sr" for="add-name">Ejercicio</label><input id="add-name" type="text" list="lib-names" placeholder="Añadir ejercicio de la biblioteca…" autocomplete="off">
@@ -144,8 +150,9 @@
         <section class="pane" id="pane-hc" hidden aria-label="Historia clínica"><div id="hc" style="display:grid;gap:18px"></div></section>
 
         <section class="pane" id="pane-log" hidden aria-label="Registros">
-          <p class="sec-title">Sesiones, dolor y comentarios</p>
-          <div class="card log" id="log"></div>
+          <p class="sec-title">Tratamiento semana a semana</p>
+          <p class="mute">Toca una semana para ver sus sesiones y comentarios. El detalle de cada semana está en «Revisión semanal».</p>
+          <div class="card" id="log"></div>
           <p class="sec-title">Cuestionarios</p>
           <div class="card log" id="cuest"></div>
         </section>
@@ -260,6 +267,7 @@
 <script src="../js/historia.js"></script>
 <script src="../js/finanzas.js"></script>
 <script src="../js/gestion.js"></script>
+<script src="../js/semanas-panel.js"></script>
 <script src="../data/rcd-videos.js"></script>
 <script src="../js/analizador.js"></script>
 <script src="../js/videos-panel.js"></script>

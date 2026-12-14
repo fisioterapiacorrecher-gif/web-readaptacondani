@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -23,7 +23,7 @@ const ZONA = 'Europe/Madrid';
 /** Tablas y sus columnas. Cambiar el orden de columnas aquí cambia la hoja: no lo toques con datos dentro. */
 const TABLAS = {
   Config: ['clave', 'valor'],
-  Pacientes: ['id', 'nombre', 'email', 'telefono', 'plantilla', 'plan', 'semanas', 'fechaInicio', 'estado', 'semanaActual', 'cuestionario', 'creado', 'notas', 'canal', 'deporte', 'fechaSalida', 'motivoBaja', 'notaBaja', 'ladoLesion'],
+  Pacientes: ['id', 'nombre', 'email', 'telefono', 'plantilla', 'plan', 'semanas', 'fechaInicio', 'estado', 'semanaActual', 'cuestionario', 'creado', 'notas', 'canal', 'deporte', 'fechaSalida', 'motivoBaja', 'notaBaja', 'ladoLesion', 'recordatorioDolor'],
   Codigos: ['email', 'hash', 'expira', 'intentos', 'creado', 'tipo', 'usos'],   // tipo: email (un uso) · dani (WhatsApp, varios dispositivos) · app (pasar a la app instalada)
   Accesos: ['hash', 'email', 'rol', 'pacienteId', 'expira', 'creado'],
   Prescripcion: ['id', 'pacienteId', 'semana', 'dia', 'orden', 'tipo', 'ejercicio', 'series', 'valor', 'unidad', 'kg', 'tempo', 'descanso', 'indicacion', 'video', 'publicada', 'creado'],
@@ -50,6 +50,8 @@ const TABLAS = {
   Llamadas: ['id', 'nombre', 'telefono', 'fecha', 'canal', 'origen', 'lesion', 'encaja', 'resultado', 'objeciones', 'notas', 'pacienteId', 'creado'],
   Tareas: ['id', 'texto', 'fecha', 'hecha', 'hechaEl', 'creado', 'llamadaId'],   // llamadaId: tarea «volver a contactar» de una llamada en espera
   Objetivos: ['id', 'mes', 'tipo', 'texto', 'meta', 'hecho', 'creado'],
+  // Semana del calendario de cada semana publicada: lunes de inicio y día de la semana de cada sesión ({"1":0,"2":3}; 0 = lunes)
+  Semanas: ['pacienteId', 'semana', 'inicio', 'dias', 'creado'],
   // Vídeos de valoración, técnica y alta: la petición de Dani, el archivo en Drive y el análisis
   Videos: ['id', 'pacienteId', 'apartado', 'momento', 'prueba', 'nombre', 'lado', 'instrucciones', 'prescripcionId', 'altaId', 'estado', 'fileId', 'mime', 'tamano', 'fpsGrabacion',
     'subido', 'sesion', 'medidas', 'resultado', 'unidad', 'texto', 'comentario', 'imagenId', 'analizado', 'creado', 'vistoPaciente'],   // tipo: llamadas, clientes, ingresos, bienvenidas, inbounds o manual
@@ -62,6 +64,7 @@ const CONFIG_INICIAL = {
   APP_URL: 'https://app.rcdclinic.com',
   RESERVA_CALENDARIO: '',
   RECORDATORIO_DOLOR_HORA: '21',
+  RECORDATORIO_DOLOR_FRECUENCIA: 'diario',   // diario · cada2 · cada3 · entreno · dias:0,2,4 (0 = lunes) · nunca. Cada paciente puede tener la suya
   RECORDATORIO_ENCUESTA_DIA: '0',   // 0 = domingo
   RECORDATORIO_ENCUESTA_HORA: '18',
   RECORDATORIO_ENCUESTA_REPITE_HORA: '12', // lunes
@@ -127,7 +130,7 @@ function doPost(e) {
   }
 }
 
-const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1 };
+const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1 };
 const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
 const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, guardarSetter: 1, guardarLlamada: 1, borrarLlamada: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
 
@@ -177,7 +180,7 @@ const ACC = {
     const email = inv ? canonEmail_(inv.email) : canonEmail_(req.email);
     const codigo = String(req.codigo || '').replace(/\D/g, '');
     borrar_('Codigos', c => c.email === email && new Date(c.expira).getTime() < Date.now());   // caducados fuera
-    const filas = buscar_('Codigos', c => c.email === email);
+    const filas = buscar_('Codigos', c => c.email === email && tipoCodigo_(c) !== 'correo');
     if (!filas.length) throw publico_('Ese código ya no vale. Pide uno nuevo o pídeselo a Dani por WhatsApp.', 'codigo');
     const fila = filas.filter(c => c.hash === hash_(codigo))[0];
     if (!fila) {
@@ -191,15 +194,17 @@ const ACC = {
     const usos = (Number(fila.usos) || 0) + 1, max = USOS_CODIGO[tipoCodigo_(fila)] || 1;
     if (usos >= max) borrar_('Codigos', c => c.email === email && c.hash === fila.hash);
     else actualizar_('Codigos', c => c.email === email && c.hash === fila.hash, { usos, intentos: 0 });
-    const cfg = leerConfig_();
-    const esAdmin = email === canonEmail_(cfg.ADMIN_EMAIL);
-    const paciente = esAdmin ? null : buscar_('Pacientes', p => canonEmail_(p.email) === email && !accesoCerrado_(p))[0];
-    if (!esAdmin && !paciente) throw publico_('Este email no tiene acceso.', 'permiso');
-    const token = Utilities.getUuid() + Utilities.getUuid();
-    anadir_('Accesos', { hash: hash_(token), email, rol: esAdmin ? 'admin' : 'paciente', pacienteId: paciente ? paciente.id : '', expira: new Date(Date.now() + DURACION_SESION_DIAS * 86400000).toISOString(), creado: new Date().toISOString() });
-    if (paciente && paciente.estado === 'pendiente') actualizar_('Pacientes', p => p.id === paciente.id, { estado: 'activo' });
-    registrar_('acceso', email);
-    return { token, rol: esAdmin ? 'admin' : 'paciente', nombre: paciente ? paciente.nombre : 'Dani' };
+    return abrirSesion_(email);
+  },
+
+  /** Botón «Abrir RCD» de los emails: entra sin código (el enlace solo lo tiene quien recibe su correo). */
+  entrarConEnlace(req) {
+    const h = hash_(String(req.enlace || ''));
+    const fila = buscar_('Codigos', c => c.hash === h && tipoCodigo_(c) === 'correo')[0];
+    if (!fila || new Date(fila.expira).getTime() < Date.now()) throw publico_('Este enlace del correo ha caducado. Entra con tu email o pídele un código a Dani.', 'codigo');
+    const usos = (Number(fila.usos) || 0) + 1;
+    if (usos >= USOS_CODIGO.correo) borrar_('Codigos', c => c.hash === h); else actualizar_('Codigos', c => c.hash === h, { usos });
+    return abrirSesion_(fila.email);
   },
 
   /** Enlace personal: muestra a quién pertenece (para el «¿Eres tú?») sin revelar el email completo. */
@@ -271,6 +276,7 @@ const ACC = {
       contacto: { whatsapp: cfg.WHATSAPP, reservaCalendario: cfg.RESERVA_CALENDARIO },
       avisos: { clave: cfg.PUSH_CLAVE_PUBLICA || '', activados: buscar_('Avisos', a => a.pacienteId === p.id).length },
       presesion: { hecha: buscar_('Presesion', x => x.pacienteId === p.id).length > 0 },
+      semanaInfo: semanaInfo_(p, semana),
       videos: videosDe_(p.id, true),
     };
   },
@@ -300,10 +306,13 @@ const ACC = {
 
   guardarDolor(req, q) {
     const p = paciente_(q.pacienteId);
-    const hoy = fecha_(new Date());
-    const fila = { id: id_(), pacienteId: p.id, fecha: new Date().toISOString(), dolor: dolor_(req.dolor), nota: texto_(req.nota, 500) }; // valida antes de borrar nada
+    // Se puede apuntar el de hoy o el de un día de los últimos 7 que se le olvidó
+    const hoy = fecha_(new Date()), dia = req.fecha ? fechaTexto_(req.fecha) : hoy;
+    const atras = Math.round((new Date(hoy + 'T12:00:00') - new Date(dia + 'T12:00:00')) / 86400000);
+    if (!dia || atras < 0 || atras > 7) throw publico_('Solo puedes apuntar el dolor de hoy o de los últimos 7 días.');
+    const fila = { id: id_(), pacienteId: p.id, fecha: dia === hoy ? new Date().toISOString() : dia + 'T12:00:00.000Z', dolor: dolor_(req.dolor), nota: texto_(req.nota, 500) }; // valida antes de borrar nada
     conBloqueo_(() => {
-      borrar_('Dolor', d => d.pacienteId === p.id && fecha_(d.fecha) === hoy);
+      borrar_('Dolor', d => d.pacienteId === p.id && fecha_(d.fecha) === dia);
       anadir_('Dolor', fila);
     });
     return {};
@@ -407,6 +416,7 @@ const ACC = {
       historia: buscar_('Historia', h => h.pacienteId === p.id).reduce((o, h) => (o[h.clave] = String(h.valor), o), {}),
       finanzas: finanzasPaciente_(p.id),
       videos: videosDe_(p.id),
+      semanas: Array.from({ length: Math.max(semana, ...buscar_('Prescripcion', x => x.pacienteId === p.id).map(x => Number(x.semana) || 1)) }, (_, i) => semanaInfo_(p, i + 1)),
     };
   },
 
@@ -432,9 +442,10 @@ const ACC = {
 
   editarPaciente(req) {
     const campos = {};
-    ['nombre', 'telefono', 'plan', 'estado', 'notas', 'cuestionario', 'canal', 'deporte', 'motivoBaja', 'ladoLesion'].forEach(k => { if (k in req.cambios) campos[k] = texto_(req.cambios[k], 2000); });
+    ['nombre', 'telefono', 'plan', 'estado', 'notas', 'cuestionario', 'canal', 'deporte', 'motivoBaja', 'ladoLesion', 'recordatorioDolor'].forEach(k => { if (k in req.cambios) campos[k] = texto_(req.cambios[k], 2000); });
     if ('canal' in campos) campos.canal = canalLibre_(campos.canal);
     if ('deporte' in campos) campos.deporte = campos.deporte.slice(0, 40);
+    if ('recordatorioDolor' in campos) campos.recordatorioDolor = frecuencia_(campos.recordatorioDolor);
     if ('ladoLesion' in campos) campos.ladoLesion = opcion_(campos.ladoLesion, ['derecha', 'izquierda', 'ambas']);
     if ('semanaActual' in req.cambios) campos.semanaActual = Number(req.cambios.semanaActual) || 1;
     if ('semanas' in req.cambios) campos.semanas = Number(req.cambios.semanas) || 12;
@@ -462,6 +473,11 @@ const ACC = {
       borrar_('Mensajes', m => m.pacienteId === p.id && Number(m.semana) === semana);
       if (req.mensaje) anadir_('Mensajes', { id: id_(), pacienteId: p.id, semana, texto: texto_(req.mensaje, 1500), fecha: new Date().toISOString() });
       if (semana > Number(p.semanaActual || 0)) actualizar_('Pacientes', x => x.id === p.id, { semanaActual: semana });
+      // Qué semana del calendario es y qué día de la semana toca cada sesión
+      const sesiones = [...new Set((req.ejercicios || []).map(e => Number(e.dia) || 1))].sort((a, b) => a - b);
+      const info = semanaInfo_(p, semana, { inicio: req.inicio, dias: req.dias, sesiones });
+      borrar_('Semanas', x => x.pacienteId === p.id && Number(x.semana) === semana);
+      anadir_('Semanas', { pacienteId: p.id, semana, inicio: info.inicio, dias: JSON.stringify(info.dias), creado: new Date().toISOString() });
     });
     let aviso = null;
     if (req.avisar && p.estado === 'activo') {
@@ -470,7 +486,7 @@ const ACC = {
       const enviadas = notificar_(cfg, p.id, `Tu semana ${semana} ya está lista`, 'Dani ha preparado tu plan. Ábrelo para ver tus ejercicios.', cfg.APP_URL);
       if (enviadas > 0) aviso = 'notificacion';
       else if (cfg.EMAIL_SI_NO_HAY_NOTIFICACIONES !== 'no') {
-        enviar_(cfg, p.email, `Tu semana ${semana} ya está lista`, `Hola ${nombrePila_(p.nombre)}`, `<p>Dani ha preparado tu semana ${semana}.</p>${req.mensaje ? `<p><i>«${escapar_(req.mensaje)}»</i></p>` : ''}`);
+        enviar_(cfg, p, `Tu semana ${semana} ya está lista`, `Hola ${nombrePila_(p.nombre)}`, `<p>Dani ha preparado tu semana ${semana}.</p>${req.mensaje ? `<p><i>«${escapar_(req.mensaje)}»</i></p>` : ''}`);
         aviso = 'email';
       }
     }
@@ -884,6 +900,7 @@ const ACC = {
 
   guardarConfig(req) {
     const permitidas = Object.keys(CONFIG_INICIAL).filter(k => k !== 'ADMIN_EMAIL');
+    if ('RECORDATORIO_DOLOR_FRECUENCIA' in (req.cambios || {})) req.cambios.RECORDATORIO_DOLOR_FRECUENCIA = frecuencia_(req.cambios.RECORDATORIO_DOLOR_FRECUENCIA) || 'diario';
     Object.keys(req.cambios || {}).forEach(k => {
       if (permitidas.indexOf(k) < 0) return;
       if (buscar_('Config', c => c.clave === k).length) actualizar_('Config', c => c.clave === k, { valor: texto_(req.cambios[k], 300) });
@@ -902,25 +919,67 @@ function recordatorios() {
   const hora = Number(Utilities.formatDate(ahora, ZONA, 'H'));
   const diaSemana = Number(Utilities.formatDate(ahora, ZONA, 'u')) % 7; // 0 = domingo
   const hoy = fecha_(ahora);
+  if (hora === 3) borrar_('Codigos', c => new Date(c.expira).getTime() < Date.now());
   if (hora === 4 && cfg.VIDEOS_CARPETA_ID) { try { sincronizarCarpeta_(DriveApp.getFolderById(cfg.VIDEOS_CARPETA_ID), []); } catch (e) { registrar_('videos', 'Sincronización automática fallida: ' + e); } }
   buscar_('Pacientes', p => p.estado === 'activo' && !accesoCerrado_(p)).forEach(p => {   // sin recordatorios si su plan ya terminó
     const nombre = nombrePila_(p.nombre);
     const semana = semanaDe_(p);
-    if (hora === Number(cfg.RECORDATORIO_DOLOR_HORA) && !buscar_('Dolor', d => d.pacienteId === p.id && fecha_(d.fecha) === hoy).length)
-      enviar_(cfg, p.email, '¿Cómo está tu tendón hoy?', `Hola ${nombre}`, '<p>Te falta apuntar el dolor de hoy. Son 10 segundos.</p>');
+    if (hora === Number(cfg.RECORDATORIO_DOLOR_HORA) && tocaRecordatorioDolor_(p, cfg, ahora) && !buscar_('Dolor', d => d.pacienteId === p.id && fecha_(d.fecha) === hoy).length)
+      avisar_(cfg, p, '¿Cómo está tu tendón hoy?', 'Apunta tu dolor de hoy: son 10 segundos.', '<p>Te falta apuntar el dolor de hoy. Son 10 segundos.</p>');
     const encuestaHecha = buscar_('Encuestas', e => e.pacienteId === p.id && Number(e.semana) === semana).length > 0;
     const esDomingo = diaSemana === Number(cfg.RECORDATORIO_ENCUESTA_DIA);
     if (!encuestaHecha && ((esDomingo && hora === Number(cfg.RECORDATORIO_ENCUESTA_HORA)) || (diaSemana === (Number(cfg.RECORDATORIO_ENCUESTA_DIA) + 1) % 7 && hora === Number(cfg.RECORDATORIO_ENCUESTA_REPITE_HORA))))
-      enviar_(cfg, p.email, `Tu encuesta de la semana ${semana}`, `Hola ${nombre}`, `<p>Rellena tu encuesta semanal (2 minutos) y preparo tu semana ${semana + 1}.</p>`);
+      avisar_(cfg, p, `Tu encuesta de la semana ${semana}`, `Rellénala (2 minutos) y Dani prepara tu semana ${semana + 1}.`, `<p>Rellena tu encuesta semanal (2 minutos) y preparo tu semana ${semana + 1}.</p>`);
     if (esDomingo && hora === Number(cfg.RECORDATORIO_ENCUESTA_HORA) && semana % 4 === 0 && p.cuestionario) {
       const hecho = buscar_('Cuestionarios', c => c.pacienteId === p.id && Number(c.semana) > semana - 4).length > 0;
-      if (!hecho) enviar_(cfg, p.email, 'Tu revisión mensual', `Hola ${nombre}`, `<p>Cumples ${semana / 4} ${semana / 4 === 1 ? 'mes' : 'meses'} en RCD. Toca el cuestionario ${p.cuestionario} (5 minutos). Si quieres una videollamada de seguimiento, escríbeme por WhatsApp.</p>`);
+      if (!hecho) avisar_(cfg, p, 'Tu revisión mensual', `Toca el cuestionario ${p.cuestionario} (5 minutos).`, `<p>Cumples ${semana / 4} ${semana / 4 === 1 ? 'mes' : 'meses'} en RCD. Toca el cuestionario ${p.cuestionario} (5 minutos). Si quieres una videollamada de seguimiento, escríbeme por WhatsApp.</p>`);
     }
   });
 }
 
 /* ============================== Cálculos ============================== */
 
+/** Días de la semana por defecto según el nº de sesiones (0 = lunes): 2 → L y J; 3 → L, X y V… */
+const DIAS_POR_DEFECTO = { 1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6] };
+/** Semana del calendario de una semana del plan: lunes de inicio (AAAA-MM-DD) y {sesión: día de la semana}. */
+function semanaInfo_(p, semana, nueva) {
+  const guardada = nueva ? null : buscar_('Semanas', x => x.pacienteId === p.id && Number(x.semana) === Number(semana))[0];
+  const sesiones = nueva ? nueva.sesiones : [...new Set(buscar_('Prescripcion', x => x.pacienteId === p.id && Number(x.semana) === Number(semana)).map(x => Number(x.dia) || 1))].sort((a, b) => a - b);
+  let inicio = nueva ? fechaTexto_(nueva.inicio) : guardada ? fecha_(guardada.inicio) : '';
+  if (!inicio) { const ini = new Date((fecha_(p.fechaInicio) || fecha_(new Date())) + 'T12:00:00'); ini.setDate(ini.getDate() + (Number(semana) - 1) * 7); inicio = lunesDe_(ini); }
+  else inicio = lunesDe_(new Date(inicio + 'T12:00:00'));
+  const dias = nueva ? nueva.dias : guardada ? parse_(guardada.dias, null) : null;
+  const ok = {}, usados = {};
+  sesiones.forEach(s => { const d = dias && dias[s] !== '' && dias[s] != null ? Number(dias[s]) : -1; if (d >= 0 && d <= 6 && !usados[d]) { ok[s] = d; usados[d] = 1; } });
+  if (Object.keys(ok).length !== sesiones.length) {   // faltan o se repiten: reparto por defecto
+    const pordef = DIAS_POR_DEFECTO[Math.min(7, sesiones.length)] || [];
+    sesiones.forEach((s, i) => { ok[s] = pordef[i] ?? Math.min(6, i); });
+  }
+  return { semana: Number(semana), inicio, dias: ok };
+}
+/** Frecuencia del recordatorio de dolor: diario · cada2 · cada3 · entreno · nunca · dias:0,2,4 ('' = la general). */
+function frecuencia_(v) {
+  const s = String(v || '').trim();
+  if (/^(diario|cada2|cada3|entreno|nunca)$/.test(s)) return s;
+  const m = s.match(/^dias:([0-6](,[0-6]){0,6})$/);
+  return m ? 'dias:' + [...new Set(m[1].split(','))].sort().join(',') : '';
+}
+/** ¿Toca hoy recordarle el dolor? (Solo se manda si hoy no lo ha apuntado.) */
+function tocaRecordatorioDolor_(p, cfg, ahora) {
+  const f = frecuencia_(p.recordatorioDolor) || frecuencia_(cfg.RECORDATORIO_DOLOR_FRECUENCIA) || 'diario';
+  const hoy = fecha_(ahora), lunes0 = Number(Utilities.formatDate(ahora, ZONA, 'u')) - 1;
+  if (f === 'diario') return true;
+  if (f === 'nunca') return false;
+  if (f === 'cada2' || f === 'cada3') {
+    const desde = Math.round((new Date(hoy + 'T12:00:00') - new Date((fecha_(p.fechaInicio) || hoy) + 'T12:00:00')) / 86400000);
+    return desde >= 0 && desde % (f === 'cada2' ? 2 : 3) === 0;
+  }
+  if (f === 'entreno') {
+    const info = semanaInfo_(p, semanaDe_(p)), dif = Math.round((new Date(hoy + 'T12:00:00') - new Date(info.inicio + 'T12:00:00')) / 86400000);
+    return dif >= 0 && dif <= 6 && Object.values(info.dias).indexOf(dif) >= 0;
+  }
+  return f.slice(5).split(',').map(Number).indexOf(lunes0) >= 0;
+}
 function semanaDe_(p) {
   const s = Number(p.semanaActual) || 1;
   return Math.max(1, Math.min(s, Number(p.semanas) || 52));
@@ -1104,7 +1163,7 @@ function paciente_(id) {
 
 function publicoPaciente_(p) {
   return { id: p.id, nombre: p.nombre, email: p.email, telefono: p.telefono, plantilla: p.plantilla, plan: p.plan, semanas: Number(p.semanas), fechaInicio: fecha_(p.fechaInicio), estado: p.estado, semanaActual: Number(p.semanaActual), cuestionario: p.cuestionario,
-    canal: p.canal || '', deporte: p.deporte || '', fechaSalida: p.fechaSalida ? fecha_(p.fechaSalida) : '', motivoBaja: p.motivoBaja || '', notaBaja: p.notaBaja || '', ladoLesion: p.ladoLesion || '' };
+    canal: p.canal || '', deporte: p.deporte || '', fechaSalida: p.fechaSalida ? fecha_(p.fechaSalida) : '', motivoBaja: p.motivoBaja || '', notaBaja: p.notaBaja || '', ladoLesion: p.ladoLesion || '', recordatorioDolor: p.recordatorioDolor || '' };
 }
 
 function limpiarPresc_(x) {
@@ -1135,10 +1194,19 @@ function notificar_(cfg, pacienteId, titulo, texto, url) {
   } catch (e) { registrar_('aviso', 'No enviada: ' + e); return 0; }
 }
 
-function enviar_(cfg, para, asunto, saludo, cuerpo) {
+/** Email al paciente con el botón «Abrir RCD»: lleva a su app (en Android la abre si está instalada) y entra sin código. */
+function enviar_(cfg, p, asunto, saludo, cuerpo) {
   try {
-    MailApp.sendEmail({ to: para, subject: asunto, name: cfg.CLINICA, htmlBody: plantillaEmail_(cfg, saludo, cuerpo + `<p><a href="${cfg.APP_URL}" style="display:inline-block;background:#FF3434;color:#000;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none">Abrir la app</a></p>`) });
-  } catch (e) { registrar_('email', 'No enviado a ' + para + ': ' + e); }
+    const url = String(cfg.APP_URL || '').replace(/\/$/, '') + '/#e=' + enlaceCorreo_(p);
+    MailApp.sendEmail({ to: p.email, subject: asunto, name: cfg.CLINICA, htmlBody: plantillaEmail_(cfg, saludo, cuerpo + `<p><a href="${url}" style="display:inline-block;background:#FF3434;color:#000;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none">Abrir RCD</a></p>`) });
+  } catch (e) { registrar_('email', 'No enviado a ' + p.email + ': ' + e); }
+}
+/** Recordatorio: primero notificación en el móvil; si no tiene, email (si está permitido en Ajustes). */
+function avisar_(cfg, p, titulo, texto, cuerpoEmail) {
+  if (notificar_(cfg, p.id, titulo, texto, cfg.APP_URL) > 0) return 'notificacion';
+  if (cfg.EMAIL_SI_NO_HAY_NOTIFICACIONES === 'no') return '';
+  enviar_(cfg, p, titulo, `Hola ${nombrePila_(p.nombre)}`, cuerpoEmail);
+  return 'email';
 }
 
 function plantillaEmail_(cfg, titulo, cuerpo) {
@@ -1279,8 +1347,8 @@ function autorizar() { DriveApp.getRootFolder(); Logger.log('Permiso de Drive co
 /* ---------- Acceso: enlace personal, fin del plan y cierre ---------- */
 /* ---------- Códigos de acceso ---------- */
 const HORAS_CODIGO = { dani: 72, app: 0.5 };
-const USOS_CODIGO = { email: 1, dani: 5, app: 3 };
-function tipoCodigo_(c) { return c.tipo === 'dani' || c.tipo === 'app' ? c.tipo : 'email'; }
+const USOS_CODIGO = { email: 1, dani: 5, app: 3, correo: 3 };
+function tipoCodigo_(c) { return c.tipo === 'dani' || c.tipo === 'app' || c.tipo === 'correo' ? c.tipo : 'email'; }
 /** Nuevo código de Dani para el paciente (sustituye al anterior de Dani; no toca el del email). */
 function codigoDani_(p) {
   const email = canonEmail_(p.email), codigo = String(Math.floor(100000 + Math.random() * 900000));
@@ -1290,6 +1358,24 @@ function codigoDani_(p) {
   });
   registrar_('codigo', 'Código de Dani para ' + normEmail_(p.email));
   return codigo;
+}
+/** Crea la sesión (90 días) para un email ya comprobado. */
+function abrirSesion_(email) {
+  const cfg = leerConfig_();
+  const esAdmin = email === canonEmail_(cfg.ADMIN_EMAIL);
+  const paciente = esAdmin ? null : buscar_('Pacientes', p => canonEmail_(p.email) === email && !accesoCerrado_(p))[0];
+  if (!esAdmin && !paciente) throw publico_('Este email no tiene acceso.', 'permiso');
+  const token = Utilities.getUuid() + Utilities.getUuid();
+  anadir_('Accesos', { hash: hash_(token), email, rol: esAdmin ? 'admin' : 'paciente', pacienteId: paciente ? paciente.id : '', expira: new Date(Date.now() + DURACION_SESION_DIAS * 86400000).toISOString(), creado: new Date().toISOString() });
+  if (paciente && paciente.estado === 'pendiente') actualizar_('Pacientes', p => p.id === paciente.id, { estado: 'activo' });
+  registrar_('acceso', email);
+  return { token, rol: esAdmin ? 'admin' : 'paciente', nombre: paciente ? paciente.nombre : 'Dani' };
+}
+/** Enlace de un solo correo para el botón «Abrir RCD» (7 días, 3 entradas). */
+function enlaceCorreo_(p) {
+  const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  anadir_('Codigos', { email: canonEmail_(p.email), hash: hash_(token), expira: new Date(Date.now() + 7 * 86400000).toISOString(), intentos: 0, creado: new Date().toISOString(), tipo: 'correo', usos: 0 });
+  return token;
 }
 const MENSAJE_CERRADO = {
   cerrado: 'Tu acceso está cerrado. Si crees que es un error, escribe a Dani.',

@@ -15,7 +15,17 @@
   /* ---------- Conexión con el motor ---------- */
   function crearApi(claveToken) {
     let token = guardado.get(claveToken);
+    // Las lecturas se reintentan solas una vez si la conexión o el motor fallan un momento (las escrituras no, para no duplicar)
+    const LECTURAS = { yo: 1, progreso: 1, ficha: 1, bandeja: 1, pacientes: 1, config: 1, gestion: 1, ventas: 1, finanzas: 1, videos: 1, invitacion: 1 };
     const api = async (action, datos = {}) => {
+      try { return await llamar(action, datos); }
+      catch (e) {
+        if (!LECTURAS[action] || (e.codigo !== 'red' && e.codigo !== 'servidor')) throw e;
+        await new Promise(r => setTimeout(r, 1500));
+        return llamar(action, datos);
+      }
+    };
+    const llamar = async (action, datos) => {
       let res;
       try {
         res = await fetch(window.RCD_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, ...datos }) });
