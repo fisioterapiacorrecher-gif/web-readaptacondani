@@ -185,7 +185,7 @@
         <p class="sec-title">Todos los gastos e ingresos</p>
         <div class="card fin-lista">${D.movimientos.length ? D.movimientos.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).map(m => `
           <div class="fin-mov"><span><b>${esc(m.concepto)}</b><em class="mute"> · ${m.tipo === 'gasto' ? 'Gasto' : 'Ingreso'} · ${esc(m.categoria)} · ${esc(fechaCorta(m.fecha))}${esc(recurrente(m))}</em></span>
-            <span class="${m.tipo === 'gasto' ? 'lvl-high' : 'lvl-ok'}">${m.tipo === 'gasto' ? '−' : '+'}${eur(m.importe)}</span>
+            <span class="fin-imp ${m.tipo === 'gasto' ? 'lvl-high' : 'lvl-ok'}">${m.tipo === 'gasto' ? '−' : '+'}${eur(m.importe)}</span>
             <span class="fin-acts"><button class="act" type="button" data-e="${m.id}">Editar</button><button class="quitar" type="button" data-b="${m.id}">Borrar</button></span></div>`).join('') : '<p class="mute">Todavía no has apuntado gastos. Empieza por los fijos de cada mes (Workspace, autónomos, seguro…) marcando «Cada mes».</p>'}</div>`;
 
       // Gráficas
