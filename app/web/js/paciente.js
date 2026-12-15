@@ -71,6 +71,7 @@
     window.scrollTo({ top: 0 });
     if (tab.dataset.view === 'progreso') pintarProgreso();
     if (tab.dataset.view === 'plan') pintarPlan();
+    if (tab.dataset.view === 'hoy') ajustarLinea($('#dani-eyebrow'));
   }));
 
   /* ---------- Escalas ---------- */
@@ -101,12 +102,20 @@
   escalaDolor('exercise');
   escalaDolor('daily', n => { $('#pain-good').classList.toggle('show', n <= 4); $('#pain-warn').classList.toggle('show', n > 4); $('#pain-save').disabled = false; });
 
+  /* Encoge un texto hasta que quepa en una sola línea (título del mensaje de Dani) */
+  function ajustarLinea(el) {
+    if (!el || el.offsetParent === null) return;
+    el.style.fontSize = ''; el.style.letterSpacing = '';
+    let t = parseFloat(getComputedStyle(el).fontSize), ls = 0.14;
+    while (el.scrollWidth > el.clientWidth + 1 && t > 9) { if (ls > 0.06) ls -= 0.02; else t -= 0.5; el.style.fontSize = t + 'px'; el.style.letterSpacing = ls.toFixed(2) + 'em'; }
+  }
+  window.addEventListener('resize', () => ajustarLinea($('#dani-eyebrow')));
   /* ---------- Pintar ---------- */
   function pintarTodo() {
     const p = Y.paciente;
     $('#avatar').textContent = (p.nombre || '·')[0].toUpperCase();
     $('#t-hoy').textContent = 'Hola, ' + p.nombre.split(' ')[0];
-    $('#dani-card').hidden = !Y.mensaje; $('#dani-text').textContent = Y.mensaje; $('#dani-eyebrow').textContent = `Mensaje · Semana ${Y.semana}`;
+    $('#dani-card').hidden = !Y.mensaje; $('#dani-text').textContent = Y.mensaje; $('#dani-eyebrow').textContent = `Mensaje de Dani · Semana ${Y.semana}`; requestAnimationFrame(() => ajustarLinea($('#dani-eyebrow')));
     const dias = [...new Set(Y.prescripcion.map(x => x.dia))].sort((a, b) => a - b);
     const hechos = new Set(Y.sesiones.map(s => s.dia));
     // Por defecto: el día de entreno de hoy. Si hoy es de descanso (dentro de esta semana), la vista de descanso (dia = null)

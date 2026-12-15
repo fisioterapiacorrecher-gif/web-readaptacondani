@@ -216,7 +216,7 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - **Encuesta semanal**: solo se puede rellenar desde el correo del domingo (18:00) hasta el lunes por la noche. El resto
   de la semana ve «se abre el domingo a las 18:00». El motor también lo impide. En Ajustes: «Cuándo pueden rellenar la
   encuesta semanal» (`ENCUESTA_ABIERTA`: domingo · siempre).
-- El título del mensaje de Dani («Mensaje · Semana 2») va siempre en una línea.
+- El título «Mensaje de Dani · Semana 2» va siempre en una línea: la app encoge un poco la letra si no cabe.
 
 ## Ideas anotadas (siguientes cambios)
 
