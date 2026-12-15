@@ -71,6 +71,7 @@ assert.strictEqual(r.series.filter(s => s.prescripcionId === pr2).length, 4);
 assert.strictEqual(r.dolor.length, 1); assert.strictEqual(r.dolor[0].dolor, 3);
 paso('guardar series, cardio, sesión y dolor (repetir el mismo día sustituye, no duplica; dolor fuera de 0–10 se rechaza)');
 
+ok(api({ action: 'guardarConfig', token: admin, cambios: { ENCUESTA_ABIERTA: 'siempre' } }));   // las pruebas corren cualquier día
 ok(api({ action: 'guardarEncuesta', token: pac, respuestas: { pautas: 9, pasos: 8900 } }));
 ok(api({ action: 'guardarCuestionario', token: pac, tipo: 'VISA-A', puntuacion: 78, respuestas: [] }));
 assert.ok(!api({ action: 'guardarCuestionario', token: pac, tipo: 'OTRO', puntuacion: 1 }).ok);
@@ -571,6 +572,28 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   assert.ok(!api({ action: 'entrarConEnlace', enlace: 'abc' }).ok);
   assert.ok(!api({ action: 'verificarCodigo', email: 'marta.semana@ejemplo.com', codigo: enlace.slice(0, 6) }).ok);
   paso('el botón «Abrir RCD» del email entra sin código (hasta 3 veces en 7 días)');
+}
+
+{
+  // La encuesta semanal solo se abre del domingo a las 18:00 al lunes por la noche (hora de Madrid)
+  const cfg = { RECORDATORIO_ENCUESTA_DIA: '0', RECORDATORIO_ENCUESTA_HORA: '18', ENCUESTA_ABIERTA: 'domingo' };
+  const t = s => ctx.encuestaAbierta_(cfg, new Date(s));
+  assert.strictEqual(t('2026-12-20T16:59:00Z'), false);   // domingo 17:59 en Madrid
+  assert.strictEqual(t('2026-12-20T17:00:00Z'), true);    // domingo 18:00
+  assert.strictEqual(t('2026-12-21T22:30:00Z'), true);    // lunes 23:30
+  assert.strictEqual(t('2026-12-21T23:00:00Z'), false);   // martes 00:00
+  assert.strictEqual(t('2026-12-17T10:00:00Z'), false);   // jueves
+  assert.strictEqual(ctx.encuestaAbierta_({ ...cfg, ENCUESTA_ABIERTA: 'siempre' }, new Date('2026-12-17T10:00:00Z')), true);
+  assert.strictEqual(ctx.encuestaAbreTexto_(cfg), 'el domingo a las 18:00');
+  ok(api({ action: 'guardarConfig', token: admin, cambios: { ENCUESTA_ABIERTA: 'domingo' } }));
+  const abierta = ctx.encuestaAbierta_(ctx.leerConfig_(), new Date());
+  ok(api({ action: 'crearPaciente', token: admin, nombre: 'Eva Encuesta', email: 'eva.encuesta@ejemplo.com', plantilla: 'aquiles' }));
+  ok(api({ action: 'pedirCodigo', email: 'eva.encuesta@ejemplo.com' }));
+  const tE = ok(api({ action: 'verificarCodigo', email: 'eva.encuesta@ejemplo.com', codigo: ultimoCodigo() })).token;
+  const r = api({ action: 'guardarEncuesta', token: tE, respuestas: { pautas: 8 } });
+  assert.strictEqual(r.ok, abierta); if (!abierta) assert.ok(/domingo a las 18:00/.test(r.error || r.mensaje), JSON.stringify(r));
+  assert.strictEqual(ok(api({ action: 'yo', token: tE })).encuestaAbierta, abierta);
+  paso('la encuesta semanal solo se puede rellenar del domingo a las 18:00 al lunes (Dani puede abrirla siempre en Ajustes)');
 }
 
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

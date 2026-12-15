@@ -507,13 +507,14 @@
   /* ================= Ajustes ================= */
   const CAMPOS = [
     ['RECORDATORIOS_ACTIVOS', 'Recordatorios por email', 'select'], ['RECORDATORIO_DOLOR_HORA', 'Hora del recordatorio de dolor diario (0–23)', 'number'],
-    ['RECORDATORIO_ENCUESTA_HORA', 'Hora del recordatorio de la encuesta del domingo (0–23)', 'number'], ['RECORDATORIO_ENCUESTA_REPITE_HORA', 'Hora del segundo aviso el lunes, si falta (0–23)', 'number'],
+    ['RECORDATORIO_ENCUESTA_HORA', 'Hora del recordatorio de la encuesta del domingo (0–23)', 'number'], ['ENCUESTA_ABIERTA', 'Cuándo pueden rellenar la encuesta semanal', 'encuesta'], ['RECORDATORIO_ENCUESTA_REPITE_HORA', 'Hora del segundo aviso el lunes, si falta (0–23)', 'number'],
     ['WHATSAPP', 'Tu WhatsApp (con prefijo, sin +)', 'text'], ['RESERVA_CALENDARIO', 'Enlace de citas de Google Calendar (cuando lo actives)', 'text'], ['APP_URL', 'Dirección de la app para pacientes', 'text'],
   ];
   function pintarAjustes() {
     const c = CFG.config || {};
     $('#cfg').innerHTML = CAMPOS.map(([k, l, t]) => `<label class="cfg-row">${l}${t === 'select'
       ? `<select data-k="${k}"><option value="si" ${c[k] !== 'no' ? 'selected' : ''}>Activados</option><option value="no" ${c[k] === 'no' ? 'selected' : ''}>Desactivados</option></select>`
+      : t === 'encuesta' ? `<select data-k="${k}"><option value="domingo" ${c[k] !== 'siempre' ? 'selected' : ''}>Solo desde el correo del domingo hasta el lunes</option><option value="siempre" ${c[k] === 'siempre' ? 'selected' : ''}>Siempre abierta</option></select>`
       : `<input data-k="${k}" type="${t}" ${t === 'number' ? 'min="0" max="23"' : ''} value="${esc(c[k] ?? '')}">`}</label>`).join('')
       + `<div class="cfg-row frec-row"><span>Frecuencia del recordatorio de dolor (para todos; en la ficha de cada paciente puedes cambiarla)</span><div id="cfg-frec"></div><input type="hidden" data-k="RECORDATORIO_DOLOR_FRECUENCIA" id="cfg-frec-v"></div>`;
     const leer = window.RCDSemanas.frecuencia($('#cfg-frec'), c.RECORDATORIO_DOLOR_FRECUENCIA || 'diario', { alCambiar: () => { $('#cfg-frec-v').value = leer(); } });

@@ -106,18 +106,18 @@
     const p = Y.paciente;
     $('#avatar').textContent = (p.nombre || '·')[0].toUpperCase();
     $('#t-hoy').textContent = 'Hola, ' + p.nombre.split(' ')[0];
-    $('#dani-card').hidden = !Y.mensaje; $('#dani-text').textContent = Y.mensaje; $('#dani-eyebrow').textContent = `Mensaje de Dani · semana ${Y.semana}`;
+    $('#dani-card').hidden = !Y.mensaje; $('#dani-text').textContent = Y.mensaje; $('#dani-eyebrow').textContent = `Mensaje · Semana ${Y.semana}`;
     const dias = [...new Set(Y.prescripcion.map(x => x.dia))].sort((a, b) => a - b);
     const hechos = new Set(Y.sesiones.map(s => s.dia));
-    // Por defecto: la sesión de hoy si no está hecha; si no, la primera pendiente
-    const deHoy = dias.find(d => fechaSesion(d) === Y.hoy && !hechos.has(d));
-    dia = deHoy ?? dias.find(d => !hechos.has(d)) ?? dias[0] ?? 1;
+    // Por defecto: el día de entreno de hoy. Si hoy es de descanso (dentro de esta semana), la vista de descanso (dia = null)
+    const deHoy = dias.find(d => fechaSesion(d) === Y.hoy);
+    dia = deHoy ?? (dias.length && enEstaSemana(Y.hoy) ? null : dias.find(d => !hechos.has(d)) ?? dias[0] ?? 1);
     pintarDias(dias, hechos);
     pintarHoy();
     pintarDolor();
     pintarSemana();
     $('#dot-dolor').hidden = Y.dolor.some(d => d.fecha === Y.hoy);
-    $('#dot-semana').hidden = Y.encuestaHecha && !(Y.revisionMensual && !Y.revisionMensual.hecha);
+    $('#dot-semana').hidden = (Y.encuestaHecha || Y.encuestaAbierta === false) && !(Y.revisionMensual && !Y.revisionMensual.hecha);
     pintarAvisos().catch(() => {});
     pintarInstalar();
     pintarPagoAviso();
@@ -135,6 +135,7 @@
     const dias = {}; sesiones.forEach((s, i) => { dias[s] = si.dias && si.dias[s] != null ? Number(si.dias[s]) : (POR_DEFECTO[Math.min(7, sesiones.length)] || [])[i] ?? i; });
     return { inicio, dias };
   }
+  const enEstaSemana = f => { const w = infoSemana(), a = iso(w.inicio), b = new Date(w.inicio); b.setDate(b.getDate() + 6); return f >= a && f <= iso(b); };
   const fechaSesion = s => { const w = infoSemana(), d = new Date(w.inicio); d.setDate(d.getDate() + (w.dias[s] ?? 0)); return iso(d); };
   const nombreSesion = s => { const f = fechaSesion(s), d = new Date(f + 'T12:00:00'); return `${DIAS_LARGOS[(d.getDay() + 6) % 7]} ${d.getDate()}`; };
   function pintarDias(dias, hechos) {
@@ -147,11 +148,36 @@
       const estado = s == null ? 'descanso' : hecha ? 'hecha' : fecha < Y.hoy ? 'pasada' : 'entreno';
       const etiqueta = `${DIAS_LARGOS[i]} ${f.getDate()}${s != null ? `, sesión ${s}${hecha ? ', hecha' : ''}` : ', descanso'}`;
       return s == null
-        ? `<div class="dia-s descanso${hoy ? ' hoy' : ''}" aria-label="${etiqueta}"><b>${letra}</b><span class="num">${f.getDate()}</span><i>–</i></div>`
-        : `<button class="dia-s ${estado}${hoy ? ' hoy' : ''}" type="button" data-d="${s}" aria-pressed="${s === dia}" aria-label="${etiqueta}"><b>${letra}</b><span class="num">${f.getDate()}</span><i>${hecha ? '✓' : 'S' + s}</i></button>`;
+        ? (hoy ? `<button class="dia-s descanso hoy" type="button" data-d="" aria-pressed="${dia == null}" aria-label="${etiqueta}, hoy"><b>${letra}</b><span class="num">${f.getDate()}</span><i>–</i></button>`
+          : `<div class="dia-s descanso" aria-label="${etiqueta}"><b>${letra}</b><span class="num">${f.getDate()}</span><i>–</i></div>`)
+        : `<button class="dia-s ${estado}${hoy ? ' hoy' : ''}" type="button" data-d="${s}" aria-pressed="${s === dia}" aria-label="${etiqueta}"><b>${letra}</b><span class="num">${f.getDate()}</span><i>${hecha ? '✓' : 'Día ' + s}</i></button>`;
     }).join('');
-    $$('#dias [data-d]').forEach(c => c.addEventListener('click', () => { dia = +c.dataset.d; $$('#dias [data-d]').forEach(x => x.setAttribute('aria-pressed', String(x === c))); pintarHoy(); }));
+    $$('#dias [data-d]').forEach(c => c.addEventListener('click', () => elegirDia(c.dataset.d === '' ? null : +c.dataset.d)));
     $('#dias').hidden = !dias.length;
+  }
+
+  function elegirDia(d) {
+    dia = d; $$('#dias [data-d]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.d === (d == null ? '' : String(d)))));
+    pintarHoy();
+  }
+  /* Hoy no toca entrenar: lo dice claro y, si se saltó un día de esta semana, le propone hacerlo hoy */
+  function pintarDescanso() {
+    const hechos = new Set(Y.sesiones.map(s => s.dia)), sesiones = [...new Set(Y.prescripcion.map(x => x.dia))].sort((a, b) => a - b);
+    const ayer = (() => { const d = new Date(Y.hoy + 'T12:00:00'); d.setDate(d.getDate() - 1); return iso(d); })();
+    const sinHacer = sesiones.filter(s => !hechos.has(s) && fechaSesion(s) < Y.hoy).sort((a, b) => fechaSesion(b).localeCompare(fechaSesion(a)));
+    const proxima = sesiones.filter(s => !hechos.has(s) && fechaSesion(s) > Y.hoy).sort((a, b) => fechaSesion(a).localeCompare(fechaSesion(b)))[0];
+    const f = new Date(Y.hoy + 'T12:00:00'), hoyTxt = `${DIAS_LARGOS[(f.getDay() + 6) % 7]} ${f.getDate()}`;
+    $('#hoy-eyebrow').textContent = `Semana ${Y.semana} de ${Y.paciente.semanas} · ${hoyTxt}`;
+    $('#sesion-card').hidden = true; $('#before-card').hidden = true; $('#finish-card').hidden = true; $('#ex-h2').hidden = true;
+    const falta = sinHacer[0];
+    $('#ex-list').innerHTML = `<div class="card descanso-card">
+        <p class="eyebrow">Descanso · ${hoyTxt}</p>
+        <p class="title">Hoy no tienes ejercicios</p>
+        ${falta != null ? `<p class="descanso-falta">${fechaSesion(falta) === ayer ? 'Ayer' : 'El ' + nombreSesion(falta)} no hiciste el <b>Día ${falta}</b>. Complétalo hoy.</p>
+          <button class="btn btn-primary btn-block" type="button" id="hacer-falta">Hacer el Día ${falta}</button>`
+        : `<p class="soft">Descansa: también es parte del tratamiento.${proxima != null ? ` Tu próximo entreno es el <b>Día ${proxima}</b>, el ${nombreSesion(proxima)}.` : ''}</p>`}
+      </div>`;
+    $('#hacer-falta')?.addEventListener('click', () => elegirDia(falta));
   }
 
   const delDia = () => Y.prescripcion.filter(x => x.dia === dia);
@@ -160,9 +186,11 @@
     : [e.series && e.valor ? `${e.series} × ${e.valor}${e.unidad === 's' ? ' s' : ''}` : '', e.kg ? `+${fmt(e.kg)} kg` : '', e.tempo || ''].filter(Boolean).join(' · ');
 
   function pintarHoy() {
+    $('#ex-h2').hidden = false;
+    if (dia == null && Y.prescripcion.length) return pintarDescanso();
     const lista = delDia();
     const sesionHecha = Y.sesiones.some(s => s.dia === dia);
-    $('#hoy-eyebrow').textContent = Y.prescripcion.length ? `Semana ${Y.semana} de ${Y.paciente.semanas} · Sesión ${dia} · ${nombreSesion(dia)}` : `Semana ${Y.semana} de ${Y.paciente.semanas}`;
+    $('#hoy-eyebrow').textContent = Y.prescripcion.length ? `Semana ${Y.semana} de ${Y.paciente.semanas} · Día ${dia} · ${nombreSesion(dia)}` : `Semana ${Y.semana} de ${Y.paciente.semanas}`;
     if (!Y.prescripcion.length) {
       $('#sesion-card').hidden = true; $('#before-card').hidden = true; $('#finish-card').hidden = true;
       $('#ex-list').innerHTML = `<p class="vacio">Dani está preparando tu plan. Te avisaremos por email cuando tu primera semana esté lista.</p>`;
@@ -170,7 +198,7 @@
     }
     $('#sesion-card').hidden = false;
     const tipos = new Set(lista.map(e => e.tipo));
-    $('#sesion-eyebrow').textContent = sesionHecha ? 'Sesión completada' : 'Sesión de hoy';
+    $('#sesion-eyebrow').textContent = sesionHecha ? `Día ${dia} · completado` : fechaSesion(dia) === Y.hoy ? `Hoy · Día ${dia}` : `Día ${dia} · ${nombreSesion(dia)}`;
     $('#sesion-title').textContent = tipos.size > 1 ? 'Fuerza + cardio' : tipos.has('cardio') ? 'Cardio' : 'Fuerza';
     $('#sesion-min').textContent = '';
     $('#ex-list').innerHTML = '';
@@ -318,7 +346,12 @@
   function pintarSemana() {
     $('#semana-eyebrow').textContent = `Diario de progreso semanal · Semana ${Y.semana}`;
     $('#semana-sub').textContent = `Con esto Dani prepara tu semana ${Y.semana + 1}. Te lleva 2 minutos.`;
-    $('#survey-done').hidden = !Y.encuestaHecha; $('#survey-wrap').hidden = Y.encuestaHecha;
+    // Solo se rellena desde el correo del domingo hasta el lunes (motor 1.12). Si el motor es antiguo, siempre abierta.
+    const cerrada = !Y.encuestaHecha && Y.encuestaAbierta === false;
+    $('#survey-done').hidden = !Y.encuestaHecha; $('#survey-wrap').hidden = Y.encuestaHecha || cerrada;
+    $('#survey-cerrada').hidden = !cerrada;
+    if (cerrada) $('#survey-cerrada-text').textContent = `Se abre ${Y.encuestaAbre || 'el domingo'} y te avisaremos. Con ella Dani prepara tu semana ${Y.semana + 1}.`;
+    $('#semana-sub').hidden = cerrada;
     const rm = Y.revisionMensual;
     $('#month-card').hidden = !rm;
     if (rm) {
@@ -330,7 +363,7 @@
     const wa = Y.contacto?.whatsapp || D.config.whatsapp;
     $('#call-wa').href = `https://wa.me/${wa}?text=` + encodeURIComponent(`Hola Dani, soy ${Y.paciente.nombre.split(' ')[0]}. Me gustaría hacer la videollamada de seguimiento${rm ? ' del mes ' + rm.mes : ''}.`);
     const cal = Y.contacto?.reservaCalendario; $('#call-cal').hidden = !cal; if (cal) $('#call-cal').href = cal;
-    if (!Y.encuestaHecha) pintarEncuesta();
+    if (!Y.encuestaHecha && !cerrada) pintarEncuesta();
   }
   const preguntas = () => D.encuesta.filter(s => s.id);
   function contarEncuesta() {

@@ -349,3 +349,14 @@ button.wp { font: inherit; color: inherit; cursor: pointer; }
 .abrir-icono { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; }
 .abrir-icono img { border-radius: 16px; }
 @media (prefers-reduced-motion: reduce) { button.dia-s:active { transform: none; } }
+
+/* Título del mensaje de Dani siempre en una línea */
+#dani-eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Día de descanso en «Hoy» */
+.descanso-card { display: grid; gap: 10px; }
+.descanso-card .title { font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; }
+.descanso-falta { color: var(--text); }
+.descanso-falta b { color: var(--coral); }
+button.dia-s.descanso { cursor: pointer; }
+.survey-cerrada { display: grid; gap: 6px; }
+.dia-s[aria-pressed="true"]:not(.hecha) .num { color: var(--bg); }

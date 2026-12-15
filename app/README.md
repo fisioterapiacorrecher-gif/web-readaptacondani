@@ -208,6 +208,16 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - **Sábado 13/12 («Hola» vacío)**: no hubo caída de Cloudflare. La app ahora reintenta, guarda una copia de los datos
   y, si no conecta, la enseña con aviso o muestra un error con «Reintentar» (nunca la pantalla vacía).
 
+## Día de descanso y encuesta solo el domingo (motor 1.12.0, 15/12/2026)
+
+- Las sesiones se llaman **«Día 1, Día 2…»** (no «S1», que se confundía con «semana»), en la app y en el panel.
+- Si hoy no toca entrenar, «Hoy» dice **«Hoy no tienes ejercicios»**. Si se saltó un día de esta semana: «Ayer (o el
+  miércoles 16) no hiciste el Día 1. Complétalo hoy» con botón para hacerlo. Si no, le dice cuál es su próximo entreno.
+- **Encuesta semanal**: solo se puede rellenar desde el correo del domingo (18:00) hasta el lunes por la noche. El resto
+  de la semana ve «se abre el domingo a las 18:00». El motor también lo impide. En Ajustes: «Cuándo pueden rellenar la
+  encuesta semanal» (`ENCUESTA_ABIERTA`: domingo · siempre).
+- El título del mensaje de Dani («Mensaje · Semana 2») va siempre en una línea.
+
 ## Ideas anotadas (siguientes cambios)
 
 - **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el

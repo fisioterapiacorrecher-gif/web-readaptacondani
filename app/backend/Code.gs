@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.11.0';
+const VERSION = '1.12.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -68,6 +68,7 @@ const CONFIG_INICIAL = {
   RECORDATORIO_ENCUESTA_DIA: '0',   // 0 = domingo
   RECORDATORIO_ENCUESTA_HORA: '18',
   RECORDATORIO_ENCUESTA_REPITE_HORA: '12', // lunes
+  ENCUESTA_ABIERTA: 'domingo',   // domingo = solo se puede rellenar desde el correo del domingo hasta el lunes por la noche · siempre
   RECORDATORIOS_ACTIVOS: 'si',
   // Notificaciones en el móvil (se rellenan desde el panel: Ajustes › Notificaciones)
   PUSH_URL: 'https://app.rcdclinic.com/api/push',   // función de Cloudflare Pages (app/functions/api/push.js)
@@ -271,6 +272,8 @@ const ACC = {
       dolor: dolor.map(d => ({ fecha: fecha_(d.fecha), dolor: num_(d.dolor) })),
       mensaje: mensaje ? mensaje.texto : '',
       encuestaHecha: !!encuesta,
+      encuestaAbierta: encuestaAbierta_(cfg, new Date()),
+      encuestaAbre: encuestaAbreTexto_(cfg),
       revisionMensual: semana % 4 === 0 || (semana > 1 && (semana - 1) % 4 === 0) ? { tipo: p.cuestionario, mes, hecha: !!cuestionarioHecho } : null,
       alta: alta.map(a => ({ prueba: a.prueba, criterio: a.criterio, resultado: a.resultado || '', superada: esSi_(a.superada) })),
       contacto: { whatsapp: cfg.WHATSAPP, reservaCalendario: cfg.RESERVA_CALENDARIO },
@@ -320,6 +323,8 @@ const ACC = {
 
   guardarEncuesta(req, q) {
     const p = paciente_(q.pacienteId);
+    const cfg = leerConfig_();
+    if (!encuestaAbierta_(cfg, new Date())) throw publico_(`Tu diario semanal se abre ${encuestaAbreTexto_(cfg)}. Te avisaremos.`, 'cerrada');
     const semana = semanaDe_(p);
     conBloqueo_(() => {
       borrar_('Encuestas', e => e.pacienteId === p.id && Number(e.semana) === semana);
@@ -909,6 +914,19 @@ const ACC = {
     return { config: leerConfig_() };
   },
 };
+
+/* La encuesta semanal solo se puede rellenar desde que sale el correo (domingo a las 18) hasta el final del día
+   siguiente (el lunes, cuando llega el recordatorio). Así nadie la rellena a mitad de semana. */
+function encuestaAbierta_(cfg, ahora) {
+  if (cfg.ENCUESTA_ABIERTA === 'siempre') return true;
+  const dia = Number(cfg.RECORDATORIO_ENCUESTA_DIA) || 0, hora = Number(cfg.RECORDATORIO_ENCUESTA_HORA) || 0;
+  const d = Number(Utilities.formatDate(ahora, ZONA, 'u')) % 7, h = Number(Utilities.formatDate(ahora, ZONA, 'H'));
+  return (d === dia && h >= hora) || d === (dia + 1) % 7;
+}
+function encuestaAbreTexto_(cfg) {
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  return `el ${DIAS[(Number(cfg.RECORDATORIO_ENCUESTA_DIA) || 0) % 7]} a las ${Number(cfg.RECORDATORIO_ENCUESTA_HORA) || 0}:00`;
+}
 
 /* ============================== Recordatorios (cada hora) ============================== */
 
