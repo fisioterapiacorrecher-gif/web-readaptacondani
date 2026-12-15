@@ -371,3 +371,8 @@ a.btn.btn-primary { color: var(--black); }
 }
 @media (prefers-reduced-motion: reduce) { .tira-d:active { transform: none; } }
 .es-desc { width: 6px; height: 6px; border-radius: 50%; background: var(--surface-3); }
+/* Ventas › Closer: traer las llamadas de Notion */
+.importar-ll { padding: 0; margin-top: 12px; }
+.importar-form { display: grid; gap: 10px; padding: 0 16px 16px; }
+.importar-form input { font-size: 16px; padding: 10px 12px; }
+.importar-form .btn { justify-self: start; }

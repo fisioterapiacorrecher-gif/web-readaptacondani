@@ -35,20 +35,22 @@ function crearMotor() {
   };
   let baseSubidas = 'http://localhost/__subida/';
 /* ---------- Simulación mínima de los servicios de Google ---------- */
+  /* Como Google Sheets: un texto «2026-12» se guarda como fecha (1 de diciembre) */
+  const comoSheets = v => typeof v === 'string' && /^\d{4}-\d{2}$/.test(v) ? new Date(v + '-01T00:00:00+01:00') : v;
   function crearHoja(nombre) {
     const rows = [];
     const sh = {
       nombre, rows,
       getRange(r, c, nr = 1, nc = 1) {
         return {
-          setValues(v) { for (let i = 0; i < nr; i++) { rows[r - 1 + i] = rows[r - 1 + i] || []; for (let j = 0; j < nc; j++) rows[r - 1 + i][c - 1 + j] = v[i][j]; } return this; },
+          setValues(v) { for (let i = 0; i < nr; i++) { rows[r - 1 + i] = rows[r - 1 + i] || []; for (let j = 0; j < nc; j++) rows[r - 1 + i][c - 1 + j] = comoSheets(v[i][j]); } return this; },
           getValues() { const out = []; for (let i = 0; i < nr; i++) { const row = rows[r - 1 + i] || []; out.push(Array.from({ length: nc }, (_, j) => row[c - 1 + j] ?? '')); } return out; },
           setValue(v) { rows[r - 1] = rows[r - 1] || []; rows[r - 1][c - 1] = v; return this; },
           setFontWeight() { return this; },
         };
       },
       setFrozenRows() {}, getLastRow() { return rows.length; },
-      appendRow(a) { rows.push(a.slice()); }, deleteRow(i) { rows.splice(i - 1, 1); },
+      appendRow(a) { rows.push(a.map(comoSheets)); }, deleteRow(i) { rows.splice(i - 1, 1); },
     };
     return sh;
   }

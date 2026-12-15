@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.12.0';
+const VERSION = '1.13.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -133,7 +133,7 @@ function doPost(e) {
 
 const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1 };
 const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
-const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, guardarSetter: 1, guardarLlamada: 1, borrarLlamada: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
+const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, guardarSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
 
 function enrutar_(req) {
   const a = req.action;
@@ -668,6 +668,39 @@ const ACC = {
     return ACC.ventas();
   },
 
+  /* Traspaso de las llamadas de Notion: lee una hoja de Google (columnas en el orden de la tabla Llamadas, desde la fila 2)
+     y añade las que no estén ya (mismo id, o mismo nombre y fecha). La hoja tiene que estar compartida con esta cuenta. */
+  importarLlamadas(req) {
+    const m = String(req.url || '').match(/\/d\/([\w-]{20,})/) || String(req.url || '').match(/^([\w-]{20,})$/);
+    if (!m) throw publico_('Pega el enlace de la hoja de Google con tus llamadas.');
+    if (m[1] === hoja_().getId()) throw publico_('Ese es el enlace de «RCD App · Datos». Pega el de la hoja «RCD · Llamadas de Notion».');
+    let hoja;
+    try { hoja = SpreadsheetApp.openById(m[1]).getSheets()[0]; }
+    catch (e) { throw publico_('No puedo abrir esa hoja. Compártela con ' + (leerConfig_().ADMIN_EMAIL || 'info@rcdclinic.com') + ' (Lector) y vuelve a probar.'); }
+    const cols = TABLAS.Llamadas, n = hoja.getLastRow() - 1;
+    const filas = n > 0 ? hoja.getRange(2, 1, n, cols.length).getValues() : [];
+    const clave = l => nombreComparable_(l.nombre) + '|' + fechaTexto_(l.fecha);
+    let nuevas = 0, repetidas = 0;
+    conBloqueo_(() => {
+      const ya = buscar_('Llamadas', () => true), ids = {}, claves = {};
+      ya.forEach(l => { ids[l.id] = 1; claves[clave(l)] = 1; });
+      filas.forEach(v => {
+        const o = {}; cols.forEach((c, i) => o[c] = v[i] instanceof Date ? fecha_(v[i]) : v[i]);
+        if (!texto_(o.nombre, 120)) return;
+        if ((o.id && ids[o.id]) || claves[clave(o)]) { repetidas++; return; }
+        const fila = {
+          id: texto_(o.id, 40) || id_(), nombre: texto_(o.nombre, 120), telefono: texto_(o.telefono, 30).replace(/[^\d+]/g, ''),
+          fecha: fechaTexto_(o.fecha) || fecha_(new Date()), canal: canalLibre_(o.canal), origen: opcion_(o.origen, ['bienvenida', 'inbound']),
+          lesion: texto_(o.lesion, 80), encaja: opcion_(o.encaja, ['si', 'no']), resultado: opcion_(o.resultado, ['espera', 'compro', 'no']) || 'espera',
+          objeciones: texto_(o.objeciones, 1500), notas: texto_(o.notas, 1500), pacienteId: '', creado: new Date().toISOString(),
+        };
+        anadir_('Llamadas', fila); ids[fila.id] = 1; claves[clave(fila)] = 1; nuevas++;
+      });
+    });
+    registrar_('ventas', `Importadas ${nuevas} llamadas (${repetidas} ya estaban)`);
+    return Object.assign(ACC.ventas(), { importadas: nuevas, repetidas });
+  },
+
   guardarLlamada(req) {
     const l = req.llamada || {};
     const previa = l.id ? buscar_('Llamadas', x => x.id === String(l.id))[0] : null;
@@ -1109,7 +1142,8 @@ function filas_(tabla, ss) {
   const cols = TABLAS[tabla];
   const n = sh.getLastRow() - 1;
   const vals = n > 0 ? sh.getRange(2, 1, n, cols.length).getValues() : [];
-  _cache[tabla] = vals.map(v => { const o = {}; cols.forEach((c, i) => o[c] = v[i] instanceof Date ? v[i].toISOString() : v[i]); return o; });
+  // Google Sheets convierte «2026-12» en una fecha (1 dic). La columna «mes» se lee siempre como texto AAAA-MM.
+  _cache[tabla] = vals.map(v => { const o = {}; cols.forEach((c, i) => o[c] = v[i] instanceof Date ? (c === 'mes' ? Utilities.formatDate(v[i], ZONA, 'yyyy-MM') : v[i].toISOString()) : v[i]); return o; });
   return _cache[tabla];
 }
 

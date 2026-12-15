@@ -245,7 +245,21 @@
         <div class="rx-top"><p class="sec-title">Llamadas de ${esc(nombreMes(ctx.mes).toLowerCase())}</p><button class="btn btn-primary" type="button" id="c-nueva">+ Nueva llamada</button></div>
         <div id="c-form-box"></div>
         <div class="card ll-lista">${llam.length ? llam.map(fila).join('') : '<p class="mute">Ninguna llamada este mes.</p>'}</div>
-        ${otrasEspera.length ? `<p class="sec-title">En espera de otros meses</p><div class="card ll-lista">${otrasEspera.map(fila).join('')}</div>` : ''}`;
+        ${otrasEspera.length ? `<p class="sec-title">En espera de otros meses</p><div class="card ll-lista">${otrasEspera.map(fila).join('')}</div>` : ''}
+        <details class="card importar-ll"><summary>Traer mis llamadas de Notion</summary>
+          <form class="importar-form" id="c-importar">
+            <p class="mute">Pega el enlace de la hoja «RCD · Llamadas de Notion». Tiene que estar compartida con info@rcdclinic.com (Compartir › añadir info@rcdclinic.com como Lector). Las que ya estén no se repiten.</p>
+            <label class="sr" for="c-imp-url">Enlace de la hoja</label><input id="c-imp-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" required>
+            <button class="btn btn-primary" type="submit">Importar llamadas</button>
+          </form></details>`;
+      $('#c-importar', box).addEventListener('submit', async ev => {
+        ev.preventDefault(); const b = $('button[type=submit]', ev.target); b.disabled = true; b.textContent = 'Importando…';
+        try {
+          const r = await api('importarLlamadas', { url: $('#c-imp-url', box).value.trim() }); V = r;
+          toast(r.importadas ? `${r.importadas} llamada${r.importadas > 1 ? 's' : ''} importada${r.importadas > 1 ? 's' : ''}${r.repetidas ? ` (${r.repetidas} ya estaban)` : ''}` : 'No había llamadas nuevas: ya estaban todas');
+          ctx.parte = 'closer'; pintar();
+        } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Importar llamadas'; }
+      });
       $('#c-nueva', box).addEventListener('click', () => { editando = { fecha: mesDe(hoyISO()) === ctx.mes ? hoyISO() : ctx.mes + '-01', resultado: 'espera' }; formulario(box); });
       $$('[data-editar]', box).forEach(b => b.addEventListener('click', () => { editando = Object.assign({}, V.llamadas.find(l => l.id === b.dataset.editar)); formulario(box); }));
       $$('[data-crear]', box).forEach(b => b.addEventListener('click', () => ctx.crearPaciente(V.llamadas.find(l => l.id === b.dataset.crear))));
