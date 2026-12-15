@@ -624,4 +624,26 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   paso('las llamadas de Notion se importan desde la hoja compartida, sin repetirse');
 }
 
+{
+  // Setter automático: clave que solo sirve para apuntar días del Setter
+  assert.ok(!api({ action: 'setterAutomatico', clave: 'rcds_falsa' }).ok);
+  const { clave } = ok(api({ action: 'claveSetter', token: admin }));
+  assert.ok(/^rcds_[0-9a-f]{64}$/.test(clave));
+  assert.ok(!JSON.stringify(ok(api({ action: 'config', token: admin }))).includes(clave));   // solo se guarda la huella
+  let r = ok(api({ action: 'setterAutomatico', clave }));
+  assert.ok(Array.isArray(r.faltan) && r.faltan.includes(r.hoy) && !('llamadas' in r) && !('pacientes' in r));
+  r = ok(api({ action: 'setterAutomatico', clave, dia: { fecha: r.hoy, bienvenidas: 12, contestadas: 5, inboundsInstagram: 1, inboundsWhatsapp: 2, followUps: 3, notas: 'Rutina' } }));
+  assert.deepStrictEqual(Object.keys(r).sort(), ['guardado', 'ok']);
+  const dia = ok(api({ action: 'ventas', token: admin })).setter.find(d => d.fecha === r.guardado);
+  assert.strictEqual(dia.bienvenidas, 12); assert.strictEqual(dia.followUps, 3);
+  assert.ok(!ok(api({ action: 'setterAutomatico', clave })).faltan.includes(r.guardado));
+  assert.ok(!api({ action: 'setterAutomatico', clave, dia: { fecha: '2020-01-01', bienvenidas: 1 } }).ok);
+  assert.ok(!api({ action: 'pacientes', clave }).ok);                                         // la clave no abre nada más
+  ok(api({ action: 'guardarConfig', token: admin, cambios: { SETTER_CLAVE_HASH: '' } }));       // no se puede tocar desde Ajustes
+  assert.ok(ok(api({ action: 'setterAutomatico', clave })).faltan);
+  ok(api({ action: 'claveSetter', token: admin, quitar: true }));
+  assert.ok(!api({ action: 'setterAutomatico', clave }).ok);
+  paso('la rutina de Claude apunta el Setter con su propia clave, que no sirve para nada más');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

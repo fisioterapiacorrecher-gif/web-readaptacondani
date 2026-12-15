@@ -218,6 +218,17 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   encuesta semanal» (`ENCUESTA_ABIERTA`: domingo · siempre).
 - El título «Mensaje de Dani · Semana 2» va siempre en una línea: la app encoge un poco la letra si no cabe.
 
+## Objetivos, llamadas de Notion y Setter automático (motor 1.14.0, 15/12/2026)
+
+- **Objetivos**: Google Sheets convertía el mes «2026-12» en fecha y no salían. La columna `mes` se lee siempre como
+  AAAA-MM. El simulador de pruebas imita esa conversión de Sheets.
+- **Traspaso de llamadas de Notion**: Ventas › Closer › «Traer mis llamadas de Notion». Se pega el enlace de la hoja
+  (compartida con info@rcdclinic.com) y el motor (`importarLlamadas`) añade las que falten, sin repetir.
+- **Setter automático**: Ajustes › «Setter automático (Claude)» › «Generar clave». Da unas instrucciones para una
+  tarea programada diaria en la app de Claude del ordenador de Dani (con Chrome, Instagram y WhatsApp Business abiertos).
+  La tarea usa la acción pública `setterAutomatico` con esa clave: sin `dia` devuelve los días que faltan (máx. 7);
+  con `dia` apunta ese día. La clave solo sirve para eso (se guarda su huella en `SETTER_CLAVE_HASH`).
+
 ## Ideas anotadas (siguientes cambios)
 
 - **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el

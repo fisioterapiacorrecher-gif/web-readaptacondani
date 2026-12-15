@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.13.0';
+const VERSION = '1.14.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -70,6 +70,7 @@ const CONFIG_INICIAL = {
   RECORDATORIO_ENCUESTA_REPITE_HORA: '12', // lunes
   ENCUESTA_ABIERTA: 'domingo',   // domingo = solo se puede rellenar desde el correo del domingo hasta el lunes por la noche · siempre
   RECORDATORIOS_ACTIVOS: 'si',
+  SETTER_CLAVE_HASH: '',   // clave de la rutina diaria de Claude (solo puede apuntar el Setter). Se genera en Ajustes
   // Notificaciones en el móvil (se rellenan desde el panel: Ajustes › Notificaciones)
   PUSH_URL: 'https://app.rcdclinic.com/api/push',   // función de Cloudflare Pages (app/functions/api/push.js)
   PUSH_CLAVE_PUBLICA: '',
@@ -131,9 +132,9 @@ function doPost(e) {
   }
 }
 
-const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1 };
+const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1, setterAutomatico: 1 };
 const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
-const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, guardarSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
+const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, guardarSetter: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
 
 function enrutar_(req) {
   const a = req.action;
@@ -668,6 +669,34 @@ const ACC = {
     return ACC.ventas();
   },
 
+  /* Rutina diaria de Claude: una clave que SOLO sirve para apuntar días del Setter (no ve pacientes ni ventas).
+     Dani la genera en Ajustes; se guarda solo su huella. */
+  claveSetter(req) {
+    if (req.quitar) { guardarClave_('SETTER_CLAVE_HASH', ''); return { activa: false }; }
+    const clave = 'rcds_' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    guardarClave_('SETTER_CLAVE_HASH', hash_(clave));
+    registrar_('ventas', 'Nueva clave para la rutina del Setter');
+    return { activa: true, clave };
+  },
+  setterAutomatico(req) {
+    const h = leerConfig_().SETTER_CLAVE_HASH;
+    if (!h || !req.clave || hash_(req.clave) !== h) throw publico_('Clave del Setter no válida. Genera una nueva en Ajustes.', 'permiso');
+    const hoy = fecha_(new Date());
+    const dias = buscar_('Setter', () => true).map(x => fecha_(x.fecha)).filter(Boolean).sort();
+    if (!req.dia) {   // ¿qué días faltan? Desde el último apuntado (máximo 7 días atrás) hasta hoy
+      const ultimo = dias[dias.length - 1] || '';
+      const faltan = [];
+      for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const f = fecha_(d); if (f > ultimo && dias.indexOf(f) < 0) faltan.push(f); }
+      return { hoy, ultimo, faltan, campos: CAMPOS_SETTER.concat('notas') };
+    }
+    const f = fechaTexto_(req.dia.fecha);
+    const hace30 = new Date(); hace30.setDate(hace30.getDate() - 30);
+    if (!f || f > hoy || f < fecha_(hace30)) throw publico_('La fecha tiene que ser de los últimos 30 días (AAAA-MM-DD).');
+    ACC.guardarSetter({ dia: Object.assign({}, req.dia, { fecha: f }) });
+    registrar_('ventas', 'Setter apuntado por la rutina de Claude: ' + f);
+    return { guardado: f };
+  },
+
   /* Traspaso de las llamadas de Notion: lee una hoja de Google (columnas en el orden de la tabla Llamadas, desde la fila 2)
      y añade las que no estén ya (mismo id, o mismo nombre y fecha). La hoja tiene que estar compartida con esta cuenta. */
   importarLlamadas(req) {
@@ -937,7 +966,7 @@ const ACC = {
   },
 
   guardarConfig(req) {
-    const permitidas = Object.keys(CONFIG_INICIAL).filter(k => k !== 'ADMIN_EMAIL');
+    const permitidas = Object.keys(CONFIG_INICIAL).filter(k => k !== 'ADMIN_EMAIL' && k !== 'SETTER_CLAVE_HASH');
     if ('RECORDATORIO_DOLOR_FRECUENCIA' in (req.cambios || {})) req.cambios.RECORDATORIO_DOLOR_FRECUENCIA = frecuencia_(req.cambios.RECORDATORIO_DOLOR_FRECUENCIA) || 'diario';
     Object.keys(req.cambios || {}).forEach(k => {
       if (permitidas.indexOf(k) < 0) return;
@@ -1270,6 +1299,10 @@ function plantillaEmail_(cfg, titulo, cuerpo) {
 
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function publico_(msg, codigo) { const e = new Error(msg); e.publico = true; e.codigo = codigo || 'error'; return e; }
+function guardarClave_(k, v) {
+  if (buscar_('Config', c => c.clave === k).length) actualizar_('Config', c => c.clave === k, { valor: v });
+  else anadir_('Config', { clave: k, valor: v });
+}
 function hash_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8)); }
 function id_() { return Utilities.getUuid().slice(0, 13); }
 /* ---------- Finanzas y Biblioteca ---------- */

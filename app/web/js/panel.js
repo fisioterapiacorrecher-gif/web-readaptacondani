@@ -519,9 +519,53 @@
       + `<div class="cfg-row frec-row"><span>Frecuencia del recordatorio de dolor (para todos; en la ficha de cada paciente puedes cambiarla)</span><div id="cfg-frec"></div><input type="hidden" data-k="RECORDATORIO_DOLOR_FRECUENCIA" id="cfg-frec-v"></div>`;
     const leer = window.RCDSemanas.frecuencia($('#cfg-frec'), c.RECORDATORIO_DOLOR_FRECUENCIA || 'diario', { alCambiar: () => { $('#cfg-frec-v').value = leer(); } });
     $('#cfg-frec-v').value = leer();
-    pintarPush();
+    pintarPush(); pintarSetterAuto();
     $('#msgs').innerHTML = D.mensajes.map(m => `<div class="card msg"><p class="eyebrow">${esc(m.cuando)}</p><p class="preview">${esc(m.texto)}</p></div>`).join('');
   }
+  /* ---------- Setter automático: clave para la rutina diaria de Claude en el ordenador de Dani ---------- */
+  function promptSetter(clave) {
+    return `Rutina diaria del Setter de RCD Clinic (Instagram + WhatsApp → app RCD).
+
+1. Abre en Chrome https://app.rcdclinic.com/panel y, en esa pestaña, ejecuta este JavaScript para saber qué días faltan:
+   fetch(window.RCD_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'setterAutomatico', clave: '${clave}' }) }).then(r => r.json())
+   Devuelve { hoy, ultimo, faltan: ['AAAA-MM-DD', …] }. Si «faltan» está vacío, termina y dilo.
+
+2. Para cada día de «faltan», del más antiguo al más reciente, cuenta con la skill «rutina-setter-diario» (mismos criterios, en Instagram Direct y en WhatsApp Business Web, con mi sesión ya iniciada; no inicies sesión tú):
+   - bienvenidas: bienvenidas dadas ese día (la plantilla de bienvenida)
+   - contestadas: de esas, cuántas han contestado
+   - inboundsInstagram / inboundsWhatsapp: personas que escribieron por iniciativa propia
+   - followUps: mensajes míos retomando una conversación
+   - notas: nombres y casos dudosos (si dudas, no lo cuentes y anótalo aquí)
+
+3. Apunta cada día en la app (NO en Notion) ejecutando en la misma pestaña:
+   fetch(window.RCD_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'setterAutomatico', clave: '${clave}', dia: { fecha: 'AAAA-MM-DD', bienvenidas: 0, contestadas: 0, inboundsInstagram: 0, inboundsWhatsapp: 0, followUps: 0, notas: '' } }) }).then(r => r.json())
+   Tiene que devolver ok: true. Si da error, dímelo.
+
+4. Al terminar, resúmeme los días apuntados, sus cifras y los casos dudosos.
+
+Esta clave solo sirve para apuntar el Setter: no la uses para nada más ni la compartas.`;
+  }
+  function pintarSetterAuto(nueva) {
+    const activa = !!(CFG.config || {}).SETTER_CLAVE_HASH;
+    $('#setter-auto').innerHTML = nueva ? `
+      <p><b>Clave creada.</b> Copia este texto y pégalo como instrucciones de una tarea programada diaria en la app de Claude de tu ordenador. La clave no se vuelve a mostrar: si la pierdes, genera otra.</p>
+      <div class="clave"><div class="row"><b>Instrucciones de la tarea</b><button class="btn btn-primary" type="button" id="sa-copiar">Copiar</button></div><code style="white-space:pre-wrap">${esc(promptSetter(nueva))}</code></div>`
+      : `<p>${activa ? '<b>Activado.</b> La rutina de Claude puede apuntar los días del Setter. La clave solo sirve para eso: no ve pacientes ni ventas.' : 'Claude puede rellenar cada día el Setter mirando tu Instagram y tu WhatsApp Business desde tu ordenador. Genera una clave y te doy las instrucciones para la tarea programada.'}</p>
+      <div class="acciones-fila"><button class="btn ${activa ? 'btn-ghost' : 'btn-primary'}" type="button" id="sa-gen">${activa ? 'Generar clave nueva' : 'Generar clave'}</button>${activa ? '<button class="btn btn-ghost" type="button" id="sa-quitar">Desactivar</button>' : ''}</div>
+      ${activa ? '<p class="mute">Con una clave nueva, la anterior deja de funcionar: cambia también las instrucciones de la tarea.</p>' : ''}`;
+    $('#sa-copiar')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(promptSetter(nueva)); toast('Copiado'); } catch { toast('Selecciona el texto y cópialo'); } });
+    $('#sa-gen')?.addEventListener('click', async e => {
+      e.target.disabled = true;
+      try { const r = await api('claveSetter', {}); CFG.config = Object.assign({}, CFG.config, { SETTER_CLAVE_HASH: 'si' }); pintarSetterAuto(r.clave); }
+      catch (x) { toast(x.message); e.target.disabled = false; }
+    });
+    $('#sa-quitar')?.addEventListener('click', async e => {
+      e.target.disabled = true;
+      try { await api('claveSetter', { quitar: true }); CFG.config = Object.assign({}, CFG.config, { SETTER_CLAVE_HASH: '' }); pintarSetterAuto(); toast('Setter automático desactivado'); }
+      catch (x) { toast(x.message); e.target.disabled = false; }
+    });
+  }
+
   /* ---------- Notificaciones: claves generadas en este navegador (solo se copian a Netlify y al motor) ---------- */
   const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function pintarPush(nuevas) {
