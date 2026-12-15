@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.14.0';
+const VERSION = '1.15.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -48,7 +48,7 @@ const TABLAS = {
   Movimientos: ['id', 'tipo', 'fecha', 'categoria', 'concepto', 'importe', 'recurrencia', 'hasta', 'notas'], // gastos e ingresos de RCD
   Setter: ['fecha', 'bienvenidas', 'contestadas', 'inboundsInstagram', 'inboundsWhatsapp', 'followUps', 'notas'],   // un día por fila
   Llamadas: ['id', 'nombre', 'telefono', 'fecha', 'canal', 'origen', 'lesion', 'encaja', 'resultado', 'objeciones', 'notas', 'pacienteId', 'creado'],
-  Tareas: ['id', 'texto', 'fecha', 'hecha', 'hechaEl', 'creado', 'llamadaId'],   // llamadaId: tarea «volver a contactar» de una llamada en espera
+  Tareas: ['id', 'texto', 'fecha', 'hecha', 'hechaEl', 'creado', 'llamadaId', 'hora', 'eventoId'],   // eventoId: su evento en el calendario «RCD · Tareas»   // llamadaId: tarea «volver a contactar» de una llamada en espera
   Objetivos: ['id', 'mes', 'tipo', 'texto', 'meta', 'hecho', 'creado'],
   // Semana del calendario de cada semana publicada: lunes de inicio y día de la semana de cada sesión ({"1":0,"2":3}; 0 = lunes)
   Semanas: ['pacienteId', 'semana', 'inicio', 'dias', 'creado'],
@@ -71,6 +71,7 @@ const CONFIG_INICIAL = {
   ENCUESTA_ABIERTA: 'domingo',   // domingo = solo se puede rellenar desde el correo del domingo hasta el lunes por la noche · siempre
   RECORDATORIOS_ACTIVOS: 'si',
   SETTER_CLAVE_HASH: '',   // clave de la rutina diaria de Claude (solo puede apuntar el Setter). Se genera en Ajustes
+  CALENDARIO_ID: '',   // calendario «RCD · Tareas» (lo crea activarCalendario desde el editor de Apps Script)
   // Notificaciones en el móvil (se rellenan desde el panel: Ajustes › Notificaciones)
   PUSH_URL: 'https://app.rcdclinic.com/api/push',   // función de Cloudflare Pages (app/functions/api/push.js)
   PUSH_CLAVE_PUBLICA: '',
@@ -386,6 +387,7 @@ const ACC = {
       tareas.push({ tipo: 'video', pacienteId: pid, titulo: vs.length === 1 ? `${p.nombre} ha subido un vídeo: ${vs[0].nombre}` : `${p.nombre} ha subido ${vs.length} vídeos`, detalle: 'Pendiente de analizar · ' + APARTADOS_VIDEO[vs[0].apartado] });
     });
     // Tus tareas pendientes (Gestión) van arriba del todo en «Para hoy»
+    sincronizarCalendario_();
     const misTareas = buscar_('Tareas', t => !esSi_(t.hecha)).map(publicoTarea_).sort(ordenTareas_);
     // Setter sin apuntar: días de la última semana (hasta ayer) que faltan, solo si ya usa el Setter.
     // Un día sin actividad se apunta con ceros y deja de avisar.
@@ -764,6 +766,7 @@ const ACC = {
 
   /* ---------- Gestión: tareas y objetivos del mes ---------- */
   gestion(req) {
+    sincronizarCalendario_();
     const mes = /^\d{4}-\d{2}$/.test(req.mes || '') ? req.mes : fecha_(new Date()).slice(0, 7);
     return {
       mes,
@@ -780,13 +783,18 @@ const ACC = {
       id: previa ? previa.id : id_(), texto: texto_(t.texto, 300), fecha: fechaTexto_(t.fecha),
       hecha: t.hecha ? 'si' : 'no', hechaEl: t.hecha ? (previa && esSi_(previa.hecha) ? previa.hechaEl : new Date().toISOString()) : '',
       creado: previa ? previa.creado : new Date().toISOString(), llamadaId: previa ? previa.llamadaId : '',
+      hora: /^\d{1,2}:\d{2}$/.test(String(t.hora || '')) ? horaTexto_(t.hora) : '', eventoId: previa ? previa.eventoId || '' : '',
     };
     if (!fila.texto) throw publico_('Escribe la tarea.');
+    if (!fila.fecha) fila.hora = '';
+    fila.eventoId = eventoDeTarea_(fila);   // la pone (o la quita) en Google Calendar
     conBloqueo_(() => { borrar_('Tareas', x => x.id === fila.id); anadir_('Tareas', fila); });
     return { tareas: buscar_('Tareas', () => true).map(publicoTarea_).sort(ordenTareas_) };
   },
 
   borrarTarea(req) {
+    const t = buscar_('Tareas', x => x.id === String(req.id || ''))[0];
+    if (t && t.eventoId) quitarEvento_(t.eventoId);
     borrar_('Tareas', x => x.id === String(req.id || ''));
     return { tareas: buscar_('Tareas', () => true).map(publicoTarea_).sort(ordenTareas_) };
   },
@@ -966,7 +974,7 @@ const ACC = {
   },
 
   guardarConfig(req) {
-    const permitidas = Object.keys(CONFIG_INICIAL).filter(k => k !== 'ADMIN_EMAIL' && k !== 'SETTER_CLAVE_HASH');
+    const permitidas = Object.keys(CONFIG_INICIAL).filter(k => k !== 'ADMIN_EMAIL' && k !== 'SETTER_CLAVE_HASH' && k !== 'CALENDARIO_ID');
     if ('RECORDATORIO_DOLOR_FRECUENCIA' in (req.cambios || {})) req.cambios.RECORDATORIO_DOLOR_FRECUENCIA = frecuencia_(req.cambios.RECORDATORIO_DOLOR_FRECUENCIA) || 'diario';
     Object.keys(req.cambios || {}).forEach(k => {
       if (permitidas.indexOf(k) < 0) return;
@@ -990,10 +998,108 @@ function encuestaAbreTexto_(cfg) {
   return `el ${DIAS[(Number(cfg.RECORDATORIO_ENCUESTA_DIA) || 0) % 7]} a las ${Number(cfg.RECORDATORIO_ENCUESTA_HORA) || 0}:00`;
 }
 
+/* ============================== Google Calendar: tareas ⇄ calendario «RCD · Tareas» ==============================
+   Cada tarea con fecha es un evento (de día entero, o de 30 min si tiene hora). Lo que Dani crea, mueve o borra en ese
+   calendario se refleja en las tareas al abrir el panel (y cada hora). Un evento que empieza por «✓ » es una tarea hecha. */
+
+/** Ejecutar UNA vez desde el editor de Apps Script (botón Ejecutar): pide el permiso de Calendar y crea el calendario. */
+function activarCalendario() {
+  const cfg = leerConfig_();
+  let cal = cfg.CALENDARIO_ID ? CalendarApp.getCalendarById(cfg.CALENDARIO_ID) : null;
+  if (!cal) {
+    cal = CalendarApp.createCalendar('RCD · Tareas', { color: CalendarApp.Color.RED, summary: 'Tareas del panel de RCD. Lo que crees aquí sale en «Para hoy» del panel.' });
+    guardarClave_('CALENDARIO_ID', cal.getId());
+  }
+  // Las tareas que ya había con fecha pasan al calendario
+  buscar_('Tareas', t => !esSi_(t.hecha) && t.fecha && !t.eventoId).forEach(t => {
+    const id = eventoDeTarea_(t); if (id) actualizar_('Tareas', x => x.id === t.id, { eventoId: id });
+  });
+  Logger.log('Calendario listo: «RCD · Tareas». Compártelo con tu Gmail si usas otro calendario. ID: ' + cal.getId());
+  return cal.getId();
+}
+function calendario_() {
+  const id = leerConfig_().CALENDARIO_ID;
+  if (!id) return null;
+  try { return CalendarApp.getCalendarById(id); } catch (e) { return null; }
+}
+function horaTexto_(h) { const m = String(h || '').match(/(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }
+/** La fecha y hora de Madrid como Date (no depende de la zona horaria del proyecto de Apps Script). */
+function enZona_(fecha, hora) {
+  const utc = txt => { const m = txt.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]); };
+  const quiero = utc(fecha + 'T' + hora);
+  let t = quiero;
+  for (let i = 0; i < 2; i++) t += quiero - utc(Utilities.formatDate(new Date(t), ZONA, "yyyy-MM-dd'T'HH:mm"));
+  return new Date(t);
+}
+const MARCA_HECHA = '✓ ';
+/** Crea o actualiza el evento de una tarea. Devuelve su id ('' si no tiene fecha o no hay calendario). */
+function eventoDeTarea_(t) {
+  const cal = calendario_();
+  if (!cal) return t.eventoId || '';
+  const fecha = t.fecha ? fecha_(t.fecha) : '';
+  let ev = null;
+  if (t.eventoId) { try { ev = cal.getEventById(t.eventoId); } catch (e) { ev = null; } }
+  if (!fecha) { if (ev) { try { ev.deleteEvent(); } catch (e) { } } return ''; }
+  const titulo = (esSi_(t.hecha) ? MARCA_HECHA : '') + t.texto;
+  const dia = enZona_(fecha, '00:00'), hora = horaTexto_(t.hora);
+  const ini = hora ? enZona_(fecha, hora) : null, fin = ini ? new Date(ini.getTime() + 30 * 60000) : null;
+  try {
+    if (!ev) {
+      ev = hora ? cal.createEvent(titulo, ini, fin, { description: 'Tarea del panel de RCD' }) : cal.createAllDayEvent(titulo, dia, { description: 'Tarea del panel de RCD' });
+    } else {
+      ev.setTitle(titulo);
+      if (hora) ev.setTime(ini, fin); else ev.setAllDayDate(dia);
+    }
+    return ev.getId();
+  } catch (e) { registrar_('calendario', 'No se pudo guardar el evento de «' + t.texto + '»: ' + e); return t.eventoId || ''; }
+}
+function quitarEvento_(id) {
+  const cal = calendario_(); if (!cal) return;
+  try { const ev = cal.getEventById(id); if (ev) ev.deleteEvent(); } catch (e) { }
+}
+/** Trae al panel lo que Dani ha hecho en el calendario: eventos nuevos, movidos, renombrados, marcados «✓ » o borrados. */
+function sincronizarCalendario_(forzar) {
+  const cal = calendario_(); if (!cal) return;
+  const props = PropertiesService.getScriptProperties(), ahora = Date.now();
+  if (!forzar && ahora - Number(props.getProperty('CAL_ULTIMA') || 0) < 60 * 1000) return;   // como mucho una vez por minuto
+  props.setProperty('CAL_ULTIMA', String(ahora));
+  const desde = new Date(ahora - 30 * 86400000), hasta = new Date(ahora + 120 * 86400000);
+  let eventos;
+  try { eventos = cal.getEvents(desde, hasta); } catch (e) { registrar_('calendario', 'No se pudo leer el calendario: ' + e); return; }
+  const vistos = {};
+  conBloqueo_(() => {
+    eventos.forEach(ev => {
+      const id = ev.getId(); if (vistos[id]) return; vistos[id] = 1;   // un evento repetido cuenta una vez
+      const todoElDia = ev.isAllDayEvent();
+      const fecha = fecha_(todoElDia ? ev.getAllDayStartDate() : ev.getStartTime());
+      const hora = todoElDia ? '' : Utilities.formatDate(ev.getStartTime(), ZONA, 'HH:mm');
+      let titulo = String(ev.getTitle() || '').trim();
+      const hecha = titulo.indexOf(MARCA_HECHA.trim()) === 0;
+      if (hecha) titulo = titulo.slice(MARCA_HECHA.trim().length).trim();
+      if (!titulo) return;
+      const t = buscar_('Tareas', x => x.eventoId === id)[0];
+      if (!t) {
+        anadir_('Tareas', { id: id_(), texto: texto_(titulo, 300), fecha, hora, hecha: hecha ? 'si' : 'no', hechaEl: hecha ? new Date().toISOString() : '', creado: new Date().toISOString(), llamadaId: '', eventoId: id });
+        return;
+      }
+      const cambios = {};
+      if (t.texto !== titulo) cambios.texto = texto_(titulo, 300);
+      if (fecha_(t.fecha) !== fecha) cambios.fecha = fecha;
+      if (horaTexto_(t.hora) !== hora) cambios.hora = hora;
+      if (esSi_(t.hecha) !== hecha) { cambios.hecha = hecha ? 'si' : 'no'; cambios.hechaEl = hecha ? new Date().toISOString() : ''; }
+      if (Object.keys(cambios).length) actualizar_('Tareas', x => x.id === t.id, cambios);
+    });
+    // Borradas en el calendario: si la tarea caía dentro del periodo leído, se quita también del panel
+    const d0 = fecha_(desde), d1 = fecha_(hasta);
+    borrar_('Tareas', x => x.eventoId && !vistos[x.eventoId] && fecha_(x.fecha) >= d0 && fecha_(x.fecha) <= d1);
+  });
+}
+
 /* ============================== Recordatorios (cada hora) ============================== */
 
 function recordatorios() {
   const cfg = leerConfig_();
+  try { sincronizarCalendario_(true); } catch (e) { registrar_('calendario', 'Sincronización fallida: ' + e); }
   if (cfg.RECORDATORIOS_ACTIVOS !== 'si') return;
   const ahora = new Date();
   const hora = Number(Utilities.formatDate(ahora, ZONA, 'H'));
@@ -1363,7 +1469,7 @@ function publicoLlamada_(x) {
   const t = k => String(x[k] == null ? '' : x[k]);
   return { id: t('id'), nombre: t('nombre'), telefono: t('telefono').replace(/[^\d+]/g, ''), fecha: fecha_(x.fecha), canal: t('canal'), origen: t('origen'), lesion: t('lesion'), encaja: t('encaja'), resultado: t('resultado') || 'espera', objeciones: t('objeciones'), notas: t('notas'), pacienteId: t('pacienteId') };
 }
-function publicoTarea_(x) { return { id: x.id, texto: x.texto, fecha: x.fecha ? fecha_(x.fecha) : '', hecha: esSi_(x.hecha), hechaEl: x.hechaEl ? fecha_(x.hechaEl) : '', llamadaId: x.llamadaId || '' }; }
+function publicoTarea_(x) { return { id: x.id, texto: x.texto, fecha: x.fecha ? fecha_(x.fecha) : '', hora: x.hora ? horaTexto_(x.hora) : '', hecha: esSi_(x.hecha), hechaEl: x.hechaEl ? fecha_(x.hechaEl) : '', llamadaId: x.llamadaId || '', enCalendario: !!x.eventoId }; }
 /* Pendientes primero (las de fecha más próxima arriba; sin fecha al final), luego las hechas (recientes arriba) */
 function ordenTareas_(a, b) {
   if (a.hecha !== b.hecha) return a.hecha ? 1 : -1;

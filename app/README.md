@@ -229,6 +229,19 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   La tarea usa la acción pública `setterAutomatico` con esa clave: sin `dia` devuelve los días que faltan (máx. 7);
   con `dia` apunta ese día. La clave solo sirve para eso (se guarda su huella en `SETTER_CLAVE_HASH`).
 
+## Tareas ⇄ Google Calendar (motor 1.15.0, 15/12/2026)
+
+- Calendario propio **«RCD · Tareas»** en la cuenta info@ (lo crea `activarCalendario`, que se ejecuta **una vez desde el
+  editor de Apps Script** para aceptar el permiso de Calendar; su id queda en `CALENDARIO_ID`, que no se toca desde Ajustes).
+  Dani lo comparte con su Gmail con «Hacer cambios en eventos» y lo ve y edita en su Google Calendar.
+- Panel → calendario: cada tarea con fecha es un evento (de día entero, o de 30 min si tiene hora). Hecha = título con «✓ ».
+  Sin fecha o borrada = se quita el evento. Columnas nuevas en Tareas: `hora`, `eventoId`.
+- Calendario → panel (`sincronizarCalendario_`, de −30 a +120 días): evento nuevo = tarea nueva; movido/renombrado = se
+  actualiza; «✓ » al principio = hecha; borrado = se quita la tarea. Se lee al abrir el panel (como mucho 1 vez por minuto)
+  y cada hora en `recordatorios`. Las horas se calculan en Europe/Madrid (`enZona_`), sin depender de la zona del proyecto.
+- Panel: campo de hora opcional al añadir tareas; tarjeta «Google Calendar» en Ajustes con el estado y los pasos para
+  compartirlo. Prueba local: `/__calendario` en el servidor de pruebas simula ejecutar `activarCalendario`.
+
 ## Ideas anotadas (siguientes cambios)
 
 - **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el

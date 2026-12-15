@@ -519,7 +519,7 @@
       + `<div class="cfg-row frec-row"><span>Frecuencia del recordatorio de dolor (para todos; en la ficha de cada paciente puedes cambiarla)</span><div id="cfg-frec"></div><input type="hidden" data-k="RECORDATORIO_DOLOR_FRECUENCIA" id="cfg-frec-v"></div>`;
     const leer = window.RCDSemanas.frecuencia($('#cfg-frec'), c.RECORDATORIO_DOLOR_FRECUENCIA || 'diario', { alCambiar: () => { $('#cfg-frec-v').value = leer(); } });
     $('#cfg-frec-v').value = leer();
-    pintarPush(); pintarSetterAuto();
+    pintarPush(); pintarSetterAuto(); pintarCalendario();
     $('#msgs').innerHTML = D.mensajes.map(m => `<div class="card msg"><p class="eyebrow">${esc(m.cuando)}</p><p class="preview">${esc(m.texto)}</p></div>`).join('');
   }
   /* ---------- Setter automático: clave para la rutina diaria de Claude en el ordenador de Dani ---------- */
@@ -544,6 +544,22 @@
 4. Al terminar, resúmeme los días apuntados, sus cifras y los casos dudosos.
 
 Esta clave solo sirve para apuntar el Setter: no la uses para nada más ni la compartas.`;
+  }
+  /** Google Calendar: estado y cómo verlo en el calendario de Gmail. Se activa una vez desde el editor de Apps Script. */
+  function pintarCalendario() {
+    const id = (CFG.config || {}).CALENDARIO_ID;
+    $('#cal-card').innerHTML = id ? `
+      <p><b>Conectado.</b> Tus tareas con fecha salen en el calendario <b>«RCD · Tareas»</b>, y lo que crees, muevas o borres en ese calendario aparece aquí (al abrir el panel y cada hora). Para marcar una tarea como hecha desde el calendario, pon <b>✓</b> al principio del título.</p>
+      <details><summary>Verlo en el Google Calendar de tu Gmail</summary>
+        <ol class="pasos-cal">
+          <li>Entra en <b>calendar.google.com</b> con la cuenta <b>info@rcdclinic.com</b>.</li>
+          <li>A la izquierda, en «Mis calendarios», pasa el ratón por <b>RCD · Tareas</b> › <b>⋮</b> › <b>Configuración y uso compartido</b>.</li>
+          <li>En «Compartir con personas o grupos específicos» pulsa <b>Añadir personas y grupos</b>, escribe tu Gmail y elige <b>Hacer cambios en eventos</b>. Pulsa <b>Enviar</b>.</li>
+          <li>Abre el correo que te llega en tu Gmail y pulsa <b>Añadir este calendario</b>. Listo: ya lo ves y lo editas desde tu móvil.</li>
+        </ol>
+        <p class="mute">ID del calendario: <code>${esc(id)}</code></p>
+      </details>`
+      : `<p>Aún no está activado. Se hace una sola vez desde el editor de Apps Script (cuenta info@rcdclinic.com): arriba, en el desplegable de funciones, elige <b>activarCalendario</b> y pulsa <b>Ejecutar</b>. Acepta los permisos de Google Calendar. Luego vuelve a abrir el panel.</p>`;
   }
   function pintarSetterAuto(nueva) {
     const activa = !!(CFG.config || {}).SETTER_CLAVE_HASH;

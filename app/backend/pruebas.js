@@ -646,4 +646,46 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   paso('la rutina de Claude apunta el Setter con su propia clave, que no sirve para nada más');
 }
 
+{
+  // Google Calendar: las tareas del panel y el calendario «RCD · Tareas» van en los dos sentidos
+  const CA = ctx.CalendarApp, ahora = new Date();
+  const dia = n => ctx.fecha_(new Date(ahora.getTime() + n * 86400000));
+  let r = ok(api({ action: 'guardarTarea', token: admin, tarea: { texto: 'Antes del calendario', fecha: dia(1) } }));
+  assert.strictEqual(r.tareas.find(t => t.texto === 'Antes del calendario').enCalendario, false);   // sin activar, no pasa nada
+  nueva(); const calId = ctx.activarCalendario();
+  const cal = CA.getCalendarById(calId);
+  assert.ok(cal && cal.eventos.some(e => e.titulo === 'Antes del calendario' && e.todo));          // las que ya había se pasan
+  assert.ok(ok(api({ action: 'config', token: admin })).config.CALENDARIO_ID);
+  r = ok(api({ action: 'guardarTarea', token: admin, tarea: { texto: 'Llamar a Lola', fecha: dia(2), hora: '9:30' } }));
+  let t = r.tareas.find(x => x.texto === 'Llamar a Lola');
+  assert.ok(t.enCalendario && t.hora === '09:30');
+  let ev = cal.eventos.find(e => e.titulo === 'Llamar a Lola');
+  assert.ok(!ev.todo && ctx.Utilities.formatDate(ev.ini, 'Europe/Madrid', 'HH:mm') === '09:30' && ev.fin - ev.ini === 30 * 60000);
+  ok(api({ action: 'guardarTarea', token: admin, tarea: Object.assign({}, t, { texto: 'Llamar a Lola (WhatsApp)', hora: '' }) }));
+  assert.ok(ev.todo && ev.titulo === 'Llamar a Lola (WhatsApp)' && cal.eventos.filter(e => !e.borrado).length === 2);
+  ok(api({ action: 'guardarTarea', token: admin, tarea: Object.assign({}, t, { texto: 'Llamar a Lola (WhatsApp)', hora: '', hecha: true }) }));
+  assert.strictEqual(ev.titulo, '✓ Llamar a Lola (WhatsApp)');
+  // Desde Google Calendar: un evento nuevo, uno movido, uno marcado ✓ y uno borrado
+  const nuevoEv = CA._nuevoEvento(cal, 'Grabar vídeo pilares', ctx.enZona_(dia(3), '17:00'), ctx.enZona_(dia(3), '18:00'));
+  const antes = cal.eventos.find(e => e.titulo === 'Antes del calendario'); antes.setAllDayDate(ctx.enZona_(dia(5), '00:00'));
+  ev.setTitle('Llamar a Lola (WhatsApp)');   // le quita el ✓: vuelve a estar pendiente
+  r = ok(api({ action: 'gestion', token: admin }));
+  t = r.tareas.find(x => x.texto === 'Grabar vídeo pilares');
+  assert.ok(t && t.fecha === dia(3) && t.hora === '17:00' && t.enCalendario);
+  assert.strictEqual(r.tareas.find(x => x.texto === 'Antes del calendario').fecha, dia(5));
+  assert.strictEqual(r.tareas.find(x => x.texto === 'Llamar a Lola (WhatsApp)').hecha, false);
+  nuevoEv.setTitle('✓ Grabar vídeo pilares');
+  ctx.PropertiesService.getScriptProperties().setProperty('CAL_ULTIMA', '0');
+  assert.ok(!ok(api({ action: 'bandeja', token: admin })).misTareas.some(x => x.texto === 'Grabar vídeo pilares'));
+  antes.deleteEvent(); ctx.PropertiesService.getScriptProperties().setProperty('CAL_ULTIMA', '0');
+  r = ok(api({ action: 'gestion', token: admin }));
+  assert.ok(!r.tareas.some(x => x.texto === 'Antes del calendario'));
+  assert.ok(r.tareas.some(x => x.texto === 'Grabar reel'));                                       // las que no tienen fecha no se tocan
+  ok(api({ action: 'borrarTarea', token: admin, id: t.id }));
+  assert.ok(nuevoEv.borrado);
+  ok(api({ action: 'guardarConfig', token: admin, cambios: { CALENDARIO_ID: '' } }));            // no se puede tocar desde Ajustes
+  assert.strictEqual(ok(api({ action: 'config', token: admin })).config.CALENDARIO_ID, calId);
+  paso('las tareas salen en Google Calendar y lo que se hace en el calendario vuelve al panel');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

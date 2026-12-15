@@ -378,3 +378,8 @@ a.btn.btn-primary { color: var(--black); }
 .importar-form .btn { justify-self: start; }
 
 .acciones-fila { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Ajustes › Google Calendar */
+#cal-card summary { cursor: pointer; font-weight: 600; color: var(--coral); padding: 4px 0; }
+.pasos-cal { display: grid; gap: 8px; margin: 10px 0; padding-left: 1.3em; line-height: 1.5; }
+#cal-card code { overflow-wrap: anywhere; }

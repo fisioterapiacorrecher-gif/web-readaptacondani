@@ -34,13 +34,14 @@
     return `<div class="mt ${t.hecha ? 'hecha' : ''}" data-id="${esc(t.id)}">
       <button class="mt-check" type="button" aria-pressed="${t.hecha}" aria-label="${t.hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}: ${esc(t.texto)}">${ICO_CHECK}</button>
       <span class="mt-txt">${esc(t.texto)}</span>
-      ${t.hecha ? `<em class="mt-f">${t.hechaEl ? 'hecha ' + fechaCorta(t.hechaEl) : ''}</em>` : c.txt ? `<em class="mt-f ${c.cls}">${esc(c.txt)}</em>` : '<em class="mt-f"></em>'}
+      ${t.hecha ? `<em class="mt-f">${t.hechaEl ? 'hecha ' + fechaCorta(t.hechaEl) : ''}</em>` : c.txt ? `<em class="mt-f ${c.cls}">${esc(c.txt + (t.hora ? ' · ' + t.hora : ''))}</em>` : '<em class="mt-f"></em>'}
       ${conBorrar ? `<button class="quitar" type="button" data-borrar="${esc(t.id)}">Quitar</button>` : ''}</div>`;
   };
 
   const formTarea = id => `<form class="mt-form" id="${id}" hidden>
       <label class="sr" for="${id}-t">Tarea</label><input type="text" id="${id}-t" placeholder="¿Qué tienes que hacer?" maxlength="300" autocomplete="off">
       <label class="sr" for="${id}-f">Para cuándo (opcional)</label><input type="date" id="${id}-f" aria-label="Para cuándo (opcional)">
+      <label class="sr" for="${id}-h">Hora (opcional)</label><input type="time" id="${id}-h" aria-label="Hora (opcional)" step="900">
       <button class="btn btn-primary" type="submit">Añadir</button></form>`;
 
   /** Engancha marcar/borrar/añadir tareas. alGuardar recibe la lista nueva de tareas del motor. */
@@ -60,7 +61,8 @@
       e.preventDefault();
       const texto = $('#' + formId + '-t', cont).value.trim(); if (!texto) { $('#' + formId + '-t', cont).focus(); return; }
       const btn = form.querySelector('button'); btn.disabled = true;
-      try { alGuardar((await api('guardarTarea', { tarea: { texto, fecha: $('#' + formId + '-f', cont).value } })).tareas); toast('Tarea añadida'); }
+      const fecha = $('#' + formId + '-f', cont).value, hora = fecha ? ($('#' + formId + '-h', cont)?.value || '') : '';
+      try { alGuardar((await api('guardarTarea', { tarea: { texto, fecha, hora } })).tareas); toast('Tarea añadida'); }
       catch (x) { toast(x.message); btn.disabled = false; }
     });
   }
@@ -118,7 +120,8 @@
       <p class="sec-title">Tareas <span class="mute" style="letter-spacing:0">· ${pend.length} pendiente${pend.length === 1 ? '' : 's'} · también salen en «Para hoy»</span></p>
       <div class="card" id="g-tareas">
         <form class="mt-form" id="g-tform"><label class="sr" for="g-tform-t">Tarea</label><input type="text" id="g-tform-t" placeholder="Nueva tarea…" maxlength="300" autocomplete="off">
-          <label class="sr" for="g-tform-f">Para cuándo (opcional)</label><input type="date" id="g-tform-f" aria-label="Para cuándo (opcional)"><button class="btn btn-primary" type="submit">Añadir</button></form>
+          <label class="sr" for="g-tform-f">Para cuándo (opcional)</label><input type="date" id="g-tform-f" aria-label="Para cuándo (opcional)">
+          <label class="sr" for="g-tform-h">Hora (opcional)</label><input type="time" id="g-tform-h" aria-label="Hora (opcional)" step="900"><button class="btn btn-primary" type="submit">Añadir</button></form>
         <div class="mt-lista">${pend.length ? pend.map(t => filaTarea(t, true)).join('') : '<p class="mute">Nada pendiente.</p>'}</div>
         ${hechas.length ? `<details class="mt-hechas"><summary>Hechas (${hechas.length})</summary><div class="mt-lista">${hechas.slice(0, 50).map(t => filaTarea(t, true)).join('')}</div></details>` : ''}
       </div>`;

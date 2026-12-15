@@ -182,14 +182,15 @@ input[type="date"] { color-scheme: dark; min-width: 0; }
 .mt-f.hoy { color: var(--text); font-weight: 600; }
 .mt-f.vencida { color: var(--coral); }
 .mt-add { justify-self: start; min-height: 36px; padding: 0 2px; font-size: 13px; font-weight: 600; color: var(--coral); }
-.mt-form { display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; gap: 8px; align-items: center; }
+.mt-form { display: grid; grid-template-columns: minmax(0, 1fr) 160px 132px auto; gap: 8px; align-items: center; }
 .mt-form[hidden] { display: none; }
 .mt-form input { font-size: 15px; padding: 10px 12px; }
-.mis-tareas .mt-form { grid-template-columns: minmax(0, 1fr) auto; }
+.mis-tareas .mt-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.mis-tareas .mt-form button { grid-column: 1 / -1; justify-self: end; }
 .mis-tareas .mt-form input[type="text"] { grid-column: 1 / -1; }
 #g-tareas { display: grid; gap: 10px; }
 .mt-hechas summary { cursor: pointer; font-size: 13px; color: var(--text-mute); padding: 6px 0; }
-@media (max-width: 560px) { .mt-form { grid-template-columns: minmax(0, 1fr) auto; } .mt-form input[type="text"] { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .mt-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mt-form button { grid-column: 1 / -1; justify-self: end; } .mt-form input[type="text"] { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .mt-check:active { transform: none; } }
 /* Objetivos del mes */
 .objs { display: grid; gap: 0; }

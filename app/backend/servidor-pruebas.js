@@ -44,6 +44,11 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': f.tipo, 'Content-Length': f.bytes.length }); res.end(f.bytes);
     return;
   }
+  if (url.pathname === '/__calendario') {   // simula ejecutar activarCalendario desde el editor de Apps Script
+    motor.nueva(); const id = motor.ctx.activarCalendario();
+    res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end(id);
+    return;
+  }
   if (url.pathname === '/__codigo') {
     const e = (url.searchParams.get('email') || '').toLowerCase();
     const m = [...motor.correos].reverse().find(c => c.to === e);

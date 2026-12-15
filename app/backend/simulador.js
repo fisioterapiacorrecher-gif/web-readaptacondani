@@ -106,6 +106,26 @@ function crearMotor() {
       }
       if (url.includes('/__subida/')) { const r = trozoSubida(url.split('/__subida/')[1], o.headers['Content-Range'], o.payload); return { getResponseCode: () => r.codigo, getContentText: () => JSON.stringify(r.cuerpo), getHeaders: () => ({}) }; }
       peticiones.push({ url, o, cuerpo: JSON.parse(o.payload) }); const r = respuestaPush(JSON.parse(o.payload)); return { getResponseCode: () => r.codigo ?? 200, getContentText: () => JSON.stringify(r.cuerpo ?? r) }; } },
+    CalendarApp: (() => {
+      const cals = {}; let n = 0;
+      const evento = (cal, titulo, ini, fin, todo) => {
+        const e = { id: 'ev' + (++n) + '@google.com', titulo, ini, fin, todo, borrado: false,
+          getId: () => e.id, getTitle: () => e.titulo, setTitle(t) { e.titulo = t; },
+          isAllDayEvent: () => e.todo, getAllDayStartDate: () => e.ini, getStartTime: () => e.ini,
+          setTime(a, b) { e.ini = a; e.fin = b; e.todo = false; }, setAllDayDate(d) { e.ini = d; e.fin = null; e.todo = true; },
+          deleteEvent() { e.borrado = true; } };
+        cal.eventos.push(e); return e;
+      };
+      const crear = nombre => {
+        const cal = { nombre, eventos: [], getId: () => 'cal' + nombre.length + '@group.calendar.google.com',
+          createAllDayEvent: (t, d) => evento(cal, t, d, null, true), createEvent: (t, a, b) => evento(cal, t, a, b, false),
+          getEventById: id => cal.eventos.find(e => e.id === id && !e.borrado) || null,
+          getEvents: (a, b) => cal.eventos.filter(e => !e.borrado && e.ini >= a && e.ini <= b) };
+        cals[cal.getId()] = cal; return cal;
+      };
+      return { Color: { RED: 'rojo' }, createCalendar: crear, getCalendarById: id => cals[id] || null, _cals: cals,
+        _nuevoEvento: (cal, t, ini, fin) => evento(cal, t, ini, fin, !fin) };
+    })(),
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; }, getContent() { return this.s; } }), MimeType: { JSON: 'json' } },
     Logger: { log() {} },
