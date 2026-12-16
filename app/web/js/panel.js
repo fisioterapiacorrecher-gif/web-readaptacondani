@@ -274,7 +274,7 @@
     const cont = $('#rx-list');
     if (!plan.length) { cont.innerHTML = '<p class="vacio">No hay ejercicios. Usa la plantilla o añádelos abajo.</p>'; contar(); return; }
     const orden = plan.map((r, i) => ({ r, i })).sort((a, b) => a.r.dia - b.r.dia);
-    cont.innerHTML = orden.map(({ r, i }) => {
+    const tarjeta = ({ r, i }) => {
       const campos = r.tipo === 'cardio' ? '' : `<div class="edit" style="grid-template-columns:repeat(6, minmax(0, 1fr))">
           ${[['series', 'Series', 'number'], ['valor', r.vals?.unidad === 's' ? 'Segundos' : 'Reps', 'number'], ['kg', 'Kg extra', 'number'], ['tempo', 'Tempo', 'text'], ['descanso', 'Descanso', 'text']].map(([k, l, ty]) =>
             `<label>${l}<input data-i="${i}" data-k="${k}" type="${ty}" ${ty === 'number' ? 'inputmode="decimal" step="0.5" min="0"' : ''} value="${esc(r.vals?.[k] ?? '')}"></label>`).join('')}
@@ -284,7 +284,7 @@
           <label>${r.tipo === 'cardio' ? 'Qué tiene que hacer' : 'Especificaciones para este paciente (adaptaciones)'}<input data-i="${i}" data-x="indicacion" type="text" value="${esc(r.indicacion || '')}"></label>
           <label>Vídeo (enlace de Drive)<input data-i="${i}" data-x="video" type="text" value="${esc(r.video || '')}" placeholder="https://drive.google.com/…"></label></div>` : '';
       return `<div class="rx">
-        <div class="rx-top"><div><span class="tag">Día ${r.dia} · ${r.tipo === 'cardio' ? 'Cardio' : 'Fuerza'}</span><b>${esc(r.ejercicio)}</b></div>
+        <div class="rx-top"><div><span class="tag">${r.tipo === 'cardio' ? 'Cardio' : 'Fuerza'}</span><b>${esc(r.ejercicio)}</b></div>
           <span class="rx-stats">${esc(r.stats || '')}${r.dolor != null ? ` · dolor <span class="lvl-${nivel(r.dolor)} num">${r.dolor}</span>` : ''}</span></div>
         <div class="rx-dose" id="dose-${i}">${lineaDosis(r)}</div>
         <div class="acts" role="group" aria-label="Decisión para ${esc(r.ejercicio)}">
@@ -294,6 +294,13 @@
         </div>
         ${r.vals && r.tipo !== 'cardio' ? campos : ''}${extra}
       </div>`;
+    };
+    // Agrupados por día de entrenamiento: cabecera grande «Día N» y sus ejercicios debajo
+    cont.innerHTML = sesionesPlan().map(d => {
+      const del = orden.filter(x => x.r.dia === d);
+      return `<section class="rx-dia" aria-label="Día ${d}">
+        <header class="rx-dia-h"><h3>Día ${d}</h3><span class="rx-dia-cuando" data-dia="${d}"></span><span class="rx-dia-n">${del.length} ejercicio${del.length === 1 ? '' : 's'}</span></header>
+        <div class="rx-dia-lista">${del.map(tarjeta).join('')}</div></section>`;
     }).join('');
     $$('#rx-list .act').forEach(b => b.addEventListener('click', () => {
       const r = plan[b.dataset.i]; r.accion = b.dataset.a;
@@ -320,6 +327,17 @@
     if (sinDias && !sinDosis) $('#decisions').textContent = 'Marca los días de entrenamiento de la semana (arriba).';
     $('#publish').disabled = !plan.length || pend > 0 || sinDosis > 0 || !!sinDias;
     $('#publish').textContent = `Publicar semana ${destino}`;
+    pintarCuandoDias();
+  }
+  /** En la cabecera de cada día, qué día de la semana le toca según la tira L–D. */
+  function pintarCuandoDias() {
+    const ses = sesionesPlan(), L = window.RCDSemanas.LARGOS;
+    $$('#rx-list .rx-dia-cuando').forEach(el => {
+      const pos = ses.indexOf(Number(el.dataset.dia)), d = tiraEstado && tiraEstado.orden[pos];
+      if (d == null || !tiraEstado.inicio) { el.textContent = ''; return; }
+      const f = new Date(tiraEstado.inicio + 'T12:00:00'); f.setDate(f.getDate() + d);
+      el.textContent = L[d] + ' ' + f.getDate();
+    });
   }
   $('#add-ex').addEventListener('click', () => {
     const nombre = $('#add-name').value.trim(); if (!nombre) return;

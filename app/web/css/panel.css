@@ -143,7 +143,14 @@ td.n { font-family: var(--font-accent); font-variant-numeric: tabular-nums; whit
 tr.flag td:first-child { box-shadow: inset 2px 0 0 var(--coral); padding-left: 10px; }
 
 /* Prescripción */
-.rx-list { display: grid; gap: 10px; }
+.rx-list { display: grid; gap: 28px; }
+.rx-dia { display: grid; gap: 10px; padding-left: 14px; border-left: 3px solid var(--coral); }
+.rx-dia-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.rx-dia-h h3 { margin: 0; font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; line-height: 1; }
+.rx-dia-cuando { font-family: var(--font-accent); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--coral); }
+.rx-dia-cuando:empty { display: none; }
+.rx-dia-n { margin-left: auto; font-family: var(--font-accent); font-size: 12px; color: var(--text-mute); }
+.rx-dia-lista { display: grid; gap: 10px; }
 .rx { border: 1px solid var(--border); border-radius: var(--r); padding: 14px; display: grid; gap: 10px; background: var(--surface); }
 .rx-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; flex-wrap: wrap; }
 .rx-top b { font-weight: 700; display: block; }
