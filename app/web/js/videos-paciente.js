@@ -7,7 +7,6 @@
   const valorTxt = v => v.resultado === '' || v.resultado == null ? '' : v.unidad === 'RSI' ? 'RSI ' + fmt1(v.resultado) : fmt1(v.resultado) + (v.unidad === '°' ? '°' : ' ' + (v.unidad || ''));
   const ordenMomento = m => m === 'inicial' ? -1 : m === 'final' ? 999 : Number(String(m).slice(7)) || 0;
   const CACHE = 'rcd-videos';   // copia local del vídeo subido, para volver a verlo sin descargarlo
-  const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let ctx = null;   // { Y, api, alCambiar }
 
   /* ================= «Hoy»: lo que Dani te pide y sus correcciones ================= */
@@ -56,40 +55,33 @@
   /* ---------- Subir un vídeo pedido ---------- */
   function abrirSubida(v) {
     const p = V().prueba(v.prueba) || V().TECNICA;
-    const lenta = p.lenta;
-    const sistema = esIphone ? 'iphone' : 'android';
     const h = abrirHoja(`
       <div class="qhead"><div><p class="eyebrow">${esc(V().APARTADOS[v.apartado])}${v.momento ? ' · ' + esc(V().MOMENTOS(v.momento)) : ''}</p><h3 id="vs-title">${esc(nombre(v))}</h3></div><button class="close" type="button" id="vs-close" aria-label="Cerrar">✕</button></div>
       ${v.instrucciones ? `<div class="card spec"><p class="mini-title">Dani te dice</p><p>${esc(v.instrucciones)}</p></div>` : ''}
       ${v.lado ? `<div class="notice warn show"><svg><use href="#i-alert"></use></svg><p>Esta prueba es con la <b>pierna ${esc(v.lado)}</b>.</p></div>` : ''}
       <div class="card"><p class="mini-title">Qué tienes que hacer</p><ol class="vs-pasos">${p.pasos.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
       <div class="card"><p class="mini-title">Cómo colocar el móvil</p><ul class="vs-lista">${V().colocacion(p).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      ${lenta ? `<div class="card"><p class="mini-title">Grábalo a cámara lenta</p><p class="soft">Así Dani puede medir tu salto al milímetro.</p>
-        <div class="chips" role="group" aria-label="Tu móvil"><button class="chip" type="button" data-sis="iphone" aria-pressed="${sistema === 'iphone'}">iPhone</button><button class="chip" type="button" data-sis="android" aria-pressed="${sistema === 'android'}">Android</button></div>
-        <ul class="vs-lista" id="vs-lenta"></ul></div>` : ''}
       <div class="card vs-subir">
-        <p class="mini-title">Sube el vídeo</p>
-        ${lenta ? `<p class="label">¿Cómo lo grabaste?</p><div class="chips" role="group" aria-label="Cómo lo grabaste">${[['240', 'Cámara lenta 240'], ['120', 'Cámara lenta 120'], ['', 'Normal / no lo sé']].map(([f, t]) => `<button class="chip" type="button" data-fps="${f}" aria-pressed="${f === '240' && esIphone}">${t}</button>`).join('')}</div>` : ''}
+        <p class="mini-title">Grábalo y súbelo</p>
+        <p class="soft">Con la cámara normal del móvil, sin cámara lenta ni editar nada: la app lo pone a cámara lenta para que Dani lo analice fotograma a fotograma.</p>
+        <input type="file" id="vs-cam" accept="video/*" capture="environment" hidden>
         <input type="file" id="vs-file" accept="video/*" hidden>
-        <button class="btn btn-primary btn-block" type="button" id="vs-elegir">Elegir el vídeo</button>
-        <p class="mute">Recórtalo para que solo salga la prueba: pesa menos y sube antes. Mejor con wifi.</p>
+        <button class="btn btn-primary btn-block" type="button" id="vs-grabar">Grabar ahora</button>
+        <button class="btn btn-ghost btn-block" type="button" id="vs-elegir">Ya lo tengo grabado: elegirlo</button>
+        <p class="mute">Mejor con wifi.</p>
         <div id="vs-prog" hidden><div class="bar" aria-hidden="true"><i id="vs-bar"></i></div><p class="soft" id="vs-txt" role="status"></p></div>
       </div>`);
-    const lentaTxt = s => { const ul = $('#vs-lenta', h); if (ul) ul.innerHTML = V().CAMARA_LENTA[s].map(x => `<li>${esc(x)}</li>`).join(''); };
-    lentaTxt(sistema);
-    $$('[data-sis]', h).forEach(b => b.addEventListener('click', () => { $$('[data-sis]', h).forEach(x => x.setAttribute('aria-pressed', String(x === b))); lentaTxt(b.dataset.sis); }));
-    $$('[data-fps]', h).forEach(b => b.addEventListener('click', () => $$('[data-fps]', h).forEach(x => x.setAttribute('aria-pressed', String(x === b)))));
+    $('#vs-grabar', h).addEventListener('click', () => $('#vs-cam', h).click());
     $('#vs-elegir', h).addEventListener('click', () => $('#vs-file', h).click());
-    $('#vs-file', h).addEventListener('change', async e => {
+    $$('#vs-cam, #vs-file', h).forEach(inp => inp.addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
-      const fps = $('[data-fps][aria-pressed="true"]', h)?.dataset.fps || '';
-      await subir(v, f, fps, h);
+      await subir(v, f, '', h);   // grabado normal: el panel lo ralentiza y lee los fps del propio archivo
       e.target.value = '';
-    });
+    }));
   }
 
   async function subir(v, file, fps, h) {
-    const prog = $('#vs-prog', h), bar = $('#vs-bar', h), txt = $('#vs-txt', h), btn = $('#vs-elegir', h);
+    const prog = $('#vs-prog', h), bar = $('#vs-bar', h), txt = $('#vs-txt', h), btns = $$('#vs-grabar, #vs-elegir', h), btn = { set disabled(x) { btns.forEach(b => { b.disabled = x; }); } };
     const mb = n => (n / 1048576).toLocaleString('es-ES', { maximumFractionDigits: 1 });
     const avance = n => { bar.style.transform = `scaleX(${n / file.size})`; txt.textContent = `Subiendo… ${Math.round(n / file.size * 100)} % (${mb(n)} de ${mb(file.size)} MB)`; };
     prog.hidden = false; btn.disabled = true; subiendo = true; avance(0);

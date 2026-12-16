@@ -180,6 +180,9 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   `'wasm-unsafe-eval'` para la IA. El paciente vuelve a ver su vídeo desde la copia local (Cache API «rcd-videos»)
   o, si pesa ≤ 20 MB, desde Drive a través del motor.
 - Tras pegar el motor nuevo: ejecutar `autorizar` otra vez (Drive + peticiones externas) y nueva versión.
+- 16/12/2026: el paciente ya **no graba a cámara lenta**: «Grabar ahora» (abre la cámara, `capture`) o «Ya lo tengo
+  grabado». El analizador lo reproduce a 0,25× y fotograma a fotograma, y en los saltos muestra el margen de error
+  por fotograma según los fps (a 30 fps ≈ ±4 cm en un CMJ de 30 cm; a 60 fps la mitad).
 
 ## Acceso sin depender del email (motor 1.9.0)
 

@@ -270,6 +270,7 @@
     /* --- cálculos --- */
     const dtFrames = (a, b) => (b - a) / M.fpsReal;   // segundos reales entre dos fotogramas
     const alturaCm = tv => G * tv * tv / 8 * 100;
+    const errorCm = tv => G * tv / 4 / M.fpsReal * 100;   // lo que cambia la altura por un fotograma de más o de menos
     const escalaCal = () => M.calib ? Math.hypot(M.calib.b.x - M.calib.a.x, M.calib.b.y - M.calib.a.y) / M.calib.cm : 0;   // px por cm
     const distanciaCm = (p1, p2) => {
       const k = escalaCal(); if (!k) return null;
@@ -377,7 +378,7 @@
       const p = $('#az-panel', el);
       const fpsAviso = fuente.detectado ? `El archivo va a <b>${fmt1(M.fpsArchivo)} fps</b>.` : 'No he podido leer los fps del archivo: revisa el dato.';
       let html = `<div class="card az-fps"><label>Fotogramas por segundo reales de la grabación<input type="number" id="az-fps" min="1" max="2000" step="1" value="${M.fpsReal}"></label>
-        <p class="mute">${fpsAviso} ${v.fpsGrabacion ? `El paciente dijo que grabó a <b>${v.fpsGrabacion} fps</b>.` : ''} Si lo grabó a cámara lenta y el archivo va más lento (pasa con el iPhone), pon aquí los fps de la cámara lenta (120 o 240).</p></div>`;
+        <p class="mute">${fpsAviso} ${v.fpsGrabacion ? `El paciente dijo que grabó a <b>${v.fpsGrabacion} fps</b>.` : ''} Los pacientes graban normal y aquí se ve a cámara lenta (0,25×) y fotograma a fotograma. Solo si un vídeo viene grabado a cámara lenta y el archivo va más lento, pon aquí sus fps (120 o 240).</p></div>`;
       if (tipo === 'salto' || tipo === 'drop') {
         const pasos = tipo === 'drop' ? [['contacto', 'Contacto', 'Primer fotograma con el pie en el suelo al caer de la caja'], ['despegue', 'Despegue', 'Primer fotograma sin el pie en el suelo'], ['aterrizaje', 'Aterrizaje', 'Primer fotograma con el pie en el suelo otra vez']]
           : [['despegue', 'Despegue', 'Primer fotograma con los pies en el aire'], ['aterrizaje', 'Aterrizaje', 'Primer fotograma con un pie tocando el suelo']];
@@ -433,7 +434,7 @@
     function pintarResumen() {
       const act = intentoActual(), box = $('#az-actual', el);
       if (box) {
-        if (tipo === 'salto') box.innerHTML = act ? `Vuelo <b>${fmt3(act.vuelo)} s</b> (${act.aterrizaje - act.despegue} fotogramas) → altura <b>${fmt1(act.altura)} cm</b>` : '';
+        if (tipo === 'salto') box.innerHTML = act ? `Vuelo <b>${fmt3(act.vuelo)} s</b> (${act.aterrizaje - act.despegue} fotogramas) → altura <b>${fmt1(act.altura)} cm</b> <span class="mute">· ±${fmt1(errorCm(act.vuelo))} cm con ${fmt1(M.fpsReal)} fps</span>` : '';
         if (tipo === 'drop') box.innerHTML = act ? `Contacto <b>${fmt3(act.contacto)} s</b> · vuelo ${fmt3(act.vuelo)} s → <b>${fmt1(act.altura)} cm</b> · RSI <b>${fmt2(act.rsi)}</b>` : '';
         if (tipo === 'distancia') box.innerHTML = act ? `Distancia <b>${fmt1(act.distancia)} cm</b>` : '';
         if (tipo === 'angulo' || tipo === 'tecnica') { const a = anguloActual(); box.innerHTML = a ? `Ángulo <b>${grados(a.mostrado)}</b>${a.mostrado !== a.bruto ? ` <span class="mute">(interior ${grados(a.bruto)})</span>` : ''}` : ''; }
