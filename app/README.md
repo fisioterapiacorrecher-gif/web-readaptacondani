@@ -245,6 +245,12 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - Panel: campo de hora opcional al añadir tareas; tarjeta «Google Calendar» en Ajustes con el estado y los pasos para
   compartirlo. Prueba local: `/__calendario` en el servidor de pruebas simula ejecutar `activarCalendario`.
 
+## Abrir desde el correo (motor 1.15.1, 20/12/2026)
+
+- En el móvil (iPhone y Android) y fuera de la app instalada, el enlace del correo enseña siempre «Abre RCD» con el
+  icono, **aunque el navegador ya tenga sesión** (antes entraba directo en la web). «Seguir aquí» usa la sesión o el enlace.
+- El correo dice que se abra desde el icono de RCD de la pantalla de inicio y deja el botón para quien no la tenga.
+
 ## Ideas anotadas (siguientes cambios)
 
 - **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el

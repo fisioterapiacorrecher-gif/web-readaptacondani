@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.15.0';
+const VERSION = '1.15.1';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -1385,7 +1385,7 @@ function notificar_(cfg, pacienteId, titulo, texto, url) {
 function enviar_(cfg, p, asunto, saludo, cuerpo) {
   try {
     const url = String(cfg.APP_URL || '').replace(/\/$/, '') + '/#e=' + enlaceCorreo_(p);
-    MailApp.sendEmail({ to: p.email, subject: asunto, name: cfg.CLINICA, htmlBody: plantillaEmail_(cfg, saludo, cuerpo + `<p><a href="${url}" style="display:inline-block;background:#FF3434;color:#000;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none">Abrir RCD</a></p>`) });
+    MailApp.sendEmail({ to: p.email, subject: asunto, name: cfg.CLINICA, htmlBody: plantillaEmail_(cfg, saludo, cuerpo + `<p>Ábrelo desde el icono de <b>RCD</b> de la pantalla de inicio de tu móvil. Si no tienes la app instalada, toca el botón:</p><p><a href="${url}" style="display:inline-block;background:#FF3434;color:#000;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none">Abrir RCD</a></p>`) });
   } catch (e) { registrar_('email', 'No enviado a ' + p.email + ': ' + e); }
 }
 /** Recordatorio: primero notificación en el móvil; si no tiene, email (si está permitido en Ajustes). */

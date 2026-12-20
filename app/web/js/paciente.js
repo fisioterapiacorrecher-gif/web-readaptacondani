@@ -620,20 +620,21 @@
     try { const r = await api('entrarConEnlace', { enlace: enlaceCorreo }); api.setToken(r.token); cargar(); }
     catch (e) { toast(e.message); mostrarAcceso(); }
   }
-  if (enlaceCorreo && !api.conToken()) {
-    if (esIOS && !instalada) {
-      // iPhone: un enlace no puede abrir la app instalada. Le enseñamos el icono, o sigue aquí sin pedir código.
+  const enMovil = esIOS || /android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (enlaceCorreo && enMovil && !instalada) {
+      // Desde el correo en el móvil: un enlace no abre la app instalada (iPhone nunca; Android no desde Gmail).
+      // Le enseñamos el icono para que la abra desde la pantalla de inicio, aunque en el navegador ya tenga sesión.
       $('#cargando').hidden = true; $('#acceso').hidden = true;
       const caja = document.createElement('section'); caja.id = 'abrir-app'; $('#acceso').before(caja);   // aparte, para no borrar el formulario de entrada
       caja.innerHTML = `<div class="login abrir-app">
         <div class="login-brand"><svg class="spark"><use href="#spark"></use></svg><div><b>RCD CLINIC</b><small>Readapta con Dani</small></div></div>
         <h1>Abre RCD</h1>
-        <div class="card abrir-icono"><img src="img/icono-180.png" alt="" width="72" height="72"><p>¿Tienes la app en tu pantalla de inicio? <b>Toca este icono</b> en tu iPhone y lo tendrás todo ahí, con tus avisos.</p></div>
+        <div class="card abrir-icono"><img src="img/icono-180.png" alt="" width="72" height="72"><p>¿Tienes la app en tu pantalla de inicio? Ciérrame y <b>toca este icono</b> en tu móvil: lo tendrás todo ahí, con tus avisos.</p></div>
         <button class="btn btn-primary btn-block" type="button" id="abrir-aqui">Seguir aquí, en el navegador</button>
         <p class="mute">Si todavía no la tienes instalada, sigue aquí y te explicamos cómo añadirla.</p></div>`;
-      $('#abrir-aqui').addEventListener('click', () => { caja.remove(); entrarConCorreo(); });
-    } else entrarConCorreo();
-  } else if (api.conToken()) cargar();
+      $('#abrir-aqui').addEventListener('click', () => { caja.remove(); if (api.conToken()) { $('#cargando').hidden = false; cargar(); } else entrarConCorreo(); });
+  } else if (enlaceCorreo && !api.conToken()) entrarConCorreo();
+  else if (api.conToken()) cargar();
   else if (invitacion) {
     $('#cargando').hidden = true; $('#acceso').hidden = false;
     window.RCDInvitacion.pantalla($('#acceso'), api, invitacion, {
