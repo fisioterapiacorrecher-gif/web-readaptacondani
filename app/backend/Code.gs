@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.15.1';
+const VERSION = '1.16.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -29,7 +29,7 @@ const TABLAS = {
   Prescripcion: ['id', 'pacienteId', 'semana', 'dia', 'orden', 'tipo', 'ejercicio', 'series', 'valor', 'unidad', 'kg', 'tempo', 'descanso', 'indicacion', 'video', 'publicada', 'creado'],
   Series: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'prescripcionId', 'serie', 'valor', 'kg', 'hecha'],
   Ejercicios: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'prescripcionId', 'dolor', 'distancia', 'tiempo', 'velMax'],
-  Sesiones: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'dolorAntes', 'dolorDespues', 'minutos', 'comentario'],
+  Sesiones: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'dolorAntes', 'dolorDespues', 'minutos', 'comentario', 'dificultad'],   // dificultad 0 (nada) – 10 (muy complicado)
   Dolor: ['id', 'pacienteId', 'fecha', 'dolor', 'nota'],
   Encuestas: ['id', 'pacienteId', 'semana', 'fecha', 'respuestas'],
   Cuestionarios: ['id', 'pacienteId', 'tipo', 'fecha', 'semana', 'puntuacion', 'respuestas'],
@@ -270,7 +270,7 @@ const ACC = {
       finanzas: finanzasPaciente_(p.id),
       series: series.map(s => ({ prescripcionId: s.prescripcionId, serie: Number(s.serie), valor: num_(s.valor), kg: num_(s.kg), hecha: esSi_(s.hecha), fecha: fecha_(s.fecha) })),
       ejercicios: ejercicios.map(x => ({ prescripcionId: x.prescripcionId, dolor: num_(x.dolor), distancia: num_(x.distancia), tiempo: num_(x.tiempo), velMax: num_(x.velMax), fecha: fecha_(x.fecha) })),
-      sesiones: sesiones.map(s => ({ dia: Number(s.dia), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), fecha: fecha_(s.fecha) })),
+      sesiones: sesiones.map(s => ({ dia: Number(s.dia), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), dificultad: num_(s.dificultad), fecha: fecha_(s.fecha) })),
       dolor: dolor.map(d => ({ fecha: fecha_(d.fecha), dolor: num_(d.dolor) })),
       mensaje: mensaje ? mensaje.texto : '',
       encuestaHecha: !!encuesta,
@@ -305,7 +305,7 @@ const ACC = {
 
   guardarSesion(req, q) {
     const p = paciente_(q.pacienteId);
-    anadir_('Sesiones', { id: id_(), pacienteId: p.id, fecha: new Date().toISOString(), semana: semanaDe_(p), dia: Number(req.dia) || 1, dolorAntes: dolor_(req.dolorAntes, true), dolorDespues: dolor_(req.dolorDespues), minutos: num_(req.minutos), comentario: texto_(req.comentario, 1000) });
+    anadir_('Sesiones', { id: id_(), pacienteId: p.id, fecha: new Date().toISOString(), semana: semanaDe_(p), dia: Number(req.dia) || 1, dolorAntes: dolor_(req.dolorAntes, true), dolorDespues: dolor_(req.dolorDespues), minutos: num_(req.minutos), comentario: texto_(req.comentario, 1000), dificultad: dolor_(req.dificultad, true) });
     return {};
   },
 
@@ -412,7 +412,7 @@ const ACC = {
       prescripcion: buscar_('Prescripcion', x => x.pacienteId === p.id).sort(porDiaOrden_).map(limpiarPresc_),
       encuestas: buscar_('Encuestas', e => e.pacienteId === p.id).map(e => ({ semana: Number(e.semana), fecha: fecha_(e.fecha), respuestas: parse_(e.respuestas, {}) })),
       cuestionarios: buscar_('Cuestionarios', c => c.pacienteId === p.id).map(c => ({ tipo: c.tipo, semana: Number(c.semana), fecha: fecha_(c.fecha), puntuacion: num_(c.puntuacion) })),
-      sesiones: buscar_('Sesiones', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), dia: Number(s.dia), fecha: fecha_(s.fecha), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), comentario: s.comentario })),
+      sesiones: buscar_('Sesiones', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), dia: Number(s.dia), fecha: fecha_(s.fecha), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), dificultad: num_(s.dificultad), comentario: s.comentario })),
       ejercicios: buscar_('Ejercicios', s => s.pacienteId === p.id).map(x => ({ semana: Number(x.semana), prescripcionId: x.prescripcionId, dolor: num_(x.dolor), distancia: num_(x.distancia), velMax: num_(x.velMax), fecha: fecha_(x.fecha) })),
       series: buscar_('Series', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), prescripcionId: s.prescripcionId, serie: Number(s.serie), valor: num_(s.valor), kg: num_(s.kg), hecha: esSi_(s.hecha) })),
       dolor: buscar_('Dolor', d => d.pacienteId === p.id).map(d => ({ fecha: fecha_(d.fecha), dolor: num_(d.dolor), nota: d.nota })),
@@ -1227,6 +1227,7 @@ function resumenProgreso_(p) {
     fuerza: Object.keys(fuerza).filter(n => Object.keys(fuerza[n]).some(s => fuerza[n][s].tonelaje > 0)).map(n => ({ ejercicio: n, semanas: Object.keys(fuerza[n]).map(Number).sort((a, b) => a - b).map(s => ({ semana: s, tonelaje: Math.round(fuerza[n][s].tonelaje), rm: redondear_(fuerza[n][s].rm, 1) })) })),
     cardio: Object.keys(cardio).map(Number).sort((a, b) => a - b).map(s => ({ semana: s, distancia: redondear_(cardio[s].distancia, 1), velMax: redondear_(cardio[s].velMax, 1) })),
     pasos,
+    dificultad: buscar_('Sesiones', s => s.pacienteId === p.id && s.dificultad !== '' && s.dificultad != null).map(s => ({ fecha: fecha_(s.fecha), semana: Number(s.semana), dia: Number(s.dia), dificultad: num_(s.dificultad) })).sort((a, b) => a.fecha < b.fecha ? -1 : 1),
     cuestionarios: buscar_('Cuestionarios', c => c.pacienteId === p.id).map(c => ({ tipo: c.tipo, semana: Number(c.semana), puntuacion: num_(c.puntuacion) })),
   };
 }

@@ -62,13 +62,16 @@ paso('el paciente ve su semana, el mensaje de Dani y pasa a «activo»');
 ok(api({ action: 'guardarEjercicio', token: pac, prescripcionId: pr2, dolor: 3, series: [{ valor: 10, kg: 10, hecha: true }, { valor: 10, kg: 10, hecha: true }, { valor: 8, kg: 10, hecha: true }] }));
 ok(api({ action: 'guardarEjercicio', token: pac, prescripcionId: pr2, dolor: 3, series: [{ valor: 10, kg: 10, hecha: true }, { valor: 10, kg: 10, hecha: true }, { valor: 10, kg: 10, hecha: true }, { valor: 10, kg: 10, hecha: true }] }));
 ok(api({ action: 'guardarEjercicio', token: pac, prescripcionId: prC, dolor: 2, distancia: 3.5, tiempo: 24, velMax: 10.4 }));
-ok(api({ action: 'guardarSesion', token: pac, dia: 1, dolorAntes: 3, dolorDespues: 6, minutos: 40, comentario: 'Tirantez al final' }));
+ok(api({ action: 'guardarSesion', token: pac, dia: 1, dolorAntes: 3, dolorDespues: 6, dificultad: 7, minutos: 40, comentario: 'Tirantez al final' }));
+assert.ok(!api({ action: 'guardarSesion', token: pac, dia: 1, dolorDespues: 2, dificultad: 12 }).ok);   // dificultad fuera de 0–10
 ok(api({ action: 'guardarDolor', token: pac, dolor: 4, nota: 'escaleras' }));
 ok(api({ action: 'guardarDolor', token: pac, dolor: 3 }));
 assert.ok(!api({ action: 'guardarDolor', token: pac, dolor: 14 }).ok);
 r = ok(api({ action: 'yo', token: pac }));
 assert.strictEqual(r.series.filter(s => s.prescripcionId === pr2).length, 4);
 assert.strictEqual(r.dolor.length, 1); assert.strictEqual(r.dolor[0].dolor, 3);
+assert.strictEqual(r.sesiones[0].dificultad, 7);
+assert.deepStrictEqual(ok(api({ action: 'progreso', token: pac })).dificultad.map(x => x.dificultad), [7]);
 paso('guardar series, cardio, sesión y dolor (repetir el mismo día sustituye, no duplica; dolor fuera de 0–10 se rechaza)');
 
 ok(api({ action: 'guardarConfig', token: admin, cambios: { ENCUESTA_ABIERTA: 'siempre' } }));   // las pruebas corren cualquier día

@@ -340,3 +340,7 @@ body.az-abierto { overflow: hidden; }
   .fin-mov { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
   .fin-mov .fin-acts { grid-column: 1 / -1; justify-content: flex-end; }
 }
+
+/* Leyenda de la gráfica de dificultad */
+.legend-row i.ley-ok, .legend-row i.ley-mid, .legend-row i.ley-high { width: 10px; height: 10px; border-radius: 3px; border: 0; }
+.legend-row i.ley-ok { background: var(--mint); } .legend-row i.ley-mid { background: var(--warn); } .legend-row i.ley-high { background: var(--coral); }

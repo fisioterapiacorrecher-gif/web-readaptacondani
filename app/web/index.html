@@ -79,6 +79,9 @@
       <div class="scale" data-scale="session"></div>
       <p class="pain-word" id="session-word">Toca un número de 0 a 10</p>
       <div class="notice warn" id="session-warn"><svg><use href="#i-alert"></use></svg><p>Has marcado más de 4. Dani lo verá en su panel y te escribirá antes de la próxima sesión.</p></div>
+      <p class="label">¿Cómo de difícil ha sido la sesión?</p>
+      <div class="scale" data-scale="dificultad"></div>
+      <p class="pain-word" id="dificultad-word">0 nada difícil · 10 muy complicado</p>
       <label for="session-min">Tiempo de la sesión (minutos)</label>
       <input id="session-min" type="number" inputmode="numeric" min="0" placeholder="45">
       <label for="session-note">¿Algo que comentarme sobre la sesión de hoy?</label>
@@ -159,6 +162,9 @@
     <h2>Mejora del dolor</h2>
     <div class="card"><svg class="chart" id="chart-weekly" viewBox="0 0 340 150" role="img" aria-label="Dolor medio por semana"></svg>
       <div class="legend-row"><span><i></i>Dolor medio de la semana</span><span><i class="dash"></i>Límite 4/10</span></div></div>
+    <h2>Dificultad de las sesiones</h2>
+    <div class="card"><svg class="chart" id="chart-dif" viewBox="0 0 340 150" role="img" aria-label="Dificultad de tus últimas sesiones"></svg>
+      <div class="legend-row"><span><i class="ley-ok"></i>Fácil (0–4)</span><span><i class="ley-mid"></i>Media (5)</span><span><i class="ley-high"></i>Difícil (6–10)</span></div></div>
     <h2>Adherencia</h2>
     <div class="card"><svg class="chart" id="chart-adh" viewBox="0 0 340 150" role="img" aria-label="Adherencia por semana"></svg>
       <div class="legend-row"><span>Sesiones hechas sobre las programadas</span></div></div>

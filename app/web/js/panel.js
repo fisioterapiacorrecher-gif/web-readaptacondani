@@ -1,7 +1,7 @@
 /* RCD · panel de Dani conectado al motor (acciones: bandeja, pacientes, ficha, crearPaciente, editarPaciente,
    publicarSemana, guardarAlta, darAlta, darBaja, guardarBiblioteca, config, guardarConfig). Ventas, tareas y objetivos en gestion.js. */
 (() => {
-  const { $, $$, esc, fmt, crearApi, pantallaAcceso, toast, lineas, vacio, nivel, media } = window.RCDUI;
+  const { $, $$, esc, fmt, crearApi, pantallaAcceso, toast, lineas, vacio, nivel, media, graficaDificultad } = window.RCDUI;
   const D = window.RCD;
   const api = crearApi('rcd_panel');
   const shell = $('#shell');
@@ -196,6 +196,7 @@
     const ult = F.dolor.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(-14);
     if (ult.length) lineas($('#chart-daily'), ult.map(d => d.dolor), { max: 10, limite: 4, ticks: [0, 5, 10], etiquetas: ult.map((d, i) => i === 0 || i === ult.length - 1 ? d.fecha.slice(8) + '/' + d.fecha.slice(5, 7) : '') });
     else vacio($('#chart-daily'), 'Sin registros de dolor todavía');
+    graficaDificultad($('#chart-dif'), F.sesiones.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)), 'Aún no ha puntuado la dificultad de ninguna sesión');
   }
 
   /* ---------- Preparar la semana siguiente ---------- */

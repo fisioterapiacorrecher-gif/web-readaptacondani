@@ -1,7 +1,7 @@
 /* RCD · app del paciente conectada al motor (acciones: yo, guardarEjercicio, guardarSesion, guardarDolor,
    guardarEncuesta, guardarCuestionario, progreso). */
 (() => {
-  const { $, $$, esc, fmt, crearApi, pantallaAcceso, toast, lineas, barras, escala, vacio, nivel, media } = window.RCDUI;
+  const { $, $$, esc, fmt, crearApi, pantallaAcceso, toast, lineas, barras, escala, vacio, nivel, media, graficaDificultad } = window.RCDUI;
   const D = window.RCD;
   const api = crearApi('rcd_paciente');
   const palabras = ['Sin dolor', 'Incómodo', 'Poco dolor', 'Poco dolor', 'Dolor moderado', 'Dolor moderado', 'Dolor fuerte', 'Dolor fuerte', 'Dolor muy fuerte', 'Dolor muy fuerte', 'Dolor extremo'];
@@ -95,10 +95,17 @@
   function limpiarEscala(nombre) {
     $$(`[data-scale="${nombre}"] button`).forEach(x => x.setAttribute('aria-pressed', 'false'));
     delete escalas[nombre];
-    const w = $('#' + nombre + '-word'); if (w) { w.textContent = 'Toca un número de 0 a 10'; delete w.dataset.level; }
+    const w = $('#' + nombre + '-word'); if (w) { w.textContent = nombre === 'dificultad' ? '0 nada difícil · 10 muy complicado' : 'Toca un número de 0 a 10'; delete w.dataset.level; }
   }
   escalaDolor('before', n => { if (n > 4) toast('Más de 4 antes de empezar: haz solo la parte isométrica y avisa a Dani'); });
-  escalaDolor('session', n => { $('#session-warn').classList.toggle('show', n > 4); $('#finish-btn').disabled = false; });
+  const listaParaTerminar = () => { $('#finish-btn').disabled = escalas.session == null || escalas.dificultad == null; };
+  escalaDolor('session', n => { $('#session-warn').classList.toggle('show', n > 4); listaParaTerminar(); });
+  const palabrasDif = ['Nada difícil', 'Muy fácil', 'Fácil', 'Fácil', 'Normal', 'Algo difícil', 'Difícil', 'Difícil', 'Muy difícil', 'Muy difícil', 'Muy complicado'];
+  escala010($('[data-scale="dificultad"]'), { onPick: n => {
+    escalas.dificultad = n;
+    const w = $('#dificultad-word'); w.textContent = `${n} · ${palabrasDif[n]}`; w.dataset.level = nivel(n);
+    listaParaTerminar();
+  } });
   escalaDolor('exercise');
   escalaDolor('daily', n => { $('#pain-good').classList.toggle('show', n <= 4); $('#pain-warn').classList.toggle('show', n > 4); $('#pain-save').disabled = false; });
 
@@ -301,9 +308,9 @@
   $('#finish-btn').addEventListener('click', async () => {
     const btn = $('#finish-btn'); btn.disabled = true;
     try {
-      await api('guardarSesion', { dia, dolorAntes: escalas.before ?? '', dolorDespues: escalas.session, minutos: $('#session-min').value, comentario: $('#session-note').value });
-      Y.sesiones.push({ dia, dolorAntes: escalas.before, dolorDespues: escalas.session, fecha: Y.hoy });
-      limpiarEscala('before'); limpiarEscala('session'); $('#session-min').value = ''; $('#session-note').value = ''; $('#session-warn').classList.remove('show');
+      await api('guardarSesion', { dia, dolorAntes: escalas.before ?? '', dolorDespues: escalas.session, dificultad: escalas.dificultad ?? '', minutos: $('#session-min').value, comentario: $('#session-note').value });
+      Y.sesiones.push({ dia, dolorAntes: escalas.before, dolorDespues: escalas.session, dificultad: escalas.dificultad, fecha: Y.hoy });
+      limpiarEscala('before'); limpiarEscala('session'); limpiarEscala('dificultad'); $('#session-min').value = ''; $('#session-note').value = ''; $('#session-warn').classList.remove('show');
       const dias = [...new Set(Y.prescripcion.map(x => x.dia))].sort((a, b) => a - b);
       pintarDias(dias, new Set(Y.sesiones.map(s => s.dia))); pintarHoy();
       toast('Sesión guardada · ¡buen trabajo!');
@@ -481,6 +488,7 @@
       ['Pasos / día', pasos.length ? fmt((pasos[pasos.length - 1].pasos / 1000).toFixed(1)) + 'k' : '—', 'de tu encuesta'],
     ].map(([l, v, d, malo]) => `<div class="stat"><span>${l}</span><b>${v}</b><em class="${malo ? 'lvl-high' : 'up'}">${esc(d)}</em></div>`).join('');
     if (dol.length) lineas($('#chart-weekly'), dol.map(d => d.media), { max: 10, limite: 4, ticks: [0, 5, 10], etiquetas: dol.map(d => S(d.semana)) }); else vacio($('#chart-weekly'), 'Apunta tu dolor cada día para ver la gráfica');
+    graficaDificultad($('#chart-dif'), P.dificultad, 'Aparecerá cuando termines tu primera sesión');
     if (adh.length) lineas($('#chart-adh'), adh.map(a => a.valor), { max: 100, ticks: [0, 50, 100], etiquetas: adh.map(a => S(a.semana)), unidad: '%', yFmt: v => v + '%' }); else vacio($('#chart-adh'));
     const fu = P.fuerza;
     $('#ex-pick').innerHTML = fu.map((f, i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${i === 0}">${esc(f.ejercicio)}</button>`).join('');

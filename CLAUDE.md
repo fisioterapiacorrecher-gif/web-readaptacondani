@@ -103,7 +103,7 @@ Datos de pacientes reales: nunca en el repo; para pruebas, solo el paciente «RI
 En el primer mensaje de la próxima conversación, antes de nada, recuérdale estas dos cosas y pregúntale si ya las ha
 hecho. Cuando confirme que una está hecha, bórrala de esta lista.
 
-1. **Pegar el motor nuevo (1.15.1)** en Apps Script: trae el texto nuevo del correo («Ábrelo desde el icono de RCD…»)
+1. **Pegar el motor nuevo (1.16.0)** en Apps Script: trae el texto nuevo del correo («Ábrelo desde el icono de RCD…»), la dificultad de la sesión
    y la sincronización con Google Calendar. Comprobar la versión en la URL del motor (`/exec` devuelve `version`).
    Pasos: abrir el `Code.gs` en raw de la rama `claude/beautiful-brown-d4d5t4` → copiar todo → script.google.com
    (cuenta info@rcdclinic.com) → «Código.gs» → pegar → «Guardar» → «Implementar» › «Gestionar implementaciones» › ✏️ ›

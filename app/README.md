@@ -251,6 +251,13 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   icono, **aunque el navegador ya tenga sesión** (antes entraba directo en la web). «Seguir aquí» usa la sesión o el enlace.
 - El correo dice que se abra desde el icono de RCD de la pantalla de inicio y deja el botón para quien no la tenga.
 
+## Dificultad de la sesión (motor 1.16.0, 21/12/2026)
+
+- Al terminar la sesión, debajo del dolor: «¿Cómo de difícil ha sido la sesión?» de 0 (nada difícil) a 10 (muy
+  complicado); hacen falta las dos para terminar. Columna nueva `Sesiones.dificultad`; `progreso` devuelve `dificultad`.
+- Gráfica de barras por sesión (últimas 14) con el corte del dolor: verde 0–4, ámbar 5, rojo 6–10. En la app
+  (Progreso) y en el panel (revisión semanal, debajo del dolor diario). La dificultad también sale en el esquema y en Registros.
+
 ## Ideas anotadas (siguientes cambios)
 
 - **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el

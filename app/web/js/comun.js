@@ -136,14 +136,15 @@
     g += `<text x="${W - R - 2}" y="${Math.max(y(u) - 10, 11)}" text-anchor="end" class="val">${fmt(u)}${unidad}</text>`;
     svg.innerHTML = g;
   }
-  function barras(svg, valores, { max, etiquetas, ticks, yFmt, valFmt = fmt }) {
+  function barras(svg, valores, { max, etiquetas, ticks, yFmt, valFmt = fmt, colorDe }) {
     const v = valores.map(Number);
     if (!v.length) return vacio(svg);
     const { y, g: rej } = marco(max, ticks, yFmt);
     const slot = (W - L - R) / v.length, bw = Math.min(46, slot * 0.5), x = i => L + slot * i + slot / 2;
     let g = rej;
     v.forEach((n, i) => { const u = i === v.length - 1;
-      g += `<rect x="${x(i) - bw / 2}" y="${y(n)}" width="${bw}" height="${y(0) - y(n)}" rx="4" fill="${u ? '#FF3434' : 'rgba(255,52,52,.45)'}"/><text x="${x(i)}" y="${y(n) - 6}" text-anchor="middle" class="${u ? 'val' : ''}">${valFmt(n)}</text>`; });
+      const c = colorDe ? colorDe(n) : '';
+      g += `<rect x="${x(i) - bw / 2}" y="${y(n)}" width="${bw}" height="${Math.max(2, y(0) - y(n))}" rx="4" ${c ? `style="fill:${c}"` : `fill="${u ? '#FF3434' : 'rgba(255,52,52,.45)'}"`}/><text x="${x(i)}" y="${y(n) - 6}" text-anchor="middle" class="${u ? 'val' : ''}">${valFmt(n)}</text>`; });
     g += (etiquetas || []).map((l, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(l)}</text>`).join('');
     svg.innerHTML = g;
   }
@@ -157,6 +158,15 @@
 
   const nivel = n => n <= 4 ? 'ok' : n <= 5 ? 'mid' : 'high'; // regla de Dani: hasta 4 se progresa
   const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  /** Dificultad de la sesión: verde si fue fácil, ámbar en medio, rojo si fue difícil (mismo corte que el dolor). */
+  const colorNivel = n => ({ ok: 'var(--mint)', mid: 'var(--warn)', high: 'var(--coral)' })[nivel(n)];
+  /** Gráfica de dificultad de las últimas 14 sesiones (una barra por sesión, con su fecha). */
+  function graficaDificultad(svg, lista, vacioTxt) {
+    const ult = (lista || []).filter(x => x.dificultad !== '' && x.dificultad != null).slice(-14);
+    if (!ult.length) return vacio(svg, vacioTxt);
+    barras(svg, ult.map(x => x.dificultad), { max: 10, ticks: [0, 5, 10], colorDe: colorNivel,
+      etiquetas: ult.map((x, i) => ult.length <= 7 || i === 0 || i === ult.length - 1 ? x.fecha.slice(8) + '/' + x.fecha.slice(5, 7) : '') });
+  }
 
-  window.RCDUI = { $, $$, esc, fmt, guardado, crearApi, pantallaAcceso, toast, lineas, barras, escala, vacio, nivel, media };
+  window.RCDUI = { $, $$, esc, fmt, guardado, crearApi, pantallaAcceso, toast, lineas, barras, escala, vacio, nivel, media, colorNivel, graficaDificultad };
 })();
