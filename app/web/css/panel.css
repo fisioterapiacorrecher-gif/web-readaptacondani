@@ -405,3 +405,11 @@ a.btn.btn-primary { color: var(--black); }
 .cardio-edit label { display: grid; gap: 4px; font-size: 12px; color: var(--text-mute); }
 .cardio-edit input { font-size: 14px; padding: 8px 10px; }
 .cardio-serie + .cardio-serie > span { padding-bottom: 10px; }
+
+/* Editar una semana ya publicada */
+.esq-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.esq-cab .sec-title { margin: 0; }
+.edit-aviso { margin: 0; padding: 12px 14px; border-radius: var(--r); border: 1px solid rgba(255, 52, 52, .45); background: rgba(255, 52, 52, .08); font-size: 14px; line-height: 1.45; }
+.edit-aviso[hidden] { display: none; }
+.rx-mover { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-mute); }
+.rx-mover select { font-size: 13px; padding: 6px 28px 6px 10px; min-height: 0; width: auto; }

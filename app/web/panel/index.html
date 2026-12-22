@@ -118,7 +118,7 @@
           <div class="rule" id="rule" hidden></div>
           <div class="grid-2">
             <div style="display:grid;gap:18px;min-width:0">
-              <p class="sec-title" id="esq-title">La semana</p>
+              <div class="esq-cab"><p class="sec-title" id="esq-title">La semana</p><button class="btn btn-ghost" type="button" id="editar-sem" hidden>Editar semana</button></div>
               <div class="card esquema" id="esquema"></div>
               <p class="sec-title">Sesiones y comentarios de la semana</p>
               <div class="card log" id="ses-sem"></div>
@@ -131,7 +131,8 @@
                 <div class="legend-row"><span><i class="ley-ok"></i>Fácil (0–4)</span><span><i class="ley-mid"></i>Media (5)</span><span><i class="ley-high"></i>Difícil (6–10)</span></div></div>
             </div>
             <div style="display:grid;gap:18px;min-width:0">
-              <div class="rx-top"><p class="sec-title" id="prep-title">Preparar semana</p><button class="btn btn-ghost" type="button" id="from-tpl">Usar ejercicios de la plantilla</button></div>
+              <div class="rx-top"><p class="sec-title" id="prep-title">Preparar semana</p><button class="btn btn-ghost" type="button" id="from-tpl">Usar ejercicios de la plantilla</button><button class="btn btn-ghost" type="button" id="edit-cancel" hidden>Cancelar edición</button></div>
+              <p class="edit-aviso" id="edit-aviso" hidden></p>
               <div class="card plan-dias" id="plan-dias"></div>
               <div class="rx-list" id="rx-list"></div>
               <div class="card add-row">

@@ -153,6 +153,8 @@
     $('#rev-sig').addEventListener('click', () => { semVer = s + 1; pintarRevision(); });
     $('#rev-hoy')?.addEventListener('click', () => { semVer = F.semana; pintarRevision(); });
     $('#esq-title').textContent = `La semana ${s}: planificado y hecho`;
+    $('#editar-sem').hidden = !deSemana(F.prescripcion, s).length || editando === s;
+    $('#editar-sem').onclick = () => editarSemana(s);
     window.RCDSemanas.esquema($('#esquema'), $('#ses-sem'), F, s);
     const presc = deSemana(F.prescripcion, s);
     const dm = P.dolor.find(d => d.semana === s), dmPrev = P.dolor.find(d => d.semana === s - 1);
@@ -201,10 +203,29 @@
 
   /* ---------- Preparar la semana siguiente ---------- */
   let plan = [], destino = 1;
+  let editando = null;   // semana ya publicada que se está corrigiendo (null = preparar la siguiente)
   const base = r => ({ series: r.series, valor: r.valor, unidad: r.unidad, kg: r.kg, tempo: r.tempo, descanso: r.descanso });
   const videoDe = nombre => { const k = String(nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     return (CFG.biblioteca.find(b => String(b.nombre || '').replace(/\.[a-z0-9]{2,4}$/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() === k) || {}).video || ''; };
+  /** Corregir una semana ya publicada: ejercicios, dosis, días y mensaje. Al guardar no se avisa al paciente. */
+  function editarSemana(s) {
+    editando = s; destino = s;
+    plan = deSemana(F.prescripcion, s).map(r => ({ id: r.id, dia: r.dia, tipo: r.tipo, ejercicio: r.ejercicio, indicacion: r.indicacion, video: r.video || videoDe(r.ejercicio),
+      cardio: r.cardio ? JSON.parse(JSON.stringify(r.cardio)) : (r.tipo === 'cardio' ? null : null),
+      base: base(r), vals: r.tipo === 'cardio' ? {} : base(r), auto: null, accion: 'editar', stats: 'publicada', dolor: null }));
+    $('#prep-title').textContent = `Editando la semana ${s} · ya publicada`;
+    $('#from-tpl').hidden = true; $('#edit-cancel').hidden = false;
+    $('#edit-aviso').hidden = false;
+    $('#edit-aviso').textContent = 'Cambia lo que necesites: ejercicios, series, el día de cada ejercicio o los días de la semana. Lo que ya haya apuntado el paciente se conserva. No se le avisa.';
+    $('#note').value = (F.mensajes || []).find(m => m.semana === s)?.texto || '';
+    tiraEstado = window.RCDSemanas.estadoTira(F, s, sesionesPlan()); tiraSesiones = '';
+    pintarRevision(); pintarTira(); pintarPlan();
+    $('#prep-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('#edit-cancel').addEventListener('click', () => { editando = null; prepararPlan(); pintarRevision(); });
+
   function prepararPlan() {
+    editando = null; $('#edit-cancel').hidden = true; $('#edit-aviso').hidden = true;
     const actual = deSemana(F.prescripcion, F.semana);
     destino = actual.length ? F.semana + 1 : F.semana;
     const t = plantillaDe(F.paciente);
@@ -286,11 +307,12 @@
           <label>Vídeo (enlace de Drive)<input data-i="${i}" data-x="video" type="text" value="${esc(r.video || '')}" placeholder="https://drive.google.com/…"></label></div>` : '';
       return `<div class="rx">
         <div class="rx-top"><div><span class="tag">${r.tipo === 'cardio' ? 'Cardio' : 'Fuerza'}</span><b>${esc(r.ejercicio)}</b></div>
+          ${editando ? `<label class="rx-mover">Día<select data-mover="${i}" aria-label="Día de ${esc(r.ejercicio)}">${Array.from({ length: Math.max(...sesionesPlan(), 1) + 1 }, (_, k) => k + 1).map(n => `<option value="${n}" ${n === r.dia ? 'selected' : ''}>Día ${n}</option>`).join('')}</select></label>` : ''}
           <span class="rx-stats">${esc(r.stats || '')}${r.dolor != null ? ` · dolor <span class="lvl-${nivel(r.dolor)} num">${r.dolor}</span>` : ''}</span></div>
         <div class="rx-dose" id="dose-${i}">${lineaDosis(r)}</div>
         <div class="acts" role="group" aria-label="Decisión para ${esc(r.ejercicio)}">
-          ${r.base && r.tipo !== 'cardio' ? Object.entries(ACC).map(([k, l]) => `<button class="act" type="button" data-i="${i}" data-a="${k}" aria-pressed="${r.accion === k}">${l}</button>`).join('') : ''}
-          ${r.tipo === 'cardio' && r.base !== undefined && r.id ? `<button class="act" type="button" data-i="${i}" data-a="keep" aria-pressed="${r.accion === 'keep'}">Mantener</button>` : ''}
+          ${r.base && r.tipo !== 'cardio' && !editando ? Object.entries(ACC).map(([k, l]) => `<button class="act" type="button" data-i="${i}" data-a="${k}" aria-pressed="${r.accion === k}">${l}</button>`).join('') : ''}
+          ${r.tipo === 'cardio' && r.base !== undefined && r.id && !editando ? `<button class="act" type="button" data-i="${i}" data-a="keep" aria-pressed="${r.accion === 'keep'}">Mantener</button>` : ''}
           <button class="quitar" type="button" data-q="${i}">Quitar</button>
         </div>
         ${r.tipo === 'cardio' || r.vals ? campos : ''}${extra}
@@ -317,6 +339,7 @@
     }));
     $$('#rx-list .rx-extra input').forEach(inp => inp.addEventListener('input', () => { plan[inp.dataset.i][inp.dataset.x] = inp.value; }));
     engancharCardio();
+    $$('#rx-list [data-mover]').forEach(sel => sel.addEventListener('change', () => { plan[sel.dataset.mover].dia = Number(sel.value); setTimeout(pintarPlan); }));
     $$('#rx-list .rx-dia-add').forEach(f => f.addEventListener('submit', e => {
       e.preventDefault(); const inp = f.querySelector('input');
       if (anadirEjercicio(inp.value, Number(f.dataset.dia))) $('#add-' + f.dataset.dia)?.focus();
@@ -329,11 +352,12 @@
     const v = r => r.vals || r.base || {};
     const sinDosis = plan.filter(r => r.tipo !== 'cardio' && (!Number(v(r).series) || !String(v(r).valor ?? '').trim())).length;
     $('#decisions').textContent = !plan.length ? '' : sinDosis ? `Faltan series y reps en ${sinDosis} ejercicio${sinDosis > 1 ? 's' : ''}.`
+      : editando ? `${plan.length} ejercicio${plan.length > 1 ? 's' : ''} · al guardar se sustituye la semana ${editando} tal cual la ves aquí`
       : `${plan.length - pend} de ${plan.length} decididos${mano ? ` · ${mano} ajustado${mano > 1 ? 's' : ''} a mano` : ''} · se guarda la propuesta y tu ajuste para aprender tu criterio`;
     const sinDias = plan.length && tiraEstado && !window.RCDSemanas.paraPublicar(tiraEstado, sesionesPlan());
     if (sinDias && !sinDosis) $('#decisions').textContent = 'Marca los días de entrenamiento de la semana (arriba).';
     $('#publish').disabled = !plan.length || pend > 0 || sinDosis > 0 || !!sinDias;
-    $('#publish').textContent = `Publicar semana ${destino}`;
+    $('#publish').textContent = editando ? `Guardar cambios de la semana ${destino}` : `Publicar semana ${destino}`;
     pintarCuandoDias();
   }
   /** En la cabecera de cada día, qué día de la semana le toca según la tira L–D. */
@@ -420,19 +444,21 @@
     const dmSem = F.progreso.dolor.find(d => d.semana === F.semana)?.media ?? '';
     const ejercicios = plan.slice().sort((a, b) => a.dia - b.dia).map(r => {
       const v = r.tipo === 'cardio' ? {} : (r.vals || r.base || {});
-      return { dia: r.dia, tipo: r.tipo, ejercicio: r.ejercicio, series: v.series, valor: v.valor, unidad: v.unidad, kg: v.kg, tempo: v.tempo, descanso: v.descanso, indicacion: r.indicacion, video: r.video, cardio: r.tipo === 'cardio' ? r.cardio : null };
+      return { id: editando ? r.id : null, dia: r.dia, tipo: r.tipo, ejercicio: r.ejercicio, series: v.series, valor: v.valor, unidad: v.unidad, kg: v.kg, tempo: v.tempo, descanso: v.descanso, indicacion: r.indicacion, video: r.video, cardio: r.tipo === 'cardio' ? r.cardio : null };
     });
-    const decisiones = plan.filter(r => r.id).map(r => ({ prescripcionId: r.id, ejercicio: r.ejercicio, accion: r.accion, propuesta: r.auto || r.base || {}, final: r.vals || r.base || {}, dolorMedio: dmSem }));
+    const decisiones = editando ? [] : plan.filter(r => r.id).map(r => ({ prescripcionId: r.id, ejercicio: r.ejercicio, accion: r.accion, propuesta: r.auto || r.base || {}, final: r.vals || r.base || {}, dolorMedio: dmSem }));
     try {
       const dias = window.RCDSemanas.paraPublicar(tiraEstado, sesionesPlan()) || {};
-      const r = await api('publicarSemana', { pacienteId: F.paciente.id, semana: destino, ejercicios, decisiones, mensaje: $('#note').value.trim(), avisar: true, inicio: dias.inicio, dias: dias.dias });
+      const corrige = editando;
+      const r = await api('publicarSemana', { pacienteId: F.paciente.id, semana: destino, ejercicios, decisiones, mensaje: $('#note').value.trim(), avisar: !corrige, inicio: dias.inicio, dias: dias.dias });
       const quien = F.paciente.nombre.split(' ')[0];
-      toast(`Semana ${destino} publicada · ${r.aviso === 'notificacion' ? quien + ' recibirá una notificación en el móvil' : r.aviso === 'email' ? quien + ' recibirá un email' : 'la verá al abrir su app'}`);
+      if (corrige) toast(`Semana ${destino} corregida · ${quien} la verá cambiada al abrir su app`);
+      else toast(`Semana ${destino} publicada · ${r.aviso === 'notificacion' ? quien + ' recibirá una notificación en el móvil' : r.aviso === 'email' ? quien + ' recibirá un email' : 'la verá al abrir su app'}`);
       // Guarda en la biblioteca los vídeos nuevos para la próxima vez
       const nuevos = plan.filter(r => r.video && r.video !== videoDe(r.ejercicio));
       for (const r of nuevos) { try { CFG.biblioteca = (await api('guardarBiblioteca', { nombre: r.ejercicio, video: r.video })).biblioteca; } catch { } }
-      semVer = null; await Promise.all([recargarLateral(), abrir(F.paciente.id)]);
-    } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = `Publicar semana ${destino}`; }
+      semVer = corrige || null; editando = null; await Promise.all([recargarLateral(), abrir(F.paciente.id)]);
+    } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = editando ? `Guardar cambios de la semana ${destino}` : `Publicar semana ${destino}`; }
   });
 
   /* ---------- Registros ---------- */

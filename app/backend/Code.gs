@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.18.0';
+const VERSION = '1.19.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -469,9 +469,14 @@ const ACC = {
     const semana = Number(req.semana);
     if (!semana) throw publico_('Falta la semana.');
     conBloqueo_(() => {
+      // Si se corrige una semana ya publicada, los ejercicios que siguen conservan su id: así no se pierden las series,
+      // el dolor ni el cardio que el paciente ya haya apuntado.
+      const previas = {}; buscar_('Prescripcion', x => x.pacienteId === p.id && Number(x.semana) === semana).forEach(x => { previas[x.id] = 1; });
+      const usados = {};
+      const idDe = e => { const k = String(e.id || ''); if (k && previas[k] && !usados[k]) { usados[k] = 1; return k; } return id_(); };
       borrar_('Prescripcion', x => x.pacienteId === p.id && Number(x.semana) === semana);
       (req.ejercicios || []).forEach((e, i) => anadir_('Prescripcion', {
-        id: id_(), pacienteId: p.id, semana, dia: Number(e.dia) || 1, orden: i + 1, tipo: e.tipo === 'cardio' ? 'cardio' : 'fuerza',
+        id: idDe(e), pacienteId: p.id, semana, dia: Number(e.dia) || 1, orden: i + 1, tipo: e.tipo === 'cardio' ? 'cardio' : 'fuerza',
         ejercicio: texto_(e.ejercicio, 160), series: num_(e.series), valor: texto_(e.valor, 40), unidad: texto_(e.unidad, 20), kg: num_(e.kg),
         tempo: texto_(e.tempo, 20), descanso: texto_(e.descanso, 20), indicacion: texto_(e.indicacion, 500), video: texto_(e.video, 300), publicada: 'si', creado: new Date().toISOString(),
         cardio: e.tipo === 'cardio' ? cardioTexto_(e.cardio) : '',

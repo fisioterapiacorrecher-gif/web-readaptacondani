@@ -708,4 +708,23 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   paso('las campañas de anuncios se empiezan, terminan y apuntan con nombre, sin cruzarse');
 }
 
+{
+  // Corregir una semana ya publicada: los ejercicios que siguen conservan su id y lo apuntado no se pierde
+  const pa = ok(api({ action: 'crearPaciente', token: admin, nombre: 'RICARDO Edita', email: 'ricardo.edita@ejemplo.com', plantilla: 'aquiles', semanas: 8, fechaInicio: '2030-03-04' })).paciente;
+  ok(api({ action: 'publicarSemana', token: admin, pacienteId: pa.id, semana: 1, inicio: '2030-03-04', dias: { 1: 0, 2: 4, 3: 2 }, ejercicios: [
+    { dia: 1, ejercicio: 'Puente', series: 3, valor: '10' }, { dia: 2, ejercicio: 'Sentadilla', series: 3, valor: '8' }, { dia: 3, ejercicio: 'Gemelo', series: 4, valor: '12' }] }));
+  let f = ok(api({ action: 'ficha', token: admin, pacienteId: pa.id }));
+  const antes = Object.fromEntries(f.prescripcion.map(x => [x.ejercicio, x.id]));
+  ok(api({ action: 'publicarSemana', token: admin, pacienteId: pa.id, semana: 1, inicio: '2030-03-04', dias: { 1: 0, 2: 2, 3: 4 }, avisar: false, ejercicios: [
+    { id: antes['Puente'], dia: 1, ejercicio: 'Puente', series: 4, valor: '10' }, { id: antes['Gemelo'], dia: 2, ejercicio: 'Gemelo', series: 4, valor: '12' },
+    { id: antes['Gemelo'], dia: 3, ejercicio: 'Gemelo repetido', series: 2, valor: '5' }, { id: 'inventado', dia: 3, ejercicio: 'Nuevo', series: 2, valor: '6' }] }));
+  f = ok(api({ action: 'ficha', token: admin, pacienteId: pa.id }));
+  const d = Object.fromEntries(f.prescripcion.map(x => [x.ejercicio, x]));
+  assert.strictEqual(d['Puente'].id, antes['Puente']); assert.strictEqual(d['Puente'].series, 4);
+  assert.strictEqual(d['Gemelo'].id, antes['Gemelo']); assert.strictEqual(d['Gemelo'].dia, 2);
+  assert.ok(d['Gemelo repetido'].id !== antes['Gemelo'] && d['Nuevo'].id !== 'inventado' && !d['Sentadilla']);
+  assert.deepStrictEqual(f.semanas.find(x => x.semana === 1).dias, { 1: 0, 2: 2, 3: 4 });
+  paso('una semana ya publicada se puede corregir (ejercicios, días y dosis) sin perder lo apuntado');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

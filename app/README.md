@@ -266,6 +266,14 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   ritmo de una serie, las siguientes vacías lo copian) o «Tirada» (ritmo en min/km y objetivo). Columna nueva
   `Prescripcion.cardio` (JSON limpio con `cardioTexto_`). El paciente lo ve en la lista y en la ficha (tabla de ritmos).
 
+## Editar una semana ya publicada (motor 1.19.0, 22/12/2026)
+
+- Revisión semanal: botón «Editar semana» junto a «La semana N: planificado y hecho» (solo si esa semana está publicada).
+  Carga esa semana en «Preparar semana» («Editando la semana N · ya publicada»): ejercicios, dosis, mensaje, días de la
+  tira y un selector «Día» en cada ejercicio para moverlo de día. «Guardar cambios de la semana N» no avisa al paciente;
+  «Cancelar edición» vuelve a preparar la siguiente. Sin pulsar el botón, todo se ve igual que antes.
+- Motor: `publicarSemana` conserva el id de los ejercicios que siguen (manda `id`), así no se pierde lo ya apuntado.
+
 ## Campañas de anuncios en el Setter (motor 1.18.0, 22/12/2026)
 
 - Ventas › Setter: tarjeta «Campaña de anuncios» con «Sí, en campaña: «nombre»» (desde cuándo y cuántos días) o
