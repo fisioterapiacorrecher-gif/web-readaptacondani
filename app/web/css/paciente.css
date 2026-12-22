@@ -360,3 +360,13 @@ button.wp { font: inherit; color: inherit; cursor: pointer; }
 button.dia-s.descanso { cursor: pointer; }
 .survey-cerrada { display: grid; gap: 6px; }
 .dia-s[aria-pressed="true"]:not(.hecha) .num { color: var(--bg); }
+
+/* Plan de cardio por series: ritmo 1 y ritmo 2 de cada serie */
+.rx.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cardio-plan { display: grid; gap: 6px; }
+.cardio-plan .cp-cab, .cardio-plan .cp-fila { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 8px; align-items: center; }
+.cardio-plan .cp-cab span { font-family: var(--font-accent); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-mute); }
+.cardio-plan .cp-fila { padding: 6px 0; border-top: 1px solid var(--border); }
+.cardio-plan .cp-fila span { font-family: var(--font-accent); color: var(--text-mute); }
+.cardio-plan .cp-fila b { font-family: var(--font-accent); font-size: 17px; font-weight: 600; }
+.cardio-plan p { margin: 4px 0 0; font-size: 12px; }

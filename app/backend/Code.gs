@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.16.0';
+const VERSION = '1.17.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -26,7 +26,7 @@ const TABLAS = {
   Pacientes: ['id', 'nombre', 'email', 'telefono', 'plantilla', 'plan', 'semanas', 'fechaInicio', 'estado', 'semanaActual', 'cuestionario', 'creado', 'notas', 'canal', 'deporte', 'fechaSalida', 'motivoBaja', 'notaBaja', 'ladoLesion', 'recordatorioDolor'],
   Codigos: ['email', 'hash', 'expira', 'intentos', 'creado', 'tipo', 'usos'],   // tipo: email (un uso) · dani (WhatsApp, varios dispositivos) · app (pasar a la app instalada)
   Accesos: ['hash', 'email', 'rol', 'pacienteId', 'expira', 'creado'],
-  Prescripcion: ['id', 'pacienteId', 'semana', 'dia', 'orden', 'tipo', 'ejercicio', 'series', 'valor', 'unidad', 'kg', 'tempo', 'descanso', 'indicacion', 'video', 'publicada', 'creado'],
+  Prescripcion: ['id', 'pacienteId', 'semana', 'dia', 'orden', 'tipo', 'ejercicio', 'series', 'valor', 'unidad', 'kg', 'tempo', 'descanso', 'indicacion', 'video', 'publicada', 'creado', 'cardio'],   // cardio: JSON {modo: series|tirada, series:[{r1,r2}], ritmo, objetivo}
   Series: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'prescripcionId', 'serie', 'valor', 'kg', 'hecha'],
   Ejercicios: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'prescripcionId', 'dolor', 'distancia', 'tiempo', 'velMax'],
   Sesiones: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'dolorAntes', 'dolorDespues', 'minutos', 'comentario', 'dificultad'],   // dificultad 0 (nada) – 10 (muy complicado)
@@ -473,6 +473,7 @@ const ACC = {
         id: id_(), pacienteId: p.id, semana, dia: Number(e.dia) || 1, orden: i + 1, tipo: e.tipo === 'cardio' ? 'cardio' : 'fuerza',
         ejercicio: texto_(e.ejercicio, 160), series: num_(e.series), valor: texto_(e.valor, 40), unidad: texto_(e.unidad, 20), kg: num_(e.kg),
         tempo: texto_(e.tempo, 20), descanso: texto_(e.descanso, 20), indicacion: texto_(e.indicacion, 500), video: texto_(e.video, 300), publicada: 'si', creado: new Date().toISOString(),
+        cardio: e.tipo === 'cardio' ? cardioTexto_(e.cardio) : '',
       }));
       (req.decisiones || []).forEach(d => anadir_('Decisiones', {
         id: id_(), pacienteId: p.id, semana, prescripcionId: texto_(d.prescripcionId, 60), ejercicio: texto_(d.ejercicio, 160), accion: texto_(d.accion, 20),
@@ -1355,7 +1356,16 @@ function publicoPaciente_(p) {
 }
 
 function limpiarPresc_(x) {
-  return { id: x.id, semana: Number(x.semana), dia: Number(x.dia), orden: Number(x.orden), tipo: x.tipo, ejercicio: x.ejercicio, series: num_(x.series), valor: String(x.valor), unidad: x.unidad, kg: num_(x.kg), tempo: x.tempo, descanso: x.descanso, indicacion: x.indicacion, video: x.video };
+  return { id: x.id, semana: Number(x.semana), dia: Number(x.dia), orden: Number(x.orden), tipo: x.tipo, ejercicio: x.ejercicio, series: num_(x.series), valor: String(x.valor), unidad: x.unidad, kg: num_(x.kg), tempo: x.tempo, descanso: x.descanso, indicacion: x.indicacion, video: x.video, cardio: x.tipo === 'cardio' ? parse_(x.cardio, null) : null };
+}
+/** Plan de cardio: por series (ritmo 1 y ritmo 2 de cada serie) o tirada (ritmo por km), con objetivo. Se guarda como JSON. */
+function cardioTexto_(c) {
+  if (!c || (c.modo !== 'series' && c.modo !== 'tirada')) return '';
+  const t = v => texto_(v, 12);
+  const limpio = c.modo === 'series'
+    ? { modo: 'series', series: (Array.isArray(c.series) ? c.series : []).slice(0, 30).map(s => ({ r1: t(s && s.r1), r2: t(s && s.r2) })), objetivo: texto_(c.objetivo, 120) }
+    : { modo: 'tirada', ritmo: t(c.ritmo), objetivo: texto_(c.objetivo, 120) };
+  return JSON.stringify(limpio);
 }
 
 function porDiaOrden_(a, b) { return (a.semana - b.semana) || (a.dia - b.dia) || (a.orden - b.orden); }

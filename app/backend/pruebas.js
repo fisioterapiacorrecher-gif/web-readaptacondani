@@ -38,7 +38,7 @@ paso('Dani crea un paciente con sus pruebas de alta (sin duplicar emails)');
 ok(api({ action: 'publicarSemana', token: admin, pacienteId: pid, semana: 1, mensaje: '¡Empezamos!', avisar: true, ejercicios: [
   { dia: 1, ejercicio: 'Isométrico de gemelo', series: 5, valor: '45', unidad: 's', kg: 0 },
   { dia: 1, ejercicio: 'Puntillas aguantando 2″', series: 4, valor: '10', unidad: 'reps', kg: 10, tempo: '3-0-3' },
-  { dia: 2, tipo: 'cardio', ejercicio: 'Correr-caminar 4 × (5′ + 1′)' },
+  { dia: 2, tipo: 'cardio', ejercicio: 'Correr-caminar 4 × (5′ + 1′)', cardio: { modo: 'series', series: [{ r1: '5:30', r2: '7:00' }, { r1: '5:20', r2: '7:00' }], objetivo: '2 × 1 km', extra: 'x' } },
 ] }));
 paso('Dani publica la semana 1');
 
@@ -57,6 +57,8 @@ r = ok(api({ action: 'yo', token: pac }));
 assert.strictEqual(r.prescripcion.length, 3); assert.strictEqual(r.mensaje, '¡Empezamos!'); assert.strictEqual(r.paciente.estado, 'activo');
 const pr2 = r.prescripcion.find(x => x.ejercicio.startsWith('Puntillas')).id;
 const prC = r.prescripcion.find(x => x.tipo === 'cardio').id;
+assert.deepStrictEqual(r.prescripcion.find(x => x.tipo === 'cardio').cardio, { modo: 'series', series: [{ r1: '5:30', r2: '7:00' }, { r1: '5:20', r2: '7:00' }], objetivo: '2 × 1 km' });   // plan de cardio por series, sin campos de más
+assert.strictEqual(r.prescripcion.find(x => x.tipo !== 'cardio').cardio, null);
 paso('el paciente ve su semana, el mensaje de Dani y pasa a «activo»');
 
 ok(api({ action: 'guardarEjercicio', token: pac, prescripcionId: pr2, dolor: 3, series: [{ valor: 10, kg: 10, hecha: true }, { valor: 10, kg: 10, hecha: true }, { valor: 8, kg: 10, hecha: true }] }));

@@ -198,7 +198,11 @@
 
   const delDia = () => Y.prescripcion.filter(x => x.dia === dia);
   const hecho = id => Y.ejercicios.some(e => e.prescripcionId === id);
-  const dosis = e => e.tipo === 'cardio' ? (e.indicacion ? e.indicacion.slice(0, 40) : 'Cardio')
+  /** Resumen del plan de cardio: «4 series · 4:30 / 6:00 min/km» o «Tirada · 5:30 min/km · 5 km». */
+  const resumenCardio = c => !c ? '' : c.modo === 'series'
+    ? [`${(c.series || []).length} series`, c.series?.[0] ? [c.series[0].r1, c.series[0].r2].filter(Boolean).join(' / ') + ' min/km' : '', c.objetivo].filter(x => x && x !== ' min/km').join(' · ')
+    : ['Tirada', c.ritmo ? c.ritmo + ' min/km' : '', c.objetivo].filter(Boolean).join(' · ');
+  const dosis = e => e.tipo === 'cardio' ? (resumenCardio(e.cardio) || (e.indicacion ? e.indicacion.slice(0, 40) : 'Cardio'))
     : [e.series && e.valor ? `${e.series} × ${e.valor}${e.unidad === 's' ? ' s' : ''}` : '', e.kg ? `+${fmt(e.kg)} kg` : '', e.tempo || ''].filter(Boolean).join(' · ');
 
   function pintarHoy() {
@@ -245,9 +249,13 @@
     const video = $('#video-btn');
     if (e.video) { video.href = e.video; video.classList.remove('off'); $('#video-note').textContent = 'Ver el vídeo de Dani'; video.removeAttribute('aria-disabled'); }
     else { video.removeAttribute('href'); video.classList.add('off'); $('#video-note').textContent = 'Dani aún no ha añadido el vídeo'; video.setAttribute('aria-disabled', 'true'); }
-    const rx = e.tipo === 'cardio' ? [] : [[e.series || '—', 'Series'], [e.valor || '—', e.unidad === 's' ? 'Segundos' : 'Reps'], [e.tempo || '—', 'Tempo'], [e.descanso || '—', 'Descanso']];
+    const c = e.tipo === 'cardio' ? e.cardio : null;
+    const rx = e.tipo === 'cardio' ? (!c ? [] : c.modo === 'series' ? [[(c.series || []).length || '—', 'Series'], [c.objetivo || '—', 'Objetivo']] : [[c.ritmo || '—', 'Ritmo min/km'], [c.objetivo || '—', 'Objetivo']]) : [[e.series || '—', 'Series'], [e.valor || '—', e.unidad === 's' ? 'Segundos' : 'Reps'], [e.tempo || '—', 'Tempo'], [e.descanso || '—', 'Descanso']];
     $('#sheet-rx').innerHTML = rx.map(([v, l]) => `<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
-    $('#sheet-rx').hidden = !rx.length;
+    $('#sheet-rx').hidden = !rx.length; $('#sheet-rx').classList.toggle('dos', rx.length === 2);
+    const tabla = c && c.modo === 'series' && (c.series || []).length;
+    $('#cardio-plan').hidden = !tabla;
+    $('#cardio-plan').innerHTML = tabla ? `<div class="cp-cab"><span>Serie</span><span>Ritmo 1</span><span>Ritmo 2</span></div>${c.series.map((s, j) => `<div class="cp-fila"><span>${j + 1}</span><b class="num">${esc(s.r1 || '—')}</b><b class="num">${esc(s.r2 || '—')}</b></div>`).join('')}<p class="mute">Ritmos en min/km</p>` : '';
     const ia = e.descripcion ? { como: e.descripcion, claves: [] } : (D.comoSeHace ? D.comoSeHace(e.ejercicio) : null);
     $('#how-card').hidden = !ia;
     if (ia) { $('#how-text').textContent = ia.como; $('#how-claves').innerHTML = ia.claves.map(c => `<li>${esc(c)}</li>`).join(''); }

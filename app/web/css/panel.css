@@ -390,3 +390,18 @@ a.btn.btn-primary { color: var(--black); }
 #cal-card summary { cursor: pointer; font-weight: 600; color: var(--coral); padding: 4px 0; }
 .pasos-cal { display: grid; gap: 8px; margin: 10px 0; padding-left: 1.3em; line-height: 1.5; }
 #cal-card code { overflow-wrap: anywhere; }
+
+/* Tira de días plegable: queda la cabecera y el resumen («Día 1 → lunes 21…») */
+.tira-plegar { margin-left: auto; }
+.plan-dias.plegada .tira-dias, .plan-dias.plegada .tira-sem { display: none; }
+/* Añadir un ejercicio dentro de cada día */
+.rx-dia-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.rx-dia-add input { font-size: 14px; padding: 10px 12px; }
+/* Cardio: series (ritmo 1 y 2 de cada serie) o tirada */
+.cardio-edit { display: grid; gap: 10px; }
+.cardio-fila { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr); gap: 8px; }
+.cardio-serie { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
+.cardio-serie > span { font-family: var(--font-accent); font-size: 12px; color: var(--text-mute); padding-bottom: 12px; }
+.cardio-edit label { display: grid; gap: 4px; font-size: 12px; color: var(--text-mute); }
+.cardio-edit input { font-size: 14px; padding: 8px 10px; }
+.cardio-serie + .cardio-serie > span { padding-bottom: 10px; }

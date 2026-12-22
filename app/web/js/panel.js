@@ -213,7 +213,7 @@
     plan = actual.map(r => {
       const ej = F.ejercicios.filter(x => x.prescripcionId === r.id), se = F.series.filter(x => x.prescripcionId === r.id);
       const dol = ej.filter(x => x.dolor !== '' && x.dolor != null).map(x => Number(x.dolor));
-      return { id: r.id, dia: r.dia, tipo: r.tipo, ejercicio: r.ejercicio, indicacion: r.indicacion, video: r.video || videoDe(r.ejercicio),
+      return { id: r.id, dia: r.dia, tipo: r.tipo, ejercicio: r.ejercicio, indicacion: r.indicacion, video: r.video || videoDe(r.ejercicio), cardio: r.cardio ? JSON.parse(JSON.stringify(r.cardio)) : null,
         base: base(r), vals: null, auto: null, accion: null,
         stats: r.tipo === 'cardio' ? `${ej.length ? 'hecho' : 'sin registrar'}${ej[0]?.distancia ? ' · ' + fmt(ej[0].distancia) + ' km' : ''}` : `${se.filter(x => x.hecha).length}/${(Number(r.series) || 0) * Math.max(1, new Set(ej.map(x => x.fecha)).size)} series`,
         dolor: dol.length ? Math.max(...dol) : null };
@@ -266,7 +266,7 @@
   const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const ACC = { keep: 'Mantener', reps: '+ Reps', tut: '+ Tiempo bajo tensión', kg: '+ Peso', down: 'Bajar' };
   function lineaDosis(r) {
-    if (r.tipo === 'cardio') return `<span>${esc(r.indicacion || 'Cardio')}</span>`;
+    if (r.tipo === 'cardio') return `<span>${esc(resumenCardio(r.cardio) || r.indicacion || 'Cardio')}</span>`;
     if (!r.base) return `<span class="new">${esc(dosis(r.vals))}</span>`;
     if (!r.vals || igual(r.vals, r.base)) return `<span>${esc(dosis(r.base))}</span>${r.accion ? '<span class="mute">sin cambios</span>' : ''}`;
     return `<span class="old">${esc(dosis(r.base))}</span><span>→</span><span class="new">${esc(dosis(r.vals))}</span>${r.auto && !igual(r.vals, r.auto) ? '<span class="handed">ajustado a mano</span>' : ''}`;
@@ -276,7 +276,7 @@
     if (!plan.length) { cont.innerHTML = '<p class="vacio">No hay ejercicios. Usa la plantilla o añádelos abajo.</p>'; contar(); return; }
     const orden = plan.map((r, i) => ({ r, i })).sort((a, b) => a.r.dia - b.r.dia);
     const tarjeta = ({ r, i }) => {
-      const campos = r.tipo === 'cardio' ? '' : `<div class="edit" style="grid-template-columns:repeat(6, minmax(0, 1fr))">
+      const campos = r.tipo === 'cardio' ? formCardio(r, i) : `<div class="edit" style="grid-template-columns:repeat(6, minmax(0, 1fr))">
           ${[['series', 'Series', 'number'], ['valor', r.vals?.unidad === 's' ? 'Segundos' : 'Reps', 'number'], ['kg', 'Kg extra', 'number'], ['tempo', 'Tempo', 'text'], ['descanso', 'Descanso', 'text']].map(([k, l, ty]) =>
             `<label>${l}<input data-i="${i}" data-k="${k}" type="${ty}" ${ty === 'number' ? 'inputmode="decimal" step="0.5" min="0"' : ''} value="${esc(r.vals?.[k] ?? '')}"></label>`).join('')}
           <label>Unidad<select data-i="${i}" data-k="unidad"><option value="reps" ${r.vals?.unidad !== 's' ? 'selected' : ''}>reps</option><option value="s" ${r.vals?.unidad === 's' ? 'selected' : ''}>seg</option></select></label>
@@ -293,7 +293,7 @@
           ${r.tipo === 'cardio' && r.base !== undefined && r.id ? `<button class="act" type="button" data-i="${i}" data-a="keep" aria-pressed="${r.accion === 'keep'}">Mantener</button>` : ''}
           <button class="quitar" type="button" data-q="${i}">Quitar</button>
         </div>
-        ${r.vals && r.tipo !== 'cardio' ? campos : ''}${extra}
+        ${r.tipo === 'cardio' || r.vals ? campos : ''}${extra}
       </div>`;
     };
     // Agrupados por día de entrenamiento: cabecera grande «Día N» y sus ejercicios debajo
@@ -301,7 +301,8 @@
       const del = orden.filter(x => x.r.dia === d);
       return `<section class="rx-dia" aria-label="Día ${d}">
         <header class="rx-dia-h"><h3>Día ${d}</h3><span class="rx-dia-cuando" data-dia="${d}"></span><span class="rx-dia-n">${del.length} ejercicio${del.length === 1 ? '' : 's'}</span></header>
-        <div class="rx-dia-lista">${del.map(tarjeta).join('')}</div></section>`;
+        <div class="rx-dia-lista">${del.map(tarjeta).join('')}</div>
+        <form class="rx-dia-add" data-dia="${d}"><label class="sr" for="add-${d}">Añadir ejercicio al día ${d}</label><input id="add-${d}" type="text" list="lib-names" placeholder="+ Añadir ejercicio al día ${d}…" autocomplete="off"><button class="btn btn-ghost" type="submit">Añadir</button></form></section>`;
     }).join('');
     $$('#rx-list .act').forEach(b => b.addEventListener('click', () => {
       const r = plan[b.dataset.i]; r.accion = b.dataset.a;
@@ -315,6 +316,11 @@
       $('#dose-' + inp.dataset.i).innerHTML = lineaDosis(r); contar();
     }));
     $$('#rx-list .rx-extra input').forEach(inp => inp.addEventListener('input', () => { plan[inp.dataset.i][inp.dataset.x] = inp.value; }));
+    engancharCardio();
+    $$('#rx-list .rx-dia-add').forEach(f => f.addEventListener('submit', e => {
+      e.preventDefault(); const inp = f.querySelector('input');
+      if (anadirEjercicio(inp.value, Number(f.dataset.dia))) $('#add-' + f.dataset.dia)?.focus();
+    }));
     contar();
   }
   function contar(desdeTira) {
@@ -340,13 +346,63 @@
       el.textContent = L[d] + ' ' + f.getDate();
     });
   }
-  $('#add-ex').addEventListener('click', () => {
-    const nombre = $('#add-name').value.trim(); if (!nombre) return;
-    const cardio = /correr|carrera|cardio|bici|trote|caminar/i.test(nombre);
-    plan.push({ id: null, dia: +$('#add-day').value, tipo: cardio ? 'cardio' : 'fuerza', ejercicio: nombre, indicacion: '', video: videoDe(nombre), base: null,
+  /** Añade un ejercicio a un día. Correr, rodaje, series de carrera, bici… entran como cardio. */
+  function anadirEjercicio(texto, d) {
+    const nombre = String(texto || '').trim(); if (!nombre) return false;
+    const cardio = /correr|carrera|cardio|bici|trote|caminar|rodaje|tirada|run/i.test(nombre);
+    plan.push({ id: null, dia: d, tipo: cardio ? 'cardio' : 'fuerza', ejercicio: nombre, indicacion: '', video: videoDe(nombre), base: null, cardio: cardio ? { modo: 'tirada', ritmo: '', objetivo: '' } : null,
       vals: cardio ? {} : { series: '', valor: '', unidad: 'reps', kg: '', tempo: '', descanso: '' }, auto: null, accion: 'nuevo', stats: 'nuevo', dolor: null });
-    $('#add-name').value = ''; pintarPlan();
-  });
+    pintarPlan(); return true;
+  }
+  $('#add-ex').addEventListener('click', () => { if (anadirEjercicio($('#add-name').value, +$('#add-day').value)) $('#add-name').value = ''; });
+
+  /* ---------- Cardio: por series (ritmo 1 y 2 de cada serie) o tirada (ritmo por km), con objetivo ---------- */
+  function resumenCardio(c) {
+    if (!c) return '';
+    if (c.modo === 'series') {
+      const s = c.series || [], r = s[0] ? [s[0].r1, s[0].r2].filter(Boolean).join(' / ') : '';
+      return [s.length ? `${s.length} series` : 'Series', r ? r + ' min/km' : '', c.objetivo].filter(Boolean).join(' · ');
+    }
+    return ['Tirada', c.ritmo ? c.ritmo + ' min/km' : '', c.objetivo].filter(Boolean).join(' · ');
+  }
+  function formCardio(r, i) {
+    const c = r.cardio || (r.cardio = { modo: 'tirada', ritmo: '', objetivo: '' });
+    const ritmo = (k, v, etiqueta, j = '') => `<label>${j !== '' && j > 0 ? `<span class="sr">${etiqueta}, serie ${j + 1}</span>` : etiqueta}<input data-ci="${i}" data-ck="${k}" ${j !== '' ? `data-cj="${j}"` : ''} type="text" inputmode="numeric" placeholder="5:30" maxlength="12" value="${esc(v || '')}"></label>`;
+    const filas = c.modo === 'series' ? (c.series || []).map((s, j) => `<div class="cardio-serie"><span class="num">Serie ${j + 1}</span>${ritmo('r1', s.r1, 'Ritmo 1 (min/km)', j)}${ritmo('r2', s.r2, 'Ritmo 2 (min/km)', j)}</div>`).join('') : '';
+    return `<div class="cardio-edit">
+      <div class="chips" role="group" aria-label="Tipo de cardio"><button class="chip" type="button" data-cmodo="series" data-ci="${i}" aria-pressed="${c.modo === 'series'}">Series</button><button class="chip" type="button" data-cmodo="tirada" data-ci="${i}" aria-pressed="${c.modo === 'tirada'}">Tirada</button></div>
+      ${c.modo === 'series'
+        ? `<div class="cardio-fila"><label>Nº de series<input data-ci="${i}" data-cn="1" type="number" inputmode="numeric" min="1" max="30" value="${(c.series || []).length || ''}"></label><label>Objetivo<input data-ci="${i}" data-ck="objetivo" type="text" maxlength="120" placeholder="Ej.: 6 × 400 m" value="${esc(c.objetivo || '')}"></label></div>${filas}`
+        : `<div class="cardio-fila">${ritmo('ritmo', c.ritmo, 'Ritmo (min/km)')}<label>Objetivo<input data-ci="${i}" data-ck="objetivo" type="text" maxlength="120" placeholder="Ej.: 5 km o 30 min" value="${esc(c.objetivo || '')}"></label></div>`}
+    </div>`;
+  }
+  function engancharCardio() {
+    $$('#rx-list [data-cmodo]').forEach(b => b.addEventListener('click', () => {
+      const r = plan[b.dataset.ci], c = r.cardio || {};
+      r.cardio = b.dataset.cmodo === 'series' ? { modo: 'series', series: c.series?.length ? c.series : [{ r1: '', r2: '' }], objetivo: c.objetivo || '' } : { modo: 'tirada', ritmo: c.ritmo || '', objetivo: c.objetivo || '' };
+      if (!r.accion) r.accion = 'editar';
+      pintarPlan();
+    }));
+    $$('#rx-list [data-cn]').forEach(inp => inp.addEventListener('change', () => {
+      const r = plan[inp.dataset.ci], n = Math.max(1, Math.min(30, Math.round(Number(inp.value) || 1))), s = r.cardio.series || [];
+      r.cardio.series = Array.from({ length: n }, (_, j) => s[j] || { r1: s[j - 1]?.r1 || '', r2: s[j - 1]?.r2 || '' });   // las nuevas copian el ritmo de la anterior
+      if (!r.accion) r.accion = 'editar';
+      setTimeout(pintarPlan);   // fuera del «change»: puede saltar al perder el foco mientras se repinta la lista
+    }));
+    $$('#rx-list [data-ck]').forEach(inp => inp.addEventListener('input', () => {
+      const r = plan[inp.dataset.ci], k = inp.dataset.ck;
+      if (inp.dataset.cj !== undefined) {
+        const j = +inp.dataset.cj, viejo = r.cardio.series[j][k];
+        r.cardio.series[j][k] = inp.value.trim();
+        for (let m = j + 1; m < r.cardio.series.length && (r.cardio.series[m][k] === '' || r.cardio.series[m][k] === viejo); m++) {
+          r.cardio.series[m][k] = r.cardio.series[j][k];
+          const o = $(`#rx-list [data-ci="${inp.dataset.ci}"][data-ck="${k}"][data-cj="${m}"]`); if (o) o.value = r.cardio.series[m][k];
+        }
+      } else r.cardio[k] = inp.value.trim();
+      if (!r.accion) r.accion = 'editar';
+      $('#dose-' + inp.dataset.ci).innerHTML = lineaDosis(r); contar();
+    }));
+  }
 
   function mensajeSugerido() {
     const p = F.paciente, total = p.semanas, rest = total - destino + 1, dm = F.progreso.dolor.find(d => d.semana === F.semana);
@@ -364,7 +420,7 @@
     const dmSem = F.progreso.dolor.find(d => d.semana === F.semana)?.media ?? '';
     const ejercicios = plan.slice().sort((a, b) => a.dia - b.dia).map(r => {
       const v = r.tipo === 'cardio' ? {} : (r.vals || r.base || {});
-      return { dia: r.dia, tipo: r.tipo, ejercicio: r.ejercicio, series: v.series, valor: v.valor, unidad: v.unidad, kg: v.kg, tempo: v.tempo, descanso: v.descanso, indicacion: r.indicacion, video: r.video };
+      return { dia: r.dia, tipo: r.tipo, ejercicio: r.ejercicio, series: v.series, valor: v.valor, unidad: v.unidad, kg: v.kg, tempo: v.tempo, descanso: v.descanso, indicacion: r.indicacion, video: r.video, cardio: r.tipo === 'cardio' ? r.cardio : null };
     });
     const decisiones = plan.filter(r => r.id).map(r => ({ prescripcionId: r.id, ejercicio: r.ejercicio, accion: r.accion, propuesta: r.auto || r.base || {}, final: r.vals || r.base || {}, dolorMedio: dmSem }));
     try {

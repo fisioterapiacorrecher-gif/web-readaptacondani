@@ -258,6 +258,14 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - Gráfica de barras por sesión (últimas 14) con el corte del dolor: verde 0–4, ámbar 5, rojo 6–10. En la app
   (Progreso) y en el panel (revisión semanal, debajo del dolor diario). La dificultad también sale en el esquema y en Registros.
 
+## Preparar semana más rápido y cardio por series o tirada (motor 1.17.0, 22/12/2026)
+
+- La tira de días L–D se puede plegar («Ocultar días»; se recuerda en el navegador) y cada día tiene su propio campo
+  «+ Añadir ejercicio al día N» al final de su grupo.
+- Cardio: botones «Series» (nº de series, objetivo y una fila por serie con ritmo 1 y ritmo 2 en min/km; al escribir el
+  ritmo de una serie, las siguientes vacías lo copian) o «Tirada» (ritmo en min/km y objetivo). Columna nueva
+  `Prescripcion.cardio` (JSON limpio con `cardioTexto_`). El paciente lo ve en la lista y en la ficha (tabla de ritmos).
+
 ## Ideas anotadas (siguientes cambios)
 
 - **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el

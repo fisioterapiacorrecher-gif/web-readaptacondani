@@ -82,10 +82,18 @@
   /** estado: { inicio, orden: [días tocados en orden] }. Sesión k = k-ésimo día tocado. */
   function tira(cont, F, semana, estado, sesiones, alCambiar) {
     const fechas = Array.from({ length: 7 }, (_, i) => masDias(estado.inicio, i)), n = sesiones.length, k = estado.orden.filter(d => d != null).length;
+    let plegada = false; try { plegada = localStorage.getItem('rcd_tira_plegada') === '1'; } catch { }
+    cont.classList.toggle('plegada', plegada);
     cont.innerHTML = `<div class="tira-cab"><p class="sec-title">Días de entrenamiento · semana ${semana}</p>
+        <button class="act tira-plegar" type="button" aria-expanded="${!plegada}">${plegada ? 'Mostrar días' : 'Ocultar días'}</button>
         <div class="tira-sem"><button class="act" type="button" data-mov="-7" aria-label="Semana anterior">‹</button><span>${rango(estado.inicio)}</span><button class="act" type="button" data-mov="7" aria-label="Semana siguiente">›</button></div></div>
       <div class="tira-dias">${fechas.map((f, i) => { const pos = estado.orden.indexOf(i); return `<button type="button" class="tira-d${pos >= 0 ? ' on' : ''}" data-d="${i}" aria-pressed="${pos >= 0}" aria-label="${LARGOS[i]} ${new Date(f + 'T12:00:00').getDate()}${pos >= 0 ? ', día ' + sesiones[pos] : ''}"><b>${LETRAS[i]}</b><span class="num">${new Date(f + 'T12:00:00').getDate()}</span><i>${pos >= 0 ? 'Día ' + (sesiones[pos] ?? pos + 1) : ''}</i></button>`; }).join('')}</div>
       <p class="mute tira-pie ${n && k !== n ? 'lvl-high' : ''}">${!n ? 'Añade ejercicios para elegir los días.' : k === n ? estado.orden.map((d, j) => `Día ${sesiones[j]} → ${LARGOS[d]} ${new Date(fechas[d] + 'T12:00:00').getDate()}`).join(' · ') : estado.orden.includes(null) ? `Toca el día nuevo para el Día ${sesiones[estado.orden.indexOf(null)]}.` : `Toca ${n} día${n > 1 ? 's' : ''} en orden: el primero será el Día ${sesiones[0]}${n > 1 ? `, el segundo el Día ${sesiones[1]}…` : '.'} (llevas ${k})`}</p>`;
+    $('.tira-plegar', cont).addEventListener('click', e => {
+      const p = !cont.classList.contains('plegada'); cont.classList.toggle('plegada', p);
+      e.target.textContent = p ? 'Mostrar días' : 'Ocultar días'; e.target.setAttribute('aria-expanded', String(!p));
+      try { localStorage.setItem('rcd_tira_plegada', p ? '1' : '0'); } catch { }
+    });
     $$('[data-d]', cont).forEach(b => b.addEventListener('click', () => {
       const d = Number(b.dataset.d), pos = estado.orden.indexOf(d);
       // Quitar un día deja su hueco; el siguiente día que toques ocupa esa sesión (así cambias un día sin reordenar las demás)
