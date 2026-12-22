@@ -86,13 +86,13 @@ Todo en `data/rcd-datos.js` (lo usan las dos apps y lo usará la app real):
 - `js/config.js`: dirección del motor. `js/comun.js`: conexión, acceso, avisos y gráficas.
 - `data/`: plantillas, encuesta, mensajes y cuestionarios (fuente de verdad para las apps reales;
   `app/data/` solo la usan los prototipos).
-- PWA: `manifest.webmanifest`, `sw.js`, iconos en `img/`. Cabeceras de seguridad en `_headers` (Netlify).
+- PWA: `manifest.webmanifest`, `sw.js`, iconos en `img/`. Cabeceras de seguridad en `_headers` (Cloudflare Pages).
 - Probar en local sin tocar datos reales: `node app/backend/servidor-pruebas.js` → http://localhost:8787
   (el código de acceso se ve en `/__codigo?email=…`).
-- Publicación: `web/PUBLICAR.md` (Netlify + CNAME `app` en IONOS).
-- Notificaciones (Web Push): al publicar una semana, el motor llama a la función de Netlify
-  `web/netlify/functions/push.js` (empaquetada con web-push; fuente en `netlify/fuente/`), que firma y envía el aviso.
-  Claves VAPID generadas en el navegador de Dani (Ajustes del panel) y guardadas como variables de entorno en Netlify.
+- Publicación: `web/PUBLICAR.md` (Cloudflare Pages + CNAME `app` en IONOS; Netlify borrado el 22/12/2026).
+- Notificaciones (Web Push): al publicar una semana, el motor llama a la función de Cloudflare
+  `app/functions/api/push.js` (`/api/push`, WebCrypto sin librerías), que firma y envía el aviso.
+  Claves VAPID generadas en el navegador de Dani (Ajustes del panel) y guardadas como variables en Cloudflare.
   Móviles suscritos en la pestaña «Avisos». Si no hay notificación posible → email (configurable).
 
 ## Formulario pre-sesión e historia clínica (motor 1.2.0)
@@ -311,4 +311,4 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - Plantillas de tratamiento y de alta: se quedan así de momento. Cuando Dani deje en Drive su documento
   nuevo, se actualizan desde ahí.
 - Ideas de mejora (cuando Dani quiera): el repositorio de GitHub es **público**; valorar hacerlo privado
-  (GitHub → Settings → Change visibility). Netlify sigue funcionando igual. No hay datos de pacientes en el repo.
+  (GitHub → Settings → Change visibility). Cloudflare sigue funcionando igual. No hay datos de pacientes en el repo.

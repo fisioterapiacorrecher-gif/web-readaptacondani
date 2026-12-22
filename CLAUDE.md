@@ -97,12 +97,3 @@ Todas vienen de github.com/emilkowalski/skills (MIT) y llevan su `LICENSE`.
 Carpeta `app/`: app propia para sustituir las hojas de Google del curso (PhysiOne). Lee `app/README.md`
 antes de tocarla: tiene el análisis del sistema actual, las decisiones tomadas con Dani y lo pendiente.
 Datos de pacientes reales: nunca en el repo; para pruebas, solo el paciente «RICARDO».
-
-### Recordar a Dani al empezar la conversación (pedido el 20/12/2026)
-
-En el primer mensaje de la próxima conversación, antes de nada, recuérdale esto y pregúntale si ya lo ha
-hecho. Cuando confirme que una está hecha, bórrala de esta lista.
-
-1. **Borrar el proyecto de Netlify** (la app ya va en Cloudflare). Antes: Panel › Ajustes › «Dirección de la app para
-   pacientes» = `https://app.rcdclinic.com`. Después: quitar del repo `app/web/netlify.toml` y `app/web/netlify/`
-   y actualizar las menciones a Netlify en `app/README.md` y `app/web/js/panel.js`.

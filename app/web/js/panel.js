@@ -734,13 +734,13 @@ Esta clave solo sirve para apuntar el Setter: no la uses para nada más ni la co
     });
   }
 
-  /* ---------- Notificaciones: claves generadas en este navegador (solo se copian a Netlify y al motor) ---------- */
+  /* ---------- Notificaciones: claves generadas en este navegador (solo se copian a Cloudflare y al motor) ---------- */
   const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function pintarPush(nuevas) {
     const c = CFG.config || {}, activas = !!c.PUSH_CLAVE_PUBLICA;
     const fila = (nombre, valor) => `<div class="clave"><div class="row"><b>${nombre}</b><button class="btn btn-ghost" type="button" data-copy="${esc(valor)}">Copiar</button></div><code>${esc(valor)}</code></div>`;
     $('#push-card').innerHTML = nuevas ? `
-      <p><b>Claves generadas.</b> Cópialas ahora en Netlify: <b>Site configuration → Environment variables → Add a variable</b>, una por una, con estos nombres exactos.
+      <p><b>Claves generadas.</b> Cópialas ahora en Cloudflare, una por una, con estos nombres exactos (abajo te digo dónde).
         La clave privada no se guarda en ningún otro sitio: si cierras esta página sin copiarla, genera otras.</p>
       ${fila('VAPID_PUBLIC_KEY', nuevas.pub)}${fila('VAPID_PRIVATE_KEY', nuevas.priv)}${fila('PUSH_SECRETO', nuevas.secreto)}
       <p class="mute">Cópialas en Cloudflare: tu proyecto › <b>Settings › Variables and Secrets › Add</b> (tipo «Secret», en Production), con estos tres nombres. Después, <b>Deployments › … › Retry deployment</b> para que las use. Listo: los pacientes verán «Activar notificaciones» en su app.</p>`

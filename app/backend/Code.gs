@@ -1415,7 +1415,7 @@ function ultimosDias_(lista, n) {
   return lista.filter(d => new Date(d.fecha).getTime() >= limite).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
 }
 
-/** Envía una notificación a todos los móviles del paciente a través del servicio de Netlify.
+/** Envía una notificación a todos los móviles del paciente a través de la función de Cloudflare (/api/push).
     Devuelve cuántas se entregaron. Los móviles que ya no existen se borran solos. */
 function notificar_(cfg, pacienteId, titulo, texto, url) {
   const subs = buscar_('Avisos', a => a.pacienteId === pacienteId);

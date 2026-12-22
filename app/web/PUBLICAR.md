@@ -6,7 +6,7 @@ La carpeta `app/web/` es la app ya terminada: no hay que compilar nada.
 - `app/functions/api/push.js` → la función que manda las notificaciones al móvil (`/api/push`)
 
 Usamos **Cloudflare Pages** (gratis, sin publicidad, HTTPS automático). Hasta diciembre de 2026 estuvo en
-Netlify: el plan gratuito de Netlify cobra créditos por cada publicación y mete un botón «Powered by Netlify».
+Netlify (proyecto ya borrado): el plan gratuito de Netlify cobra créditos por cada publicación y mete un botón «Powered by Netlify».
 El DNS del dominio sigue en **IONOS**: allí solo se cambia una línea.
 
 ## 1. Cloudflare: conectar el repositorio
