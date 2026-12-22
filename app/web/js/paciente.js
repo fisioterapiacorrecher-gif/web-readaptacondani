@@ -478,9 +478,10 @@
     const p = Y.paciente;
     $('#prog-eyebrow').textContent = `Gráficas de mejora · desde el ${new Date(p.fechaInicio + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`;
     const t = D.plantillas.find(x => x.id === p.plantilla);
-    if (t) {
-      $('#phases').innerHTML = t.fases.map(f => `<div class="ph ${Y.semana > f.a ? 'done' : Y.semana >= f.de ? 'now' : ''}" style="flex-basis:${(f.a - f.de + 1) / t.semanas * 100}%"><i></i><b>${esc(f.nombre)}</b></div>`).join('');
-      const fase = t.fases.find(f => Y.semana >= f.de && Y.semana <= f.a);
+    const FP = window.RCDUI.fasesPaciente(p, t, Y.semana);
+    if (FP.fases.length) {
+      $('#phases').innerHTML = FP.fases.map((f, i) => `<div class="ph ${i < FP.actual ? 'done' : i === FP.actual ? 'now' : ''}" style="flex-basis:${(f.a - f.de + 1) / FP.total * 100}%"><i></i><b>${esc(f.nombre)}</b></div>`).join('');
+      const fase = FP.fases[FP.actual];
       $('#phase-text').innerHTML = `Estás en la fase <b class="text-coral">${esc(fase?.nombre ?? '')}</b> · semana ${Y.semana} de ${p.semanas}.`;
     } else { $('#phases').innerHTML = ''; $('#phase-text').textContent = `Semana ${Y.semana} de ${p.semanas}.`; }
     $('#alta-list').innerHTML = Y.alta.length ? Y.alta.map(a => `<li><b>${esc(a.prueba)}</b><span>${esc(a.criterio)}${a.resultado ? ` · <b class="soft">tu resultado: ${esc(a.resultado)}</b>` : ''}</span><em>${a.superada ? 'Superada' : 'Pendiente'}</em></li>`).join('') : '<li><span>Dani te dirá tus pruebas de alta.</span></li>';

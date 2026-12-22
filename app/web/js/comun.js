@@ -168,5 +168,14 @@
       etiquetas: ult.map((x, i) => ult.length <= 7 || i === 0 || i === ult.length - 1 ? x.fecha.slice(8) + '/' + x.fecha.slice(5, 7) : '') });
   }
 
-  window.RCDUI = { $, $$, esc, fmt, guardado, crearApi, pantallaAcceso, toast, lineas, barras, escala, vacio, nivel, media, colorNivel, graficaDificultad };
+  /** Fases del paciente: las suyas (si Dani las adaptó) o las de su plantilla. «actual» la marca Dani; si no, va por semanas. */
+  function fasesPaciente(p, t, semana) {
+    const fases = (p && Array.isArray(p.fases) && p.fases.length ? p.fases : t?.fases || []).map(f => ({ nombre: f.nombre, de: Number(f.de), a: Number(f.a), objetivo: f.objetivo }));
+    let actual = p && p.faseActual != null && p.faseActual !== '' && fases[p.faseActual] ? Number(p.faseActual) : fases.findIndex(f => semana >= f.de && semana <= f.a);
+    if (actual < 0 && fases.length) actual = semana > fases[fases.length - 1].a ? fases.length - 1 : 0;
+    const total = Math.max(1, fases.reduce((t, f) => t + (f.a - f.de + 1), 0));
+    return { fases, actual, total, propias: !!(p && Array.isArray(p.fases) && p.fases.length) };
+  }
+
+  window.RCDUI = { $, $$, esc, fmt, guardado, crearApi, pantallaAcceso, toast, lineas, barras, escala, vacio, nivel, media, colorNivel, graficaDificultad, fasesPaciente };
 })();

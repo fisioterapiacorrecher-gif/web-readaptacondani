@@ -266,6 +266,14 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   ritmo de una serie, las siguientes vacías lo copian) o «Tirada» (ritmo en min/km y objetivo). Columna nueva
   `Prescripcion.cardio` (JSON limpio con `cardioTexto_`). El paciente lo ve en la lista y en la ficha (tabla de ritmos).
 
+## Fases propias de cada paciente (motor 1.20.0, 22/12/2026)
+
+- Debajo del «Mensaje para el paciente» (al preparar o editar una semana) sale «Fases de NOMBRE» con la misma barra:
+  tocar una fase la marca como la actual; «Ajustar fases y semanas» cambia nombres y semanas, añade o quita fases y
+  «Volver a las de la plantilla». Se guarda al publicar. Si no se toca, queda igual que estaba.
+- `Pacientes` gana `fases` (JSON) y `faseActual` (índice; vacío = por semanas). Alta, el mensaje sugerido y la app del
+  paciente (Progreso) usan esas fases (`RCDUI.fasesPaciente`).
+
 ## Editar una semana ya publicada (motor 1.19.0, 22/12/2026)
 
 - Revisión semanal: botón «Editar semana» junto a «La semana N: planificado y hecho» (solo si esa semana está publicada).

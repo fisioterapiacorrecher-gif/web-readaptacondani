@@ -413,3 +413,22 @@ a.btn.btn-primary { color: var(--black); }
 .edit-aviso[hidden] { display: none; }
 .rx-mover { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-mute); }
 .rx-mover select { font-size: 13px; padding: 6px 28px 6px 10px; min-height: 0; width: auto; }
+
+/* Fases del paciente debajo del mensaje de la semana */
+.fases-edit { display: grid; gap: 10px; padding: 14px 0 4px; border-top: 1px solid var(--border); margin-top: 4px; }
+.fases-edit:empty { display: none; }
+.fe-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.fe-cab .sec-title { margin: 0; }
+.fe-cab .mute { font-size: 12px; }
+.fe-barra .ph { background: none; border: 0; padding: 6px 0; text-align: left; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; transition: transform .16s var(--ease); }
+.fe-barra .ph:active { transform: scale(0.97); }
+.fe-barra .ph:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .fe-barra .ph:not(.now):hover i { background: rgba(255,52,52,.3); } }
+.fe-txt { margin: 0; font-size: 14px; }
+.fe-ajustar summary { cursor: pointer; font-size: 13px; color: var(--text-mute); padding: 4px 0; }
+.fe-filas { display: grid; gap: 8px; margin-top: 8px; }
+.fe-fila { display: grid; grid-template-columns: minmax(0, 1fr) 96px 80px auto; gap: 8px; align-items: end; }
+.fe-fila label { display: grid; gap: 4px; font-size: 12px; color: var(--text-mute); }
+.fe-acts { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+@media (max-width: 640px) { .fe-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .fe-fila label:first-child { grid-column: 1 / -1; } }
+.fe-fila .quitar { min-height: 48px; }

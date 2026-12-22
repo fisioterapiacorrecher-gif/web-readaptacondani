@@ -727,4 +727,20 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   paso('una semana ya publicada se puede corregir (ejercicios, días y dosis) sin perder lo apuntado');
 }
 
+{
+  // Fases propias del paciente: Dani las ajusta al publicar y marca en cuál está
+  const pa = ok(api({ action: 'crearPaciente', token: admin, nombre: 'RICARDO Fases', email: 'ricardo.fases@ejemplo.com', plantilla: 'aquiles', semanas: 12, fechaInicio: '2030-03-04' })).paciente;
+  assert.strictEqual(pa.fases, null); assert.strictEqual(pa.faseActual, null);
+  ok(api({ action: 'publicarSemana', token: admin, pacienteId: pa.id, semana: 1, ejercicios: [{ dia: 1, ejercicio: 'Puente', series: 3, valor: '10' }],
+    fases: [{ nombre: 'Fuerza', de: 3, a: 6 }, { nombre: 'Control del dolor', de: 1, a: 2, extra: 'x' }, { nombre: '', de: 9, a: 4 }], faseActual: 1 }));
+  let f = ok(api({ action: 'ficha', token: admin, pacienteId: pa.id }));
+  assert.deepStrictEqual(f.paciente.fases, [{ nombre: 'Control del dolor', de: 1, a: 2 }, { nombre: 'Fuerza', de: 3, a: 6 }, { nombre: 'Fase', de: 9, a: 9 }]);
+  assert.strictEqual(f.paciente.faseActual, 1);
+  ok(api({ action: 'publicarSemana', token: admin, pacienteId: pa.id, semana: 2, ejercicios: [{ dia: 1, ejercicio: 'Puente', series: 3, valor: '10' }] }));   // sin fases: no se tocan
+  f = ok(api({ action: 'ficha', token: admin, pacienteId: pa.id })); assert.strictEqual(f.paciente.faseActual, 1);
+  ok(api({ action: 'publicarSemana', token: admin, pacienteId: pa.id, semana: 2, ejercicios: [{ dia: 1, ejercicio: 'Puente', series: 3, valor: '10' }], fases: [{ nombre: 'Una', de: 1, a: 3 }], faseActual: 7 }));
+  f = ok(api({ action: 'ficha', token: admin, pacienteId: pa.id })); assert.strictEqual(f.paciente.faseActual, null);
+  paso('las fases de cada paciente se adaptan al publicar y se marca en cuál está');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

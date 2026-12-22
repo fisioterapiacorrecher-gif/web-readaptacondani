@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.19.0';
+const VERSION = '1.20.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -23,7 +23,7 @@ const ZONA = 'Europe/Madrid';
 /** Tablas y sus columnas. Cambiar el orden de columnas aquí cambia la hoja: no lo toques con datos dentro. */
 const TABLAS = {
   Config: ['clave', 'valor'],
-  Pacientes: ['id', 'nombre', 'email', 'telefono', 'plantilla', 'plan', 'semanas', 'fechaInicio', 'estado', 'semanaActual', 'cuestionario', 'creado', 'notas', 'canal', 'deporte', 'fechaSalida', 'motivoBaja', 'notaBaja', 'ladoLesion', 'recordatorioDolor'],
+  Pacientes: ['id', 'nombre', 'email', 'telefono', 'plantilla', 'plan', 'semanas', 'fechaInicio', 'estado', 'semanaActual', 'cuestionario', 'creado', 'notas', 'canal', 'deporte', 'fechaSalida', 'motivoBaja', 'notaBaja', 'ladoLesion', 'recordatorioDolor', 'fases', 'faseActual'],
   Codigos: ['email', 'hash', 'expira', 'intentos', 'creado', 'tipo', 'usos'],   // tipo: email (un uso) · dani (WhatsApp, varios dispositivos) · app (pasar a la app instalada)
   Accesos: ['hash', 'email', 'rol', 'pacienteId', 'expira', 'creado'],
   Prescripcion: ['id', 'pacienteId', 'semana', 'dia', 'orden', 'tipo', 'ejercicio', 'series', 'valor', 'unidad', 'kg', 'tempo', 'descanso', 'indicacion', 'video', 'publicada', 'creado', 'cardio'],   // cardio: JSON {modo: series|tirada, series:[{r1,r2}], ritmo, objetivo}
@@ -488,6 +488,11 @@ const ACC = {
       borrar_('Mensajes', m => m.pacienteId === p.id && Number(m.semana) === semana);
       if (req.mensaje) anadir_('Mensajes', { id: id_(), pacienteId: p.id, semana, texto: texto_(req.mensaje, 1500), fecha: new Date().toISOString() });
       if (semana > Number(p.semanaActual || 0)) actualizar_('Pacientes', x => x.id === p.id, { semanaActual: semana });
+      // Fases del paciente tal como Dani las deja al publicar (o corregir) la semana
+      if (Array.isArray(req.fases)) {
+        const fs = fasesTexto_(req.fases), n = Number(req.faseActual);
+        actualizar_('Pacientes', x => x.id === p.id, { fases: fs ? JSON.stringify(fs) : '', faseActual: fs && req.faseActual !== null && req.faseActual !== '' && n >= 0 && n < fs.length ? Math.round(n) : '' });
+      }
       // Qué semana del calendario es y qué día de la semana toca cada sesión
       const sesiones = [...new Set((req.ejercicios || []).map(e => Number(e.dia) || 1))].sort((a, b) => a - b);
       const info = semanaInfo_(p, semana, { inicio: req.inicio, dias: req.dias, sesiones });
@@ -1380,7 +1385,14 @@ function paciente_(id) {
 
 function publicoPaciente_(p) {
   return { id: p.id, nombre: p.nombre, email: p.email, telefono: p.telefono, plantilla: p.plantilla, plan: p.plan, semanas: Number(p.semanas), fechaInicio: fecha_(p.fechaInicio), estado: p.estado, semanaActual: Number(p.semanaActual), cuestionario: p.cuestionario,
-    canal: p.canal || '', deporte: p.deporte || '', fechaSalida: p.fechaSalida ? fecha_(p.fechaSalida) : '', motivoBaja: p.motivoBaja || '', notaBaja: p.notaBaja || '', ladoLesion: p.ladoLesion || '', recordatorioDolor: p.recordatorioDolor || '' };
+    canal: p.canal || '', deporte: p.deporte || '', fechaSalida: p.fechaSalida ? fecha_(p.fechaSalida) : '', motivoBaja: p.motivoBaja || '', notaBaja: p.notaBaja || '', ladoLesion: p.ladoLesion || '', recordatorioDolor: p.recordatorioDolor || '',
+    fases: parse_(p.fases, null), faseActual: p.faseActual === '' || p.faseActual == null ? null : Number(p.faseActual) };
+}
+/** Fases propias del paciente (Dani las adapta cada semana): [{nombre, de, a}], máx. 10. */
+function fasesTexto_(lista) {
+  if (!Array.isArray(lista)) return null;
+  const f = lista.slice(0, 10).map(x => { const de = Math.max(1, Math.min(60, Math.round(Number(x.de) || 1))); return { nombre: texto_(x.nombre, 40) || 'Fase', de, a: Math.max(de, Math.min(60, Math.round(Number(x.a) || de))) }; });
+  return f.length ? f.sort((a, b) => a.de - b.de) : null;
 }
 
 function limpiarPresc_(x) {

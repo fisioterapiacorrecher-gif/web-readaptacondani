@@ -218,11 +218,60 @@
     $('#edit-aviso').hidden = false;
     $('#edit-aviso').textContent = 'Cambia lo que necesites: ejercicios, series, el día de cada ejercicio o los días de la semana. Lo que ya haya apuntado el paciente se conserva. No se le avisa.';
     $('#note').value = (F.mensajes || []).find(m => m.semana === s)?.texto || '';
+    cargarFases(s);
     tiraEstado = window.RCDSemanas.estadoTira(F, s, sesionesPlan()); tiraSesiones = '';
     pintarRevision(); pintarTira(); pintarPlan();
     $('#prep-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('#edit-cancel').addEventListener('click', () => { editando = null; prepararPlan(); pintarRevision(); });
+
+  /* ---------- Fases del paciente (debajo del mensaje): se ven igual cada semana y Dani las cambia si hace falta ---------- */
+  let FE = null;   // { fases: [{nombre, de, a}], actual, abierto }
+  function cargarFases(semana) {
+    const t = plantillaDe(F.paciente), FP = window.RCDUI.fasesPaciente(F.paciente, t, semana);
+    FE = { fases: FP.fases.map(f => ({ nombre: f.nombre, de: f.de, a: f.a })), actual: FP.actual, abierto: false, cambiadas: false };
+    pintarFasesEdit();
+  }
+  function pintarFasesEdit() {
+    const box = $('#fases-edit'); if (!box || !FE) return;
+    const quien = esc(F.paciente.nombre.split(' ')[0]);
+    const total = Math.max(1, FE.fases.reduce((t, f) => t + (f.a - f.de + 1), 0));
+    box.innerHTML = `
+      <div class="fe-cab"><span class="sec-title">Fases de ${quien}</span><span class="mute">${FE.fases.length ? 'Toca la fase en la que está' : 'Sin fases'}</span></div>
+      ${FE.fases.length ? `<div class="phases fe-barra" role="radiogroup" aria-label="Fase en la que está ${quien}">${FE.fases.map((f, i) => `<button type="button" role="radio" aria-checked="${i === FE.actual}" class="ph ${i < FE.actual ? 'done' : i === FE.actual ? 'now' : ''}" data-fase="${i}" style="flex-basis:${(f.a - f.de + 1) / total * 100}%"><i></i><b>${esc(f.nombre)}</b><span>S${f.de}${f.a > f.de ? '–' + f.a : ''}</span></button>`).join('')}</div>
+        <p class="fe-txt">Esta semana: fase <b class="text-coral">${esc(FE.fases[FE.actual]?.nombre || '')}</b>${FE.cambiadas ? ' · <span class="mute">cambiada, se guarda al publicar</span>' : ''}</p>` : ''}
+      <details class="fe-ajustar" ${FE.abierto ? 'open' : ''}><summary>Ajustar fases y semanas</summary>
+        <div class="fe-filas">${FE.fases.map((f, i) => `<div class="fe-fila">
+          <label>Fase<input type="text" maxlength="40" data-fe="${i}" data-k="nombre" value="${esc(f.nombre)}"></label>
+          <label>De la semana<input type="number" min="1" max="60" inputmode="numeric" data-fe="${i}" data-k="de" value="${f.de}"></label>
+          <label>a la<input type="number" min="1" max="60" inputmode="numeric" data-fe="${i}" data-k="a" value="${f.a}"></label>
+          <button class="quitar" type="button" data-fe-quitar="${i}">Quitar</button></div>`).join('')}</div>
+        <div class="fe-acts"><button class="mt-add" type="button" id="fe-add">+ Añadir fase</button>${plantillaDe(F.paciente) ? '<button class="mt-add" type="button" id="fe-plantilla">Volver a las de la plantilla</button>' : ''}</div>
+      </details>`;
+    const marca = () => { FE.cambiadas = true; };
+    $$('[data-fase]', box).forEach(b => b.addEventListener('click', () => { FE.actual = Number(b.dataset.fase); marca(); pintarFasesEdit(); }));
+    $('.fe-ajustar', box).addEventListener('toggle', e => { FE.abierto = e.target.open; });
+    $$('[data-fe]', box).forEach(inp => inp.addEventListener('change', () => {
+      const f = FE.fases[inp.dataset.fe], k = inp.dataset.k;
+      if (k === 'nombre') f.nombre = inp.value.trim() || 'Fase';
+      else { f[k] = Math.max(1, Math.min(60, Math.round(Number(inp.value) || 1))); if (f.a < f.de) { if (k === 'de') f.a = f.de; else f.de = f.a; } }
+      marca(); setTimeout(pintarFasesEdit);
+    }));
+    $$('[data-fe-quitar]', box).forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.feQuitar); FE.fases.splice(i, 1);
+      if (FE.actual >= FE.fases.length) FE.actual = Math.max(0, FE.fases.length - 1); else if (i < FE.actual) FE.actual--;
+      marca(); pintarFasesEdit();
+    }));
+    $('#fe-add', box).addEventListener('click', () => {
+      const ult = FE.fases[FE.fases.length - 1], de = ult ? ult.a + 1 : 1;
+      FE.fases.push({ nombre: 'Nueva fase', de, a: de }); marca(); pintarFasesEdit();
+      const ins = $$('[data-k="nombre"]', box); ins[ins.length - 1]?.select();
+    });
+    $('#fe-plantilla', box)?.addEventListener('click', () => {
+      const t = plantillaDe(F.paciente); FE.fases = t.fases.map(f => ({ nombre: f.nombre, de: f.de, a: f.a }));
+      const i = FE.fases.findIndex(f => destino >= f.de && destino <= f.a); FE.actual = i < 0 ? 0 : i; marca(); pintarFasesEdit();
+    });
+  }
 
   function prepararPlan() {
     editando = null; $('#edit-cancel').hidden = true; $('#edit-aviso').hidden = true;
@@ -241,6 +290,7 @@
     });
     if (!plan.length && t) usarPlantilla(true);
     tiraEstado = window.RCDSemanas.estadoTira(F, destino, sesionesPlan());
+    cargarFases(destino);
     $('#note').value = mensajeSugerido();
     pintarPlan();
   }
@@ -431,7 +481,7 @@
   function mensajeSugerido() {
     const p = F.paciente, total = p.semanas, rest = total - destino + 1, dm = F.progreso.dolor.find(d => d.semana === F.semana);
     // La fase de la semana que se va a publicar (de su plantilla): el mensaje cuenta en qué nos centramos
-    const t = plantillaDe(p), fase = t?.fases?.find(f => destino >= f.de && destino <= f.a);
+    const t = plantillaDe(p), FPm = window.RCDUI.fasesPaciente(p, t, destino), fase = FPm.fases[FPm.actual];
     const id = destino === 1 ? 'primera' : destino === total ? 'ultima' : rest <= 3 ? 'semanal-final' : fase && fase.de === destino ? 'fase-nueva' : destino <= 4 ? 'semanal-inicio' : 'semanal-medio';
     const m = D.mensajes.find(x => x.id === id);
     const meses = Math.floor(F.semana / 4);
@@ -450,7 +500,8 @@
     try {
       const dias = window.RCDSemanas.paraPublicar(tiraEstado, sesionesPlan()) || {};
       const corrige = editando;
-      const r = await api('publicarSemana', { pacienteId: F.paciente.id, semana: destino, ejercicios, decisiones, mensaje: $('#note').value.trim(), avisar: !corrige, inicio: dias.inicio, dias: dias.dias });
+      const r = await api('publicarSemana', { pacienteId: F.paciente.id, semana: destino, ejercicios, decisiones, mensaje: $('#note').value.trim(), avisar: !corrige, inicio: dias.inicio, dias: dias.dias,
+        fases: FE ? FE.fases : undefined, faseActual: FE ? FE.actual : undefined });
       const quien = F.paciente.nombre.split(' ')[0];
       if (corrige) toast(`Semana ${destino} corregida · ${quien} la verá cambiada al abrir su app`);
       else toast(`Semana ${destino} publicada · ${r.aviso === 'notificacion' ? quien + ' recibirá una notificación en el móvil' : r.aviso === 'email' ? quien + ' recibirá un email' : 'la verá al abrir su app'}`);
@@ -470,14 +521,14 @@
   }
 
   /* ---------- Alta ---------- */
-  const barraFases = (t, cur) => `<div class="phases" role="img" aria-label="Fases del tratamiento">${t.fases.map(f => {
-    const st = cur ? (cur > f.a ? 'done' : cur >= f.de ? 'now' : '') : '';
-    return `<div class="ph ${st}" style="flex-basis:${(f.a - f.de + 1) / t.semanas * 100}%"><i></i><b>${esc(f.nombre)}</b><span>S${f.de}${f.a > f.de ? '–' + f.a : ''}</span></div>`;
+  const barraFases = FP => `<div class="phases" role="img" aria-label="Fases del tratamiento">${FP.fases.map((f, i) => {
+    const st = i < FP.actual ? 'done' : i === FP.actual ? 'now' : '';
+    return `<div class="ph ${st}" style="flex-basis:${(f.a - f.de + 1) / FP.total * 100}%"><i></i><b>${esc(f.nombre)}</b><span>S${f.de}${f.a > f.de ? '–' + f.a : ''}</span></div>`;
   }).join('')}</div>`;
   function pintarAlta() {
     const t = plantillaDe(F.paciente), A = F.alta, todas = A.length && A.every(a => a.superada);
     $('#alta').innerHTML = `
-      ${t ? `<div class="card" style="display:grid;gap:12px"><p class="sec-title">${esc(t.nombre)} · semana ${F.semana} de ${F.paciente.semanas}</p>${barraFases(t, F.semana)}</div>` : ''}
+      ${(() => { const FP = window.RCDUI.fasesPaciente(F.paciente, t, F.semana); return FP.fases.length ? `<div class="card" style="display:grid;gap:12px"><p class="sec-title">${esc(t?.nombre || 'Fases')} · semana ${F.semana} de ${F.paciente.semanas}</p>${barraFases(FP)}<p class="mute">Las fases se ajustan al preparar cada semana, debajo del mensaje.</p></div>` : ''; })()}
       <div class="card"><p class="mute" style="margin-bottom:10px">${esc(F.paciente.nombre.split(' ')[0])} ve esta lista en su app. Apunta el resultado y márcala cuando la supere.</p>
         <div class="alta-rows">${A.length ? A.map(a => `<div class="alta-row">
           <div><b>${esc(a.prueba)}</b><p class="mute">Criterio: ${esc(a.criterio)}</p></div>
