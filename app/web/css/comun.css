@@ -344,3 +344,27 @@ body.az-abierto { overflow: hidden; }
 /* Leyenda de la gráfica de dificultad */
 .legend-row i.ley-ok, .legend-row i.ley-mid, .legend-row i.ley-high { width: 10px; height: 10px; border-radius: 3px; border: 0; }
 .legend-row i.ley-ok { background: var(--mint); } .legend-row i.ley-mid { background: var(--warn); } .legend-row i.ley-high { background: var(--coral); }
+
+/* Ventas › Setter: campaña de anuncios */
+.campanas { display: grid; gap: 14px; }
+.camp-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.camp-cab .sec-title { margin: 0 0 4px; }
+.camp-estado { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-soft); }
+.camp-estado i { display: inline-block; vertical-align: middle; margin-right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--text-mute); }
+.camp-estado.on i { background: var(--coral); box-shadow: 0 0 0 4px rgba(255, 52, 52, .18); }
+.camp-nueva { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.camp-nueva[hidden] { display: none; }
+.camp-nueva label { display: grid; gap: 4px; font-size: 12px; color: var(--text-mute); }
+.camp-tbl th, .camp-tbl td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.camp-tbl .n { text-align: right; }
+.camp-hist summary { cursor: pointer; font-size: 13px; color: var(--text-mute); padding: 4px 0; }
+.camp-hist ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 0; }
+.camp-hist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.camp-hist li div { display: grid; gap: 2px; font-size: 14px; }
+.camp-hist li .mute { font-size: 12px; }
+.tag-anuncios { font-family: var(--font-accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--coral); border: 1px solid rgba(255, 52, 52, .45); border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+@media (max-width: 640px) { .camp-nueva { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .camp-nueva label:first-child, .camp-nueva button { grid-column: 1 / -1; } }
+.camp-estado .camp-nombre { color: var(--text); }
+.camp-cab > div { min-width: 0; flex: 1 1 240px; }
+.camp-tbl th { vertical-align: bottom; }
+@media (max-width: 640px) { .camp-tbl th, .camp-tbl td { white-space: normal; } .camp-tbl td:first-child { min-width: 9em; } }

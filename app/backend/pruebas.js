@@ -693,4 +693,19 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   paso('las tareas salen en Google Calendar y lo que se hace en el calendario vuelve al panel');
 }
 
+{
+  // Campañas de anuncios: con nombre, una sola en marcha, sin cruzarse, y terminarla
+  assert.ok(!api({ action: 'guardarCampana', token: admin, campana: { inicio: '2030-01-01' } }).ok);                       // sin nombre
+  let r = ok(api({ action: 'guardarCampana', token: admin, campana: { nombre: 'Reels enero', inicio: '2030-01-01' } }));
+  const c = r.campanas.find(x => x.nombre === 'Reels enero'); assert.strictEqual(c.fin, '');
+  assert.ok(!api({ action: 'guardarCampana', token: admin, campana: { nombre: 'Otra', inicio: '2030-02-01' } }).ok);      // se cruza con la que sigue en marcha
+  assert.ok(!api({ action: 'guardarCampana', token: admin, campana: Object.assign({}, c, { fin: '2029-12-01' }) }).ok);    // termina antes de empezar
+  r = ok(api({ action: 'guardarCampana', token: admin, campana: Object.assign({}, c, { fin: '2030-01-20' }) }));
+  assert.strictEqual(r.campanas.find(x => x.id === c.id).fin, '2030-01-20');
+  ok(api({ action: 'guardarCampana', token: admin, campana: { nombre: 'Febrero', inicio: '2030-02-01', fin: '2030-02-10' } }));
+  r = ok(api({ action: 'borrarCampana', token: admin, id: c.id }));
+  assert.deepStrictEqual(r.campanas.map(x => x.nombre), ['Febrero']);
+  paso('las campañas de anuncios se empiezan, terminan y apuntan con nombre, sin cruzarse');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

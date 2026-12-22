@@ -266,6 +266,14 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   ritmo de una serie, las siguientes vacías lo copian) o «Tirada» (ritmo en min/km y objetivo). Columna nueva
   `Prescripcion.cardio` (JSON limpio con `cardioTexto_`). El paciente lo ve en la lista y en la ficha (tabla de ritmos).
 
+## Campañas de anuncios en el Setter (motor 1.18.0, 22/12/2026)
+
+- Ventas › Setter: tarjeta «Campaña de anuncios» con «Sí, en campaña: «nombre»» (desde cuándo y cuántos días) o
+  «No, sin campaña». «Empezar campaña» (nombre obligatorio, fecha de inicio) y «Terminar campaña» (fin = hoy).
+  «+ Apuntar una campaña pasada» con inicio y fin. Tabla nueva `Campanas` (sin cruces de fechas, solo una en marcha).
+- Comparación por día apuntado con y sin anuncios: inbounds, bienvenidas, % contestadas, llamadas y ventas cada 7
+  días. Los días del Setter dentro de una campaña llevan la etiqueta «anuncios».
+
 ## Ideas anotadas (siguientes cambios)
 
 - **Semana entera en «Hoy» (pedido por Dani, 2 dic, probando con una paciente):** ahora salen solo «Día 1, Día 2» y el

@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.17.0';
+const VERSION = '1.18.0';
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -47,6 +47,7 @@ const TABLAS = {
   Pagos: ['id', 'pacienteId', 'concepto', 'importe', 'vence', 'pagado', 'fechaPago', 'metodo', 'factura', 'notas'],
   Movimientos: ['id', 'tipo', 'fecha', 'categoria', 'concepto', 'importe', 'recurrencia', 'hasta', 'notas'], // gastos e ingresos de RCD
   Setter: ['fecha', 'bienvenidas', 'contestadas', 'inboundsInstagram', 'inboundsWhatsapp', 'followUps', 'notas'],   // un día por fila
+  Campanas: ['id', 'nombre', 'inicio', 'fin', 'notas', 'creado'],   // campañas de anuncios (fin vacío = en marcha)
   Llamadas: ['id', 'nombre', 'telefono', 'fecha', 'canal', 'origen', 'lesion', 'encaja', 'resultado', 'objeciones', 'notas', 'pacienteId', 'creado'],
   Tareas: ['id', 'texto', 'fecha', 'hecha', 'hechaEl', 'creado', 'llamadaId', 'hora', 'eventoId'],   // eventoId: su evento en el calendario «RCD · Tareas»   // llamadaId: tarea «volver a contactar» de una llamada en espera
   Objetivos: ['id', 'mes', 'tipo', 'texto', 'meta', 'hecho', 'creado'],
@@ -135,7 +136,7 @@ function doPost(e) {
 
 const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1, setterAutomatico: 1 };
 const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
-const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, guardarSetter: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
+const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
 
 function enrutar_(req) {
   const a = req.action;
@@ -658,7 +659,29 @@ const ACC = {
     return {
       setter: buscar_('Setter', () => true).map(publicoSetter_).sort((a, b) => a.fecha < b.fecha ? -1 : 1),
       llamadas: buscar_('Llamadas', () => true).map(l => Object.assign(publicoLlamada_(l), { volverEl: volver[l.id] || '' })).sort((a, b) => a.fecha < b.fecha ? 1 : -1),
+      campanas: buscar_('Campanas', () => true).map(c => ({ id: c.id, nombre: c.nombre || '', inicio: fecha_(c.inicio), fin: c.fin ? fecha_(c.fin) : '', notas: c.notas || '' })).sort((a, b) => a.inicio < b.inicio ? 1 : -1),
     };
+  },
+
+  /** Campaña de anuncios: empezar (sin fin), terminar (con fin) o apuntar una pasada. Solo puede haber una en marcha. */
+  guardarCampana(req) {
+    const c = req.campana || {};
+    const previa = c.id ? buscar_('Campanas', x => x.id === String(c.id))[0] : null;
+    const fila = { id: previa ? previa.id : id_(), nombre: texto_(c.nombre, 80), inicio: fechaTexto_(c.inicio), fin: fechaTexto_(c.fin), notas: texto_(c.notas, 300), creado: previa ? previa.creado : new Date().toISOString() };
+    if (!fila.nombre) throw publico_('Ponle un nombre a la campaña.');
+    if (!fila.inicio) throw publico_('Falta el día en que empezó la campaña.');
+    if (fila.fin && fila.fin < fila.inicio) throw publico_('La campaña no puede terminar antes de empezar.');
+    const solapa = buscar_('Campanas', x => x.id !== fila.id).some(x => {
+      const i = fecha_(x.inicio), f = x.fin ? fecha_(x.fin) : '9999-12-31';
+      return fila.inicio <= f && (fila.fin || '9999-12-31') >= i;
+    });
+    if (solapa) throw publico_('Esas fechas se cruzan con otra campaña. Termina o corrige la otra antes.');
+    conBloqueo_(() => { borrar_('Campanas', x => x.id === fila.id); anadir_('Campanas', fila); });
+    return ACC.ventas();
+  },
+  borrarCampana(req) {
+    borrar_('Campanas', x => x.id === String(req.id || ''));
+    return ACC.ventas();
   },
 
   guardarSetter(req) {

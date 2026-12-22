@@ -202,7 +202,8 @@
       const CAMPOS = [['bienvenidas', 'Bienvenidas dadas'], ['contestadas', 'Bienvenidas contestadas'], ['inboundsInstagram', 'Inbounds Instagram'], ['inboundsWhatsapp', 'Inbounds WhatsApp'], ['followUps', 'Follow ups']];
       const porDefecto = ctx.fechaSetter || (mesDe(hoyISO()) === ctx.mes ? hoyISO() : (dias[dias.length - 1]?.fecha || ctx.mes + '-01'));
       ctx.fechaSetter = null;
-      box.innerHTML = `
+      const enCampana = f => campanaDe(f);
+      box.innerHTML = `${tarjetaCampanas()}
         <form class="card fin-form setter-form" id="s-form">
           <label>Día<input type="date" id="s-fecha" value="${porDefecto}"></label>
           ${CAMPOS.map(([k, t]) => `<label>${t}<input type="number" inputmode="numeric" min="0" step="1" data-k="${k}" placeholder="0"></label>`).join('')}
@@ -210,7 +211,7 @@
           <div class="fin-form-acts ancho"><span class="mute" id="s-estado"></span><button class="btn btn-primary" type="submit">Guardar día</button></div>
         </form>
         <div class="card tbl-wrap">${dias.length ? `<table class="tbl setter-tbl"><thead><tr><th>Día</th><th>Bienv.</th><th>Contest.</th><th>%</th><th>Inb. IG</th><th>Inb. WA</th><th>Follow ups</th></tr></thead><tbody>
-          ${dias.slice().reverse().map(d => `<tr data-f="${d.fecha}" tabindex="0" title="Pulsa para corregir este día"><td>${fechaCorta(d.fecha)}</td><td>${d.bienvenidas}</td><td>${d.contestadas}</td><td class="mute">${pct(d.contestadas, d.bienvenidas)}</td><td>${d.inboundsInstagram}</td><td>${d.inboundsWhatsapp}</td><td>${d.followUps}</td></tr>`).join('')}
+          ${dias.slice().reverse().map(d => `<tr data-f="${d.fecha}" tabindex="0" title="Pulsa para corregir este día"><td>${fechaCorta(d.fecha)}${enCampana(d.fecha) ? ' <span class="tag-anuncios" title="En campaña de anuncios">anuncios</span>' : ''}</td><td>${d.bienvenidas}</td><td>${d.contestadas}</td><td class="mute">${pct(d.contestadas, d.bienvenidas)}</td><td>${d.inboundsInstagram}</td><td>${d.inboundsWhatsapp}</td><td>${d.followUps}</td></tr>`).join('')}
           </tbody></table>` : `<p class="mute">Aún no has apuntado ningún día de ${esc(nombreMes(ctx.mes).toLowerCase())}.</p>`}</div>`;
       const cargar = f => {
         const d = V.setter.find(x => x.fecha === f);
@@ -228,6 +229,68 @@
         try { V = await api('guardarSetter', { dia }); ctx.mes = mesDe(dia.fecha); toast('Día guardado'); ctx.alCambiar?.(); pintar(); } catch (x) { toast(x.message); btn.disabled = false; }
       });
       cargar($('#s-fecha', box).value);
+      engancharCampanas(box);
+    }
+
+    /* ---------- Campañas de anuncios: en marcha, duración y comparación con los días sin campaña ---------- */
+    const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000) + 1;
+    function campanaDe(f) { return (V.campanas || []).find(c => f >= c.inicio && f <= (c.fin || hoyISO())); }
+    const durTxt = n => n === 1 ? '1 día' : n + ' días';
+    /** Media por día apuntado: inbounds, bienvenidas, % contestadas; y llamadas y ventas por cada 7 días. */
+    function medias(filtro) {
+      const ds = V.setter.filter(d => filtro(d.fecha)), n = ds.length;
+      const s = k => ds.reduce((t, d) => t + (d[k] || 0), 0);
+      const ll = V.llamadas.filter(l => filtro(l.fecha));
+      return { n, inb: n ? (s('inboundsInstagram') + s('inboundsWhatsapp')) / n : null, bienv: n ? s('bienvenidas') / n : null, cont: pct(s('contestadas'), s('bienvenidas')),
+        llam7: n ? ll.length / n * 7 : null, ventas7: n ? ll.filter(l => l.resultado === 'compro').length / n * 7 : null };
+    }
+    const f1 = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('es-ES');
+    function tarjetaCampanas() {
+      const C = V.campanas || [], activa = C.find(c => !c.fin), hoy = hoyISO();
+      const con = medias(f => !!campanaDe(f)), sin = medias(f => !campanaDe(f));
+      const fila = (t, k, fmtv = f1) => `<tr><td>${t}</td><td class="n">${fmtv(con[k])}</td><td class="n">${fmtv(sin[k])}</td></tr>`;
+      return `<div class="card campanas">
+        <div class="camp-cab">
+          <div><p class="sec-title">Campaña de anuncios</p>
+            ${activa ? `<p class="camp-estado on"><i></i><b>Sí, en campaña:</b> <b class="camp-nombre">«${esc(activa.nombre || 'Campaña')}»</b> · desde el ${fechaCorta(activa.inicio)} · <b>${durTxt(diasEntre(activa.inicio, hoy))}</b></p>`
+              : `<p class="camp-estado"><i></i><b>No, sin campaña</b>${C[0]?.fin ? ` · la última, «${esc(C[0].nombre || 'Campaña')}», terminó el ${fechaCorta(C[0].fin)}` : ''}</p>`}</div>
+          ${activa ? `<button class="btn btn-ghost" type="button" id="camp-fin">Terminar campaña</button>` : `<button class="btn btn-primary" type="button" id="camp-ini">Empezar campaña</button>`}
+        </div>
+        ${activa ? '' : `<form class="camp-nueva" id="camp-form" hidden><label>Nombre de la campaña<input type="text" id="camp-nombre" maxlength="80" required placeholder="Ej.: Reels tendinitis enero"></label><label>Empezó el<input type="date" id="camp-inicio" value="${hoy}"></label><label>Terminó el <span class="mute">(vacío si sigue)</span><input type="date" id="camp-finf"></label><button class="btn btn-primary" type="submit">Guardar</button></form>`}
+        ${(V.setter.length && C.length) ? `<div class="tbl-wrap"><table class="tbl camp-tbl"><thead><tr><th>Media por día</th><th class="n">Con anuncios<br><span class="mute">${con.n} días</span></th><th class="n">Sin anuncios<br><span class="mute">${sin.n} días</span></th></tr></thead><tbody>
+          ${fila('Inbounds (IG + WA)', 'inb')}${fila('Bienvenidas', 'bienv')}${fila('% contestadas', 'cont', v => v)}${fila('Llamadas cada 7 días', 'llam7')}${fila('Ventas cada 7 días', 'ventas7')}</tbody></table></div>` : ''}
+        ${C.length ? `<details class="camp-hist"><summary>Campañas (${C.length})</summary><ul>${C.map(c => { const m = medias(f => f >= c.inicio && f <= (c.fin || hoy));
+            return `<li><div><b>${esc(c.nombre || 'Campaña')}</b><span class="mute">${fechaCorta(c.inicio)} – ${c.fin ? fechaCorta(c.fin) : 'hoy'} · ${durTxt(diasEntre(c.inicio, c.fin || hoy))}${m.n ? ` · ${f1(m.inb)} inbounds/día` : ''}</span></div><button class="quitar" type="button" data-camp-quitar="${esc(c.id)}">Quitar</button></li>`; }).join('')}</ul>
+          <button class="mt-add" type="button" id="camp-pasada">+ Apuntar una campaña pasada</button></details>` : ''}
+      </div>`;
+    }
+    function engancharCampanas(box) {
+      const activa = (V.campanas || []).find(c => !c.fin);
+      const guardar = async (campana, msg, btn) => {
+        if (btn) btn.disabled = true;
+        try { V = await api('guardarCampana', { campana }); toast(msg); pintar(); } catch (x) { toast(x.message); if (btn) btn.disabled = false; }
+      };
+      $('#camp-ini', box)?.addEventListener('click', () => { const f = $('#camp-form', box); f.hidden = !f.hidden; if (!f.hidden) { $('#camp-finf', box).value = ''; $('#camp-nombre', box).focus(); } });
+      $('#camp-pasada', box)?.addEventListener('click', () => {
+        const f = $('#camp-form', box);
+        if (!f) { toast('Termina antes la campaña en marcha'); return; }
+        f.hidden = false; $('#camp-nombre', box).focus(); f.scrollIntoView({ block: 'nearest' });
+      });
+      $('#camp-form', box)?.addEventListener('submit', e => {
+        e.preventDefault();
+        const fin = $('#camp-finf', box).value, nombre = $('#camp-nombre', box).value.trim();
+        if (!nombre) { toast('Ponle un nombre a la campaña'); $('#camp-nombre', box).focus(); return; }
+        guardar({ nombre: $('#camp-nombre', box).value.trim(), inicio: $('#camp-inicio', box).value, fin }, fin ? 'Campaña apuntada' : 'Campaña en marcha', e.submitter);
+      });
+      $('#camp-fin', box)?.addEventListener('click', e => {
+        if (!confirm(`¿Terminar la campaña${activa.nombre ? ' «' + activa.nombre + '»' : ''} hoy? Habrá durado ${durTxt(diasEntre(activa.inicio, hoyISO()))}.`)) return;
+        guardar(Object.assign({}, activa, { fin: hoyISO() }), 'Campaña terminada', e.target);
+      });
+      $$('[data-camp-quitar]', box).forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('¿Quitar esta campaña? Los días del Setter no se borran.')) return;
+        b.disabled = true;
+        try { V = await api('borrarCampana', { id: b.dataset.campQuitar }); toast('Campaña quitada'); pintar(); } catch (x) { toast(x.message); b.disabled = false; }
+      }));
     }
 
     /* ---------- Closer ---------- */
