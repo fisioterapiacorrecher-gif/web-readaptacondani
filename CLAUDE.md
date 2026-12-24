@@ -22,7 +22,7 @@ letras enormes, siguiendo el carrusel "Cómo funciona ReadaptaConDani" de Canva.
 
 1. **Portada**: "Tu tendón no necesita ~~reposo~~. Necesita un plan." (la palabra se tacha al cargar).
 2. **Semáforo** (`#semaforo`): tres deslizadores de dolor, resultado verde/ámbar/rojo y WhatsApp con el resultado.
-   Los límites están en `script.js` (`leerSemaforo`), **pendientes de que Dani los revise**.
+   Los límites están en `script.js` (`leerSemaforo`), **aprobados por Dani** (24-12-2026): no cambiarlos sin preguntarle.
 3. **Método** (`#metodo`): escalera Entender, Calmar, Cargar, Correr. Une los antiguos 3 pasos y 5 pilares.
 4. **La app** (`#app`): pestañas + móvil. Las pantallas son carteles hasta tener capturas reales (`img/app-*.jpg`).
 5. **Una semana dentro** (`#semana`): carrusel de 7 días; la palabra grande es cómo se siente el paciente.
@@ -58,7 +58,7 @@ Se dice **"seguimiento diario e individualizado"**, nunca "1:1". CTA único: **"
   (canonical/Open Graph/Twitter/datos estructurados), `robots.txt`, `sitemap.xml`.
 - Tipografía oficial (licencias web de Pragmatica y Stavok) cuando esté disponible.
 - Fotos: retrato de Dani, capturas de la app y foto propia de portada (la actual sale del manual de marca).
-- Enlace al reel de Julia. Límites del semáforo revisados por Dani.
+- Enlace al reel de Julia.
 - **Aviso legal y política de privacidad**: la web recoge datos de salud por WhatsApp.
 
 ## SEO ya hecho

@@ -23,7 +23,7 @@
   }
 
   /* ---------- Semáforo del tendón ----------
-     LÍMITES ORIENTATIVOS, PENDIENTES DE QUE DANI LOS REVISE:
+     Límites orientativos, revisados y aprobados por Dani (24-12-2026):
        Rojo:  dolor corriendo mayor de 5, a la mañana siguiente mayor de 5,
               o 3 puntos más que antes de correr.
        Ámbar: dolor corriendo de 3 a 5, a la mañana siguiente de 3 a 5,
