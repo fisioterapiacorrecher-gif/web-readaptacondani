@@ -17,19 +17,21 @@ entienda el método y contacte (WhatsApp/Instagram/formulario).
 
 ## Estructura de la página (en `index.html`)
 
-Rediseño de diciembre de 2026: **bloques de color a pantalla completa** (hueso, coral, menta, gris, negro) y
-letras enormes, siguiendo el carrusel "Cómo funciona ReadaptaConDani" de Canva. Cada idea se cuenta **una sola vez**.
+**Tema oscuro** (negro, texto hueso, coral como eje con resplandores, menta solo en el verde del semáforo).
+Dani probó los bloques de color a pantalla completa y **no le gustaron**: no volver a ellos. Quiere **mucho movimiento
+ligado al scroll** y textos destacados que aparezcan al bajar. Cada idea se cuenta **una sola vez**.
 
-1. **Portada**: "Tu tendón no necesita ~~reposo~~. Necesita un plan." (la palabra se tacha al cargar).
-2. **Semáforo** (`#semaforo`): tres deslizadores de dolor, resultado verde/ámbar/rojo y WhatsApp con el resultado.
+1. **Portada** (`#hero`): "Tu tendón no necesita reposo. Necesita un plan." "Reposo" empieza SIN tachar y se tacha al bajar.
+2. **El bucle** (`#bucle`): un aro se cierra con cada frase y se rompe al final.
+3. **Semáforo** (`#semaforo`): tres deslizadores de dolor y WhatsApp con el resultado.
    Los límites están en `script.js` (`leerSemaforo`), **aprobados por Dani** (24-12-2026): no cambiarlos sin preguntarle.
-3. **Método** (`#metodo`): escalera Entender, Calmar, Cargar, Correr. Une los antiguos 3 pasos y 5 pilares.
-4. **La app** (`#app`): pestañas + móvil. Las pantallas son carteles hasta tener capturas reales (`img/app-*.jpg`).
-5. **Una semana dentro** (`#semana`): carrusel de 7 días; la palabra grande es cómo se siente el paciente.
-6. **Julia** (`#julia`): testimonio con su permiso (confirmado por Dani). Falta el enlace a su reel.
-7. **Sobre mí** (`#sobre-dani`): historia y lesión de Dani. Falta su foto (`img/dani.jpg`).
-8. **Programa ReadaptaConDani** (`#programa`): plan único que se adapta a cuatro situaciones.
-9. **Preguntas** (`#preguntas`). 10. **Contacto** (`#contacto`): WhatsApp, Instagram y formulario.
+4. **Método** (`#metodo`): Entender, Calmar, Cargar, Correr, en tarjetas que se apilan (fotos del manual).
+5. **La app** (`#app`): el móvil se queda fijo y el scroll pasa las 6 funciones. Pantallas provisionales hasta tener `img/app-*.jpg`.
+6. **Una semana dentro** (`#semana`): se baja en vertical y los 7 días pasan en horizontal.
+7. **Julia** (`#julia`): la foto se abre a pantalla completa. Con su permiso. Falta el enlace a su reel.
+8. **Sobre mí** (`#sobre-dani`): "5 meses sin correr" y los tratamientos que se tachan uno a uno. Falta su foto (`img/dani.jpg`).
+9. **Programa ReadaptaConDani** (`#programa`): plan único, cuatro situaciones que se encienden al leerlas.
+10. **Preguntas** (`#preguntas`). 11. **Contacto** (`#contacto`): WhatsApp, Instagram y formulario.
 
 Se dice **"seguimiento diario e individualizado"**, nunca "1:1". CTA único: **"Llamada gratuita"**.
 
@@ -38,14 +40,14 @@ Se dice **"seguimiento diario e individualizado"**, nunca "1:1". CTA único: **"
 - **Fuente de verdad: manual de marca en Canva** ("MANUAL DE MARCA", pág. 04 tipografías y 05 paleta).
 - **Paleta (sin añadir tonos nuevos):** negro `#000000`, blanco hueso `#FFFBE8` (texto), gris `#F1F1F1`
   (superficies = gris con transparencia sobre negro), **rojo coral `#FF3434`** como eje y verde menta
-  `#E9FFB9` como color de bloque complementario. Variables al inicio de `styles.css` (`:root`).
+  `#E9FFB9` muy puntual. Variables al inicio de `styles.css` (`:root`).
 - **Tipografías del manual:** Pragmatica (títulos Bold en mayúsculas, texto Regular) y Stavok Groteske
   (subtítulos con interletrado amplio y números). Son de pago: en la web se usan **Geist** (por Pragmatica)
   y **Outfit** (por Stavok), autoalojadas en `fonts/` (OFL). Si se consiguen las licencias web, añadir su
   `@font-face` en `styles.css`: ya van primeras en `--font` y `--font-accent`.
 - Radios: botones en píldora, superficies 16px, inputs 14px.
 - El logo, la estrella y la estela son los **oficiales**, trazados del manual de Canva (símbolos SVG en `index.html`).
-- Contraste: sobre coral, el texto pequeño va en negro; hueso sobre coral solo en letras muy grandes.
+- Contraste: hueso sobre coral solo desde 19px en negrita (los botones ya lo cumplen).
 
 ## Contacto real (ya en la web)
 
@@ -82,7 +84,7 @@ Todas vienen de github.com/emilkowalski/skills (MIT) y llevan su `LICENSE`.
   **Cómo aplicarla aquí:**
   - Su stack por defecto (React/Next/Tailwind/Motion) **no aplica**: este proyecto es HTML/CSS/JS sin build.
   - En **animación mandan las reglas de Emil** (arriba). Ignora su `transition: all 0.3s` de ejemplo.
-  - Marca y contenido reales (colores `#FF3434`/`#E9FFB9`, bloques de color, textos de Dani, logo) no se cambian
+  - Marca y contenido reales (colores `#FF3434`/`#E9FFB9`, tema oscuro, textos de Dani, logo) no se cambian
     sin que Dani lo pida: trátalo como "redesign - preserve" (su sección 11).
 
 - **`impeccable`** (`.claude/skills/impeccable/`, github.com/pbakaus/impeccable, Apache 2.0): skill de
@@ -95,6 +97,8 @@ Todas vienen de github.com/emilkowalski/skills (MIT) y llevan su `LICENSE`.
 ### Convenciones de movimiento (tras la revisión con las skills de Emil)
 
 - Curvas en `:root`: `--ease` (ease-out fuerte `0.23,1,0.32,1`) y `--ease-in-out`. No usar `ease-in`.
+- Animaciones de scroll: función `escena()` de `script.js` (progreso 0 a 1, solo calcula lo que está en pantalla, sin librerías).
+  Solo se activan con la clase `.mo`; con `prefers-reduced-motion` o sin JS todo se ve quieto y completo.
 - Duraciones de UI ≤ 200ms (pulsación 160ms). Animar solo `transform` y `opacity` (+ colores).
 - Todo `:hover` va dentro de `@media (hover: hover) and (pointer: fine)`.
 - Botones: `:active { transform: scale(0.97) }`. `prefers-reduced-motion` quita desplazamientos pero mantiene color/opacidad.
