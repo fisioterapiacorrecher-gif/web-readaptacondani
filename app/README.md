@@ -266,6 +266,19 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   ritmo de una serie, las siguientes vacías lo copian) o «Tirada» (ritmo en min/km y objetivo). Columna nueva
   `Prescripcion.cardio` (JSON limpio con `cardioTexto_`). El paciente lo ve en la lista y en la ficha (tabla de ritmos).
 
+## Arreglos de la hoja de ruta (motor 1.21.0, 24/12/2026)
+
+- Aviso del Setter en «Para hoy»: solo con una campaña de anuncios en marcha y cuando faltan 5 días o más
+  (desde que empezó la campaña). Sin campaña no avisa (`DIAS_AVISO_SETTER`).
+- Pruebas de alta: «Pedir prueba» en la pestaña Alta y en Vídeos › Alta. Vídeo sí / no (y una o las dos piernas);
+  los cuestionarios (VISA-A/P/H, LEFS) nunca van con vídeo. Sin vídeo, el paciente ve «Dani te pide una prueba» en
+  Hoy y escribe su resultado, o rellena el cuestionario (el resultado se apunta solo). Columna `Alta.pedida`
+  (fecha, o «respondida»): lo respondido sale en «Por revisar» hasta que Dani lo marca. Acciones `pedirPruebaAlta`
+  (Dani) y `resultadoAlta` (paciente).
+- Analizador: tras «Seguir en todo el vídeo», los puntos de la IA siguen el movimiento al reproducir o mover la barra
+  (interpolados entre muestras, hasta 120). Arrastrar un punto corrige esa muestra. Casilla «Los puntos siguen el vídeo».
+- App: la tarjeta «Dani ha revisado tu técnica» tenía el icono sin tamaño (salía enorme).
+
 ## Fases propias de cada paciente (motor 1.20.0, 22/12/2026)
 
 - Debajo del «Mensaje para el paciente» (al preparar o editar una semana) sale «Fases de NOMBRE» con la misma barra:

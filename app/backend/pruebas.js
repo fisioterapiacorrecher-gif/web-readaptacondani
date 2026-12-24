@@ -403,9 +403,23 @@ libro.getSheetByName('Setter').rows.splice(1);
 const hace4 = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 10);
 ok(api({ action: 'guardarSetter', token: admin, dia: { fecha: hace4, bienvenidas: 1 } }));
 r = ok(api({ action: 'bandeja', token: admin }));
-assert.strictEqual(r.setter.faltan, 3);
+assert.strictEqual(r.setter, null);   // sin campaña de anuncios no avisa
 assert.ok(r.objetivos.length >= 3);
-paso('si faltan días del Setter hasta ayer, sale el aviso; la bandeja trae también los objetivos del mes');
+const diaAtras = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+let camp = ok(api({ action: 'guardarCampana', token: admin, campana: { nombre: 'Prueba aviso', inicio: diaAtras(4) } })).campanas.find(c => c.nombre === 'Prueba aviso');
+assert.strictEqual(ok(api({ action: 'bandeja', token: admin })).setter, null);   // en campaña, pero solo faltan 3 días
+ok(api({ action: 'guardarCampana', token: admin, campana: Object.assign({}, camp, { inicio: diaAtras(10) }) }));
+libro.getSheetByName('Setter').rows.splice(1);
+ok(api({ action: 'guardarSetter', token: admin, dia: { fecha: diaAtras(6), bienvenidas: 1 } }));
+ok(api({ action: 'guardarSetter', token: admin, dia: { fecha: diaAtras(7), bienvenidas: 1 } }));
+ok(api({ action: 'guardarSetter', token: admin, dia: { fecha: diaAtras(8), bienvenidas: 1 } }));
+ok(api({ action: 'guardarSetter', token: admin, dia: { fecha: diaAtras(9), bienvenidas: 1 } }));
+ok(api({ action: 'guardarSetter', token: admin, dia: { fecha: diaAtras(10), bienvenidas: 1 } }));
+r = ok(api({ action: 'bandeja', token: admin }));
+assert.strictEqual(r.setter.faltan, 5); assert.strictEqual(r.setter.desde, diaAtras(5));
+ok(api({ action: 'borrarCampana', token: admin, id: camp.id }));
+assert.strictEqual(ok(api({ action: 'bandeja', token: admin })).setter, null);
+paso('el aviso del Setter solo sale en campaña de anuncios y cuando faltan 5 días; la bandeja trae los objetivos del mes');
 
 /* ---------- Vídeos: petición, subida a Drive (directa y por el motor) y análisis ---------- */
 const vera = ok(api({ action: 'crearPaciente', token: admin, nombre: 'Vera Vídeo', email: 'vera.valoracion@ejemplo.com', plantilla: 'rotuliana', alta: [{ prueba: 'Single leg hop', criterio: 'LSI ≥ 90 %' }] })).paciente;
@@ -741,6 +755,43 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   ok(api({ action: 'publicarSemana', token: admin, pacienteId: pa.id, semana: 2, ejercicios: [{ dia: 1, ejercicio: 'Puente', series: 3, valor: '10' }], fases: [{ nombre: 'Una', de: 1, a: 3 }], faseActual: 7 }));
   f = ok(api({ action: 'ficha', token: admin, pacienteId: pa.id })); assert.strictEqual(f.paciente.faseActual, null);
   paso('las fases de cada paciente se adaptan al publicar y se marca en cuál está');
+}
+
+{
+  // Pruebas de alta: «Pedir prueba» con vídeo o sin vídeo; el paciente apunta el resultado o rellena el cuestionario
+  const pa = ok(api({ action: 'crearPaciente', token: admin, nombre: 'RICARDO Alta', email: 'ricardo.alta@ejemplo.com', plantilla: 'rotuliana', semanas: 12, fechaInicio: '2030-03-04',
+    alta: [{ prueba: 'Cuestionario VISA-P', criterio: '≥ 80 puntos' }, { prueba: 'Sentadilla monopodal en plano inclinado', criterio: 'Dolor ≤ 2/10 en 10 repeticiones' }, { prueba: 'Carrera continua', criterio: '30 min sin dolor' }] })).paciente;
+  let f = ok(api({ action: 'ficha', token: admin, pacienteId: pa.id }));
+  const [visa, sent, carr] = ['VISA-P', 'Sentadilla', 'Carrera'].map(k => f.alta.find(a => a.prueba.includes(k)));
+  assert.strictEqual(visa.cuestionario, 'VISA-P'); assert.strictEqual(sent.cuestionario, '');
+  // Con vídeo y las dos piernas
+  let r = ok(api({ action: 'pedirPruebaAlta', token: admin, altaId: sent.id, video: true, piernas: true, prueba: 'slsquat' }));
+  assert.strictEqual(r.videos.filter(v => v.altaId === sent.id && v.estado === 'pedido').length, 2);
+  // Sin vídeo
+  r = ok(api({ action: 'pedirPruebaAlta', token: admin, altaId: carr.id, video: false }));
+  assert.ok(r.alta.find(a => a.id === carr.id).pedida);
+  // El cuestionario nunca va con vídeo
+  r = ok(api({ action: 'pedirPruebaAlta', token: admin, altaId: visa.id, video: true }));
+  assert.strictEqual(r.videos.filter(v => v.altaId === visa.id).length, 0); assert.ok(r.alta.find(a => a.id === visa.id).pedida);
+  // El paciente lo ve y responde
+  ok(api({ action: 'pedirCodigo', email: 'ricardo.alta@ejemplo.com' }));
+  const tk = ok(api({ action: 'verificarCodigo', email: 'ricardo.alta@ejemplo.com', codigo: ultimoCodigo() })).token;
+  let y = ok(api({ action: 'yo', token: tk }));
+  assert.deepStrictEqual(y.alta.filter(a => a.pedida).map(a => a.prueba).sort(), ['Carrera continua', 'Cuestionario VISA-P']);
+  assert.ok(!api({ action: 'resultadoAlta', token: tk, id: carr.id, resultado: '' }).ok);
+  ok(api({ action: 'resultadoAlta', token: tk, id: carr.id, resultado: '30 min, dolor 1/10' }));
+  ok(api({ action: 'guardarCuestionario', token: tk, tipo: 'VISA-P', puntuacion: 84, respuestas: [] }));
+  y = ok(api({ action: 'yo', token: tk }));
+  assert.strictEqual(y.alta.filter(a => a.pedida).length, 0);
+  f = ok(api({ action: 'ficha', token: admin, pacienteId: pa.id }));
+  assert.strictEqual(f.alta.find(a => a.id === carr.id).resultado, '30 min, dolor 1/10');
+  assert.strictEqual(f.alta.find(a => a.id === visa.id).resultado, '84 puntos');
+  let b = ok(api({ action: 'bandeja', token: admin })).tareas.filter(t => t.tipo === 'alta' && t.pacienteId === pa.id);
+  assert.strictEqual(b.length, 2);
+  ok(api({ action: 'guardarAlta', token: admin, id: carr.id, resultado: '30 min, dolor 1/10', superada: true }));
+  b = ok(api({ action: 'bandeja', token: admin })).tareas.filter(t => t.tipo === 'alta' && t.pacienteId === pa.id);
+  assert.strictEqual(b.length, 1);
+  paso('las pruebas de alta se piden con o sin vídeo; el paciente apunta su resultado o rellena el cuestionario y te avisa');
 }
 
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

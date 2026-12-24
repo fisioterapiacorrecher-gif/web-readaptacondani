@@ -13,7 +13,8 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.20.0';
+const VERSION = '1.21.0';
+const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
 const CODIGO_MINUTOS = 10;            // validez del código de acceso
@@ -35,7 +36,7 @@ const TABLAS = {
   Cuestionarios: ['id', 'pacienteId', 'tipo', 'fecha', 'semana', 'puntuacion', 'respuestas'],
   Decisiones: ['id', 'pacienteId', 'semana', 'prescripcionId', 'ejercicio', 'accion', 'propuesta', 'final', 'dolorMedio', 'fecha'],
   Mensajes: ['id', 'pacienteId', 'semana', 'texto', 'fecha'],
-  Alta: ['id', 'pacienteId', 'prueba', 'criterio', 'resultado', 'superada', 'fecha'],
+  Alta: ['id', 'pacienteId', 'prueba', 'criterio', 'resultado', 'superada', 'fecha', 'pedida'],   // pedida: Dani se la ha pedido (sin vídeo) y espera el resultado
   Biblioteca: ['nombre', 'video', 'notas'],
   Registro: ['fecha', 'tipo', 'detalle'],
   Avisos: ['pacienteId', 'endpoint', 'p256dh', 'auth', 'creado'],   // móviles con notificaciones activadas
@@ -135,8 +136,8 @@ function doPost(e) {
 }
 
 const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1, setterAutomatico: 1 };
-const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
-const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
+const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, resultadoAlta: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
+const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, pedirPruebaAlta: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
 
 function enrutar_(req) {
   const a = req.action;
@@ -278,7 +279,7 @@ const ACC = {
       encuestaAbierta: encuestaAbierta_(cfg, new Date()),
       encuestaAbre: encuestaAbreTexto_(cfg),
       revisionMensual: semana % 4 === 0 || (semana > 1 && (semana - 1) % 4 === 0) ? { tipo: p.cuestionario, mes, hecha: !!cuestionarioHecho } : null,
-      alta: alta.map(a => ({ prueba: a.prueba, criterio: a.criterio, resultado: a.resultado || '', superada: esSi_(a.superada) })),
+      alta: alta.map(a => ({ id: a.id, prueba: a.prueba, criterio: a.criterio, resultado: a.resultado || '', superada: esSi_(a.superada), pedida: esperaAlta_(a), cuestionario: cuestionarioDeAlta_(a, p) })),
       contacto: { whatsapp: cfg.WHATSAPP, reservaCalendario: cfg.RESERVA_CALENDARIO },
       avisos: { clave: cfg.PUSH_CLAVE_PUBLICA || '', activados: buscar_('Avisos', a => a.pacienteId === p.id).length },
       presesion: { hecha: buscar_('Presesion', x => x.pacienteId === p.id).length > 0 },
@@ -343,6 +344,8 @@ const ACC = {
     const max = tipo === 'LEFS' ? 80 : 100;
     const punt = Math.max(0, Math.min(max, Math.round(Number(req.puntuacion) || 0)));
     anadir_('Cuestionarios', { id: id_(), pacienteId: p.id, tipo, fecha: new Date().toISOString(), semana: semanaDe_(p), puntuacion: punt, respuestas: JSON.stringify(req.respuestas || []) });
+    // Si Dani le había pedido este cuestionario como prueba de alta, el resultado se apunta solo
+    actualizar_('Alta', a => a.pacienteId === p.id && esperaAlta_(a) && cuestionarioDeAlta_(a, p) === tipo, { resultado: punt + ' puntos', pedida: 'respondida', fecha: new Date().toISOString() });
     return {};
   },
 
@@ -387,18 +390,24 @@ const ACC = {
       const vs = porPaciente[pid];
       tareas.push({ tipo: 'video', pacienteId: pid, titulo: vs.length === 1 ? `${p.nombre} ha subido un vídeo: ${vs[0].nombre}` : `${p.nombre} ha subido ${vs.length} vídeos`, detalle: 'Pendiente de analizar · ' + APARTADOS_VIDEO[vs[0].apartado] });
     });
+    // Pruebas de alta que el paciente ya ha respondido y Dani aún no ha revisado
+    buscar_('Alta', a => a.pedida === 'respondida' && !esSi_(a.superada)).forEach(a => {
+      const p = buscar_('Pacientes', y => y.id === a.pacienteId && y.estado !== 'archivado')[0]; if (!p) return;
+      tareas.push({ tipo: 'alta', pacienteId: p.id, titulo: `${p.nombre} ha hecho la prueba: ${a.prueba}`, detalle: `Resultado: ${a.resultado} · criterio: ${a.criterio}` });
+    });
     // Tus tareas pendientes (Gestión) van arriba del todo en «Para hoy»
     sincronizarCalendario_();
     const misTareas = buscar_('Tareas', t => !esSi_(t.hecha)).map(publicoTarea_).sort(ordenTareas_);
-    // Setter sin apuntar: días de la última semana (hasta ayer) que faltan, solo si ya usa el Setter.
-    // Un día sin actividad se apunta con ceros y deja de avisar.
+    // Setter sin apuntar: solo con una campaña de anuncios en marcha, y cuando ya faltan 5 días o más
+    // (desde que empezó la campaña, hasta ayer). Así avisa como mucho cada 5 días. Un día sin actividad se apunta con ceros.
     let setter = null;
-    const dias = buscar_('Setter', () => true).map(x => fecha_(x.fecha)).sort();
-    if (dias.length) {
-      const hechos = {}; dias.forEach(d => hechos[d] = 1);
-      const faltan = [];
-      for (let i = 7; i >= 1; i--) { const d = fecha_(new Date(Date.now() - i * 86400000)); if (d >= dias[0] && !hechos[d]) faltan.push(d); }
-      if (faltan.length) setter = { desde: faltan[0], faltan: faltan.length };
+    const hoyS = fecha_(new Date());
+    const campana = buscar_('Campanas', c => !c.fin && fecha_(c.inicio) <= hoyS)[0];
+    if (campana) {
+      const hechos = {}; buscar_('Setter', () => true).forEach(x => hechos[fecha_(x.fecha)] = 1);
+      const inicio = fecha_(campana.inicio), faltan = [];
+      for (let i = 14; i >= 1; i--) { const d = fecha_(new Date(Date.now() - i * 86400000)); if (d >= inicio && !hechos[d]) faltan.push(d); }
+      if (faltan.length >= DIAS_AVISO_SETTER) setter = { desde: faltan[0], faltan: faltan.length, campana: campana.nombre || '' };
     }
     const mes = fecha_(new Date()).slice(0, 7);
     const objetivos = buscar_('Objetivos', o => o.mes === mes).map(o => publicoObjetivo_(o, mes));
@@ -417,7 +426,7 @@ const ACC = {
       ejercicios: buscar_('Ejercicios', s => s.pacienteId === p.id).map(x => ({ semana: Number(x.semana), prescripcionId: x.prescripcionId, dolor: num_(x.dolor), distancia: num_(x.distancia), velMax: num_(x.velMax), fecha: fecha_(x.fecha) })),
       series: buscar_('Series', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), prescripcionId: s.prescripcionId, serie: Number(s.serie), valor: num_(s.valor), kg: num_(s.kg), hecha: esSi_(s.hecha) })),
       dolor: buscar_('Dolor', d => d.pacienteId === p.id).map(d => ({ fecha: fecha_(d.fecha), dolor: num_(d.dolor), nota: d.nota })),
-      alta: buscar_('Alta', a => a.pacienteId === p.id).map(a => ({ id: a.id, prueba: a.prueba, criterio: a.criterio, resultado: a.resultado, superada: esSi_(a.superada) })),
+      alta: buscar_('Alta', a => a.pacienteId === p.id).map(a => ({ id: a.id, prueba: a.prueba, criterio: a.criterio, resultado: a.resultado, superada: esSi_(a.superada), pedida: esperaAlta_(a) ? fecha_(a.pedida) : '', respondida: a.pedida === 'respondida', cuestionario: cuestionarioDeAlta_(a, p) })),
       mensajes: buscar_('Mensajes', m => m.pacienteId === p.id).map(m => ({ semana: Number(m.semana), texto: m.texto })),
       progreso: resumenProgreso_(p),
       presesion: (x => x ? { fecha: fecha_(x.fecha), version: x.version, respuestas: parse_(x.respuestas, {}) } : null)(buscar_('Presesion', x => x.pacienteId === p.id)[0]),
@@ -554,8 +563,36 @@ const ACC = {
     return {};
   },
 
+  /** Dani pide una prueba de alta: con vídeo (una o las dos piernas) o sin vídeo (el paciente apunta su resultado
+      o, si es un cuestionario, lo rellena en la app). */
+  pedirPruebaAlta(req) {
+    const a = buscar_('Alta', x => x.id === String(req.altaId || ''))[0];
+    if (!a) throw publico_('No encuentro esa prueba de alta.');
+    const p = paciente_(a.pacienteId), cfg = leerConfig_();
+    if (req.video && !cuestionarioDeAlta_(a, p)) {
+      const lados = req.piernas ? ['derecha', 'izquierda'] : [''];
+      conBloqueo_(() => lados.forEach(lado => anadir_('Videos', { id: id_(), pacienteId: p.id, apartado: 'alta', momento: '', prueba: texto_(req.prueba, 40), nombre: texto_(a.prueba, 120),
+        lado, instrucciones: texto_(req.mensaje, 1000), prescripcionId: '', altaId: a.id, estado: 'pedido', creado: new Date().toISOString() })));
+      if (p.estado === 'activo') notificar_(cfg, p.id, `Dani te pide un vídeo: ${a.prueba}`, 'Abre la app: tienes las instrucciones para grabarlo.', cfg.APP_URL);
+    } else {
+      actualizar_('Alta', x => x.id === a.id, { pedida: new Date().toISOString() });
+      if (p.estado === 'activo') notificar_(cfg, p.id, `Dani te pide una prueba: ${a.prueba}`, cuestionarioDeAlta_(a, p) ? 'Abre la app y rellena el cuestionario.' : 'Abre la app y apunta tu resultado.', cfg.APP_URL);
+    }
+    return { alta: buscar_('Alta', x => x.pacienteId === p.id).map(x => ({ id: x.id, prueba: x.prueba, criterio: x.criterio, resultado: x.resultado, superada: esSi_(x.superada), pedida: esperaAlta_(x) ? fecha_(x.pedida) : '', respondida: x.pedida === 'respondida', cuestionario: cuestionarioDeAlta_(x, p) })), videos: videosDe_(p.id) };
+  },
+
+  /** El paciente apunta el resultado de una prueba de alta que Dani le ha pedido. */
+  resultadoAlta(req, q) {
+    const a = buscar_('Alta', x => x.id === String(req.id || '') && x.pacienteId === q.pacienteId)[0];
+    if (!a) throw publico_('No encuentro esa prueba.');
+    const resultado = texto_(req.resultado, 200);
+    if (!resultado) throw publico_('Escribe tu resultado.');
+    actualizar_('Alta', x => x.id === a.id, { resultado, pedida: 'respondida', fecha: new Date().toISOString() });
+    return {};
+  },
+
   guardarAlta(req) {
-    actualizar_('Alta', a => a.id === req.id, { resultado: texto_(req.resultado, 200), superada: req.superada ? 'si' : 'no', fecha: new Date().toISOString() });
+    actualizar_('Alta', a => a.id === req.id, { resultado: texto_(req.resultado, 200), superada: req.superada ? 'si' : 'no', fecha: new Date().toISOString(), pedida: '' });
     return {};
   },
 
@@ -1383,6 +1420,15 @@ function paciente_(id) {
   return p;
 }
 
+/** Si la prueba de alta es un cuestionario (VISA-A/P/H o LEFS), devuelve cuál; si no, ''. */
+/** La prueba de alta está pedida y el paciente aún no ha respondido. */
+function esperaAlta_(a) { return !!a.pedida && a.pedida !== 'respondida' && !esSi_(a.superada); }
+function cuestionarioDeAlta_(a, p) {
+  const t = String(a.prueba || '').toUpperCase().replace(/\s+/g, '');
+  const m = t.match(/VISA-?([APH])|LEFS/);
+  if (m) return m[0] === 'LEFS' ? 'LEFS' : 'VISA-' + m[1];
+  return /CUESTIONARIO/.test(t) ? (p.cuestionario || '') : '';
+}
 function publicoPaciente_(p) {
   return { id: p.id, nombre: p.nombre, email: p.email, telefono: p.telefono, plantilla: p.plantilla, plan: p.plan, semanas: Number(p.semanas), fechaInicio: fecha_(p.fechaInicio), estado: p.estado, semanaActual: Number(p.semanaActual), cuestionario: p.cuestionario,
     canal: p.canal || '', deporte: p.deporte || '', fechaSalida: p.fechaSalida ? fecha_(p.fechaSalida) : '', motivoBaja: p.motivoBaja || '', notaBaja: p.notaBaja || '', ladoLesion: p.ladoLesion || '', recordatorioDolor: p.recordatorioDolor || '',

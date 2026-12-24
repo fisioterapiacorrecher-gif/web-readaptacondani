@@ -236,8 +236,8 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-app
 .text-coral { color: var(--coral); }
 /* ---------- Añadidos v3: mensaje de Dani, revisión mensual, camino al alta ---------- */
 .dani-msg { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; background: var(--surface-2); }
-.dani-msg .dav { width: 36px; height: 36px; border-radius: 50%; background: var(--coral); color: var(--black); display: grid; place-items: center; }
-.dani-msg .dav svg { width: 18px; height: 18px; }
+.dani-msg .dav, .vid-tec .dav { width: 36px; height: 36px; border-radius: 50%; background: var(--coral); color: var(--black); display: grid; place-items: center; }
+.dani-msg .dav svg, .vid-tec .dav svg { width: 18px; height: 18px; }
 .dani-msg p { font-size: 15px; }
 .month { display: grid; gap: 12px; border-color: rgba(255,52,52,.45); }
 .month .row2 { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -370,3 +370,11 @@ button.dia-s.descanso { cursor: pointer; }
 .cardio-plan .cp-fila span { font-family: var(--font-accent); color: var(--text-mute); }
 .cardio-plan .cp-fila b { font-family: var(--font-accent); font-size: 17px; font-weight: 600; }
 .cardio-plan p { margin: 4px 0 0; font-size: 12px; }
+
+/* Pruebas de alta que pide Dani (sin vídeo) */
+.pruebas-pide { display: grid; gap: 12px; }
+.prueba-pide { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border); }
+.prueba-pide:first-of-type { border-top: 0; padding-top: 0; }
+.prueba-pide .mute { font-size: 13px; }
+.prueba-res { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.prueba-res input { min-width: 0; }

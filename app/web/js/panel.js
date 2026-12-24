@@ -53,7 +53,7 @@
     });
     $('#inbox').innerHTML = tareas.length ? tareas.map((t, i) => `<button class="task" type="button" data-kind="${KIND[t.tipo] || 'review'}" data-i="${i}"><i></i><span><b>${esc(t.titulo)}</b><span>${esc(t.detalle)}</span></span></button>`).join('')
       : '<p class="mute">Ningún paciente por revisar. 👌</p>';
-    $$('#inbox .task').forEach(b => b.addEventListener('click', () => abrir(tareas[b.dataset.i].pacienteId)));
+    $$('#inbox .task').forEach(b => b.addEventListener('click', async () => { const t = tareas[b.dataset.i]; await abrir(t.pacienteId); if (t.tipo === 'alta') $('.tab[data-pane="alta"]')?.click(); }));
     $('#patients').innerHTML = pacientes.length ? pacientes.map(p => {
       const d = p.dolor || [], u = d[d.length - 1];
       return `<button class="pt" type="button" data-id="${p.id}" aria-current="${p.id === actualId}">
@@ -531,7 +531,7 @@
       ${(() => { const FP = window.RCDUI.fasesPaciente(F.paciente, t, F.semana); return FP.fases.length ? `<div class="card" style="display:grid;gap:12px"><p class="sec-title">${esc(t?.nombre || 'Fases')} · semana ${F.semana} de ${F.paciente.semanas}</p>${barraFases(FP)}<p class="mute">Las fases se ajustan al preparar cada semana, debajo del mensaje.</p></div>` : ''; })()}
       <div class="card"><p class="mute" style="margin-bottom:10px">${esc(F.paciente.nombre.split(' ')[0])} ve esta lista en su app. Apunta el resultado y márcala cuando la supere.</p>
         <div class="alta-rows">${A.length ? A.map(a => `<div class="alta-row">
-          <div><b>${esc(a.prueba)}</b><p class="mute">Criterio: ${esc(a.criterio)}</p></div>
+          <div><b>${esc(a.prueba)}</b><p class="mute">Criterio: ${esc(a.criterio)}</p><div class="pedir-alta" data-pedir-box="${a.id}"></div></div>
           <label class="sr" for="ar-${a.id}">Resultado</label><input type="text" id="ar-${a.id}" placeholder="Resultado" value="${esc(a.resultado || '')}">
           <button class="act" type="button" data-id="${a.id}" aria-pressed="${a.superada}">${a.superada ? 'Superada' : 'Marcar superada'}</button></div>`).join('') : '<p class="mute">Este paciente no tiene pruebas de alta.</p>'}</div></div>
       <button class="btn btn-primary" type="button" id="give-alta" ${todas && F.paciente.estado !== 'alta' ? '' : 'disabled'}>${F.paciente.estado === 'alta' ? 'Ya está de alta' : 'Dar el alta'}</button>
@@ -542,6 +542,7 @@
         <label class="hc-lab" for="baja-nota">Nota (opcional)<textarea class="hc-in" id="baja-nota" rows="2" maxlength="500" placeholder="Algo más que quieras recordar…"></textarea></label>
         <p class="mute">Se le cierra el acceso a la app, como con el alta. Sus datos y pagos se quedan guardados.</p>
         <button class="btn btn-ghost peligro" type="button" id="give-baja">Dar de baja</button></div></details>` : ''}`;
+    $$('#alta [data-pedir-box]').forEach(box => window.RCDVideosPanel.pedirPrueba(box, F, A.find(x => x.id === box.dataset.pedirBox), api, r => { F.alta = r.alta; F.videos = r.videos; pintarAlta(); recargarLateral().catch(() => {}); }));
     $$('#alta [data-id]').forEach(b => b.addEventListener('click', async () => {
       const a = A.find(x => x.id === b.dataset.id); const nuevo = !a.superada; b.disabled = true;
       try { await api('guardarAlta', { id: a.id, resultado: $('#ar-' + a.id).value, superada: nuevo }); a.superada = nuevo; a.resultado = $('#ar-' + a.id).value; pintarAlta(); }

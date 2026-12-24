@@ -426,11 +426,13 @@
   });
 
   /* ---------- Cuestionario mensual ---------- */
-  let qTipo = null, qResp = [];
+  let qTipo = null, qResp = [], qAlta = false;
+  // Cuestionario pedido como prueba de alta (desde «Dani te pide una prueba»)
+  window.RCDPaciente = Object.assign(window.RCDPaciente || {}, { abrirCuestionario: tipo => { qAlta = true; abrirQ(tipo); } });
   function abrirQ(id) {
     const C = D.cuestionarios?.[id]; if (!C) return;
     qTipo = id; qResp = [];
-    $('#q-eyebrow').textContent = `Revisión del mes ${Y.revisionMensual?.mes ?? ''}`;
+    $('#q-eyebrow').textContent = qAlta ? 'Prueba de alta' : `Revisión del mes ${Y.revisionMensual?.mes ?? ''}`;
     $('#q-title').textContent = 'Cuestionario ' + C.nombre; $('#q-intro').textContent = C.intro; $('#q-draft').hidden = C.texto !== 'traduccion';
     const box = $('#q-items'); box.innerHTML = '';
     const act = () => {
@@ -462,13 +464,15 @@
   }
   function cerrarQ() { $('#qsheet').classList.remove('open'); $('#q-foot').hidden = true; }
   $('#q-close').addEventListener('click', cerrarQ);
-  $('#visa-start').addEventListener('click', () => abrirQ(Y.revisionMensual?.tipo));
+  $('#visa-start').addEventListener('click', () => { qAlta = false; abrirQ(Y.revisionMensual?.tipo); });
   $('#q-send').addEventListener('click', async () => {
     const btn = $('#q-send'); btn.disabled = true;
     const punt = D.puntuar(qTipo, qResp);
     try {
       await api('guardarCuestionario', { tipo: qTipo, puntuacion: punt, respuestas: qResp });
-      Y.revisionMensual.hecha = true; cerrarQ(); pintarSemana(); toast(`Enviado · ${punt} puntos`);
+      if (Y.revisionMensual && Y.revisionMensual.tipo === qTipo) Y.revisionMensual.hecha = true;
+      (Y.alta || []).forEach(a => { if (a.pedida && a.cuestionario === qTipo) { a.pedida = false; a.resultado = punt + ' puntos'; } });
+      cerrarQ(); pintarSemana(); pintarVideos(); toast(`Enviado · ${punt} puntos`);
     } catch (x) { toast(x.message); btn.disabled = false; }
   });
 

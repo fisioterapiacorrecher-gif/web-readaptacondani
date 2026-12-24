@@ -15,14 +15,28 @@
     const vs = Y.videos || [];
     const pedidos = vs.filter(v => v.estado === 'pedido');
     const nuevas = vs.filter(v => v.apartado === 'tecnica' && v.estado === 'analizado' && v.comentario && !v.visto);
-    cont.innerHTML = `${pedidos.length ? `<div class="card vids-pide">
+    const pruebas = (Y.alta || []).filter(a => a.pedida);
+    cont.innerHTML = `${pruebas.length ? `<div class="card vids-pide pruebas-pide">
+        <p class="label">Dani te pide ${pruebas.length === 1 ? 'una prueba' : pruebas.length + ' pruebas'}</p>
+        ${pruebas.map(a => `<div class="prueba-pide" data-prueba="${a.id}"><b>${esc(a.prueba)}</b><span class="mute">Objetivo: ${esc(a.criterio)}</span>
+          ${a.cuestionario ? `<button class="btn btn-primary" type="button" data-cuest="${esc(a.cuestionario)}">Rellenar el cuestionario</button>`
+            : `<div class="prueba-res"><label class="sr" for="pr-${a.id}">Tu resultado</label><input type="text" id="pr-${a.id}" maxlength="200" placeholder="Tu resultado (p. ej. 8 repeticiones, 3/10 de dolor)"><button class="btn btn-primary" type="button" data-enviar-prueba="${a.id}">Enviar</button></div>`}</div>`).join('')}</div>` : ''}
+      ${pedidos.length ? `<div class="card vids-pide">
         <p class="label">Dani te pide ${pedidos.length === 1 ? 'un vídeo' : pedidos.length + ' vídeos'}</p>
         <p class="mute">Toca cada uno: te explico cómo grabarlo y lo subes desde aquí.</p>
         <div class="vids-lista">${pedidos.map(v => `<button class="vid" type="button" data-pedido="${v.id}"><span class="vid-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
           <span><b>${esc(nombre(v))}</b><span class="mute">${esc(v.momento ? V().MOMENTOS(v.momento) : v.apartado === 'alta' ? 'Prueba de alta' : 'Revisión de técnica')}</span></span><span class="vid-flecha" aria-hidden="true">›</span></button>`).join('')}</div></div>` : ''}
       ${nuevas.map(v => `<button class="card vid-tec" type="button" data-tecnica="${v.id}"><span class="dav" aria-hidden="true"><svg><use href="#spark"></use></svg></span>
         <span><span class="eyebrow">Dani ha revisado tu técnica</span><b>${esc(v.nombre)}</b><span class="mute">${esc(v.comentario.slice(0, 90))}${v.comentario.length > 90 ? '…' : ''}</span></span></button>`).join('')}`;
-    cont.hidden = !pedidos.length && !nuevas.length;
+    cont.hidden = !pedidos.length && !nuevas.length && !pruebas.length;
+    $$('[data-cuest]', cont).forEach(b => b.addEventListener('click', () => window.RCDPaciente?.abrirCuestionario(b.dataset.cuest)));
+    $$('[data-enviar-prueba]', cont).forEach(b => b.addEventListener('click', async () => {
+      const a = pruebas.find(x => x.id === b.dataset.enviarPrueba), inp = $('#pr-' + a.id, cont), res = inp.value.trim();
+      if (!res) { toast('Escribe tu resultado'); inp.focus(); return; }
+      b.disabled = true;
+      try { await api('resultadoAlta', { id: a.id, resultado: res }); a.resultado = res; a.pedida = false; toast('Enviado a Dani'); alCambiar?.(); }
+      catch (x) { toast(x.message); b.disabled = false; }
+    }));
     $$('[data-pedido]', cont).forEach(b => b.addEventListener('click', () => abrirSubida(vs.find(v => v.id === b.dataset.pedido))));
     $$('[data-tecnica]', cont).forEach(b => b.addEventListener('click', () => verCorreccion(vs.find(v => v.id === b.dataset.tecnica))));
   }

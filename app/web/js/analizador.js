@@ -257,7 +257,7 @@
     // Marcas en curso (antes de «Guardar intento» / «Guardar ángulo»)
     let marca = { contacto: null, despegue: null, aterrizaje: null, p1: null, p2: null };
     let calibrando = null, herramienta = tipo === 'distancia' ? 'calibrar' : (tipo === 'angulo' || tipo === 'tecnica') ? 'tres' : null;
-    let pts = [], arrastre = -1, cadena = prueba?.angulo || 'rodilla', curva = null, origenIA = false, ladoIA = v.lado || 'izquierda';
+    let pts = [], arrastre = -1, cadena = prueba?.angulo || 'rodilla', curva = null, siguiendo = false, origenIA = false, ladoIA = v.lado || 'izquierda';
     const estado = { comentario: v.comentario || '', foto: v.apartado === 'tecnica' };
 
     $('.az-cuerpo', el).innerHTML = `<div class="az-grid"><div class="az-izq" id="az-rep"></div><div class="az-der" id="az-panel"></div></div>`;
@@ -319,6 +319,7 @@
         if (marca.p1 && marca.p2) { linea(c, marca.p1, marca.p2, u, COLOR, true); const d = distanciaCm(marca.p1, marca.p2); if (d != null) etiqueta(c, `${fmt1(d)} cm`, (marca.p1.x + marca.p2.x) / 2, Math.min(marca.p1.y, marca.p2.y) - 24 * u, u); }
       }
       if (tipo === 'angulo' || tipo === 'tecnica') {
+        if (siguiendo && curva && arrastre < 0) { const q = puntosEn(n); if (q) { pts = q; herramienta = CADENAS[cadena].tipo === 3 ? 'tres' : 'vertical'; origenIA = true; anguloEnVivo(); } }
         pts.forEach((p, i) => { if (i > 0) linea(c, pts[i - 1], p, u, COLOR); });
         if (herramienta === 'vertical' && pts.length >= 1) linea(c, pts[0], { x: pts[0].x, y: pts[0].y + 9999 }, u, HUESO, true);
         pts.forEach((p, i) => punto(c, p, u, i === 1 && herramienta === 'tres' ? MENTA : COLOR));
@@ -329,6 +330,27 @@
         const t = [['contacto', 'Contacto'], ['despegue', 'Despegue'], ['aterrizaje', 'Aterrizaje']].filter(([k]) => marca[k] === n).map(([, t]) => t);
         if (t.length) etiqueta(c, t.join(' · '), 16 * u, 30 * u, u);
       }
+    }
+    /** Puntos de la IA en el fotograma n: interpolados entre las dos muestras más cercanas del seguimiento. */
+    function puntosEn(n) {
+      if (!curva || !curva.length || n < curva[0].n - 2 || n > curva[curva.length - 1].n + 2) return null;
+      let i = curva.findIndex(s => s.n >= n); if (i < 0) i = curva.length - 1;
+      const b = curva[i], a = curva[Math.max(0, i - 1)];
+      if (b.n === n || a === b) return b.pts.map(({ x, y }) => ({ x, y }));
+      const t = (n - a.n) / (b.n - a.n);
+      return a.pts.map((p, k) => ({ x: p.x + (b.pts[k].x - p.x) * t, y: p.y + (b.pts[k].y - p.y) * t }));
+    }
+    function anguloEnVivo() {
+      const box = $('#az-actual', el), a = anguloActual(); if (!box) return;
+      box.innerHTML = a ? `Ángulo <b>${grados(a.mostrado)}</b> <span class="mute">· fotograma ${rep.frame()}${siguiendo ? ' · siguiendo el vídeo' : ''}</span>` : '';
+      const g = $('#az-guardar-ang', el); if (g) g.disabled = !a;
+    }
+    /** Si Dani corrige un punto mientras se sigue el vídeo, esa corrección pasa a ser una muestra más. */
+    function corregirMuestra() {
+      if (!siguiendo || !curva) return;
+      const n = rep.frame(), cad = CADENAS[cadena], r = pts.map(({ x, y }) => ({ x, y })), a = cad.tipo === 3 ? cad.mostrar(angulo3(...r)) : anguloVertical(r[0], r[1]);
+      const i = curva.findIndex(s => s.n >= n);
+      if (i >= 0 && curva[i].n === n) curva[i] = { n, a, pts: r }; else curva.splice(i < 0 ? curva.length : i, 0, { n, a, pts: r });
     }
     function anguloActual() {
       if (herramienta === 'tres' && pts.length === 3) { const a = angulo3(pts[0], pts[1], pts[2]); const cad = CADENAS[cadena]; return { bruto: a, mostrado: cad && cad.tipo === 3 && origenIA ? cad.mostrar(a) : a }; }
@@ -352,6 +374,7 @@
           pintarPanel(); rep.refrescar(); return;
         }
         if (tipo === 'angulo' || tipo === 'tecnica') {
+          if (siguiendo) return;   // mientras sigue el vídeo, los puntos solo se arrastran
           const max = herramienta === 'vertical' ? 2 : 3;
           if (pts.length >= max) { pts = []; origenIA = false; }
           pts.push(p); pintarPanel(); rep.refrescar();
@@ -366,7 +389,7 @@
             if (c.b) { M.calib = { ...c, cm: Number($('#az-cm', el).value) || c.cm }; calibrando = herramienta === 'calibrar' ? c : null; recalcular(); }
           }
           if (arrastre === 2) marca.p1 = p; if (arrastre === 3) marca.p2 = p;
-        } else pts[arrastre] = p;
+        } else { pts[arrastre] = p; corregirMuestra(); }
         rep.refrescar(); pintarResumen();
       }
     }
@@ -407,7 +430,8 @@
             <label>Lado<select id="az-lado"><option value="izquierda" ${ladoIA === 'izquierda' ? 'selected' : ''}>Izquierda</option><option value="derecha" ${ladoIA === 'derecha' ? 'selected' : ''}>Derecha</option></select></label></div>
           <div class="chipline"><button class="btn btn-ghost" type="button" id="az-ia">Detectar en este fotograma</button><button class="btn btn-ghost" type="button" id="az-curva">Seguir en todo el vídeo</button></div>
           <p class="mute" id="az-ia-estado">La IA coloca los puntos sola; revísalos y corrígelos si hace falta. Funciona mejor con ropa ajustada y buena luz.</p>
-          <div id="az-curva-box" hidden><svg class="chart" id="az-curva-svg" viewBox="0 0 340 120" role="img" aria-label="Ángulo a lo largo del vídeo"></svg><p class="mute" id="az-curva-txt"></p></div>
+          <label class="az-check" id="az-siguiendo" ${curva ? '' : 'hidden'}><input type="checkbox" ${siguiendo ? 'checked' : ''}> Los puntos siguen el vídeo</label>
+          <div id="az-curva-box" ${curva ? '' : 'hidden'}><svg class="chart" id="az-curva-svg" viewBox="0 0 340 120" role="img" aria-label="Ángulo a lo largo del vídeo"></svg><p class="mute" id="az-curva-txt"></p></div>
           <div id="az-actual" class="az-actual"></div>
           <div class="two"><label>Nombre de la medida<input type="text" id="az-nombre" maxlength="60" value="${esc(CADENAS[cadena]?.nombre + ' ' + ladoIA)}"></label><div><button class="btn btn-primary btn-block" type="button" id="az-guardar-ang" disabled>Guardar ángulo</button></div></div></div>`;
       }
@@ -465,8 +489,9 @@
       $('#az-p1', p)?.addEventListener('click', () => { herramienta = 'p1'; pintarPanel(); });
       $('#az-p2', p)?.addEventListener('click', () => { herramienta = 'p2'; pintarPanel(); });
       // ángulos
-      $('#az-tres', p)?.addEventListener('click', () => { herramienta = 'tres'; pts = []; origenIA = false; pintarPanel(); rep.refrescar(); });
-      $('#az-vert', p)?.addEventListener('click', () => { herramienta = 'vertical'; pts = []; origenIA = false; pintarPanel(); rep.refrescar(); });
+      $('#az-siguiendo input', p)?.addEventListener('change', e => { siguiendo = e.target.checked && !!curva; rep.refrescar(); });
+      $('#az-tres', p)?.addEventListener('click', () => { herramienta = 'tres'; pts = []; origenIA = false; siguiendo = false; pintarPanel(); rep.refrescar(); });
+      $('#az-vert', p)?.addEventListener('click', () => { herramienta = 'vertical'; pts = []; origenIA = false; siguiendo = false; pintarPanel(); rep.refrescar(); });
       $('#az-cadena', p)?.addEventListener('change', e => { cadena = e.target.value; $('#az-nombre', p).value = CADENAS[cadena].nombre + ' ' + $('#az-lado', p).value; });
       $('#az-lado', p)?.addEventListener('change', e => { ladoIA = e.target.value; $('#az-nombre', p).value = CADENAS[cadena].nombre + ' ' + e.target.value; });
       $('#az-ia', p)?.addEventListener('click', async () => {
@@ -496,8 +521,8 @@
 
     /** Sigue el ángulo con la IA a lo largo del vídeo (hasta ~120 muestras) y da el máximo y el mínimo. */
     async function seguir(ladoSel) {
-      const est = $('#az-ia-estado', el), boton = $('#az-curva', el); boton.disabled = true; rep.v.pause();
-      const desde = rep.frame(), total = rep.total(), paso = Math.max(1, Math.ceil((total - desde) / 90)), serie = [];
+      const est = $('#az-ia-estado', el), boton = $('#az-curva', el); boton.disabled = true; siguiendo = false; rep.v.pause();
+      const desde = rep.frame(), total = rep.total(), paso = Math.max(1, Math.ceil((total - desde) / 120)), serie = [];
       try {
         await cargarPose();
         for (let n = desde; n < total; n += paso) {
@@ -510,13 +535,15 @@
       } catch (e) { est.textContent = 'No se ha podido usar la IA en este navegador.'; boton.disabled = false; return; }
       boton.disabled = false;
       if (serie.length < 2) { est.textContent = 'No he podido seguir la articulación en este vídeo. Mídelo a mano.'; return; }
-      curva = serie;
+      curva = serie; siguiendo = true;
       const max = serie.reduce((a, b) => b.a > a.a ? b : a), min = serie.reduce((a, b) => b.a < a.a ? b : a);
       $('#az-curva-box', el).hidden = false;
       const esc_ = window.RCDUI.escala(serie.map(s => s.a), 10);
       window.RCDUI.lineas($('#az-curva-svg', el), serie.map(s => Math.round(s.a)), { max: esc_.max, ticks: esc_.ticks, etiquetas: serie.map(() => ''), unidad: '°' });
       $('#az-curva-txt', el).innerHTML = `Máximo <b>${grados(max.a)}</b> (fot. ${max.n}) · mínimo <b>${grados(min.a)}</b> (fot. ${min.n}). <button class="az-ir" type="button" id="az-irmax">ir al máximo</button>`;
-      est.textContent = 'Listo. Ve al máximo, revisa los puntos y guarda el ángulo.';
+      est.textContent = 'Listo: dale al play o mueve la barra y los puntos siguen el movimiento. Si alguno se va, arrástralo en ese fotograma. Para guardar un ángulo, para en el fotograma que quieras.';
+      $('#az-siguiendo', el).hidden = false; $('#az-siguiendo input', el).checked = true;
+      await rep.irA(desde); rep.refrescar();
       $('#az-irmax', el).addEventListener('click', async () => { await rep.irA(max.n); pts = max.pts.map(({ x, y }) => ({ x, y })); herramienta = CADENAS[cadena].tipo === 3 ? 'tres' : 'vertical'; origenIA = true; rep.refrescar(); pintarResumen(); });
     }
 

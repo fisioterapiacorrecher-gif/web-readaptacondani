@@ -368,3 +368,14 @@ body.az-abierto { overflow: hidden; }
 .camp-cab > div { min-width: 0; flex: 1 1 240px; }
 .camp-tbl th { vertical-align: bottom; }
 @media (max-width: 640px) { .camp-tbl th, .camp-tbl td { white-space: normal; } .camp-tbl td:first-child { min-width: 9em; } }
+.az-check { display: flex; align-items: center; gap: 8px; font-size: 14px; } .az-check[hidden] { display: none; }
+
+/* Pedir una prueba de alta (vídeo sí / no) */
+.pedir-alta { margin-top: 8px; }
+.pa-fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pa-form { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.pa-op { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.pa-op > span { min-width: 90px; color: var(--text-mute); }
+.pa-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.pa-form .mute { margin: 0; font-size: 13px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

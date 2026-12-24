@@ -161,19 +161,48 @@
       return `<div class="card vp-alta" data-alta="${a.id}">
         <div class="vp-alta-top"><div><b>${esc(a.prueba)}</b><p class="mute">Criterio: ${esc(a.criterio)}${a.resultado ? ` · <span class="soft">Resultado: ${esc(a.resultado)}</span>` : ''}</p></div><span class="pill ${a.superada ? 'ok' : ''}">${a.superada ? 'Superada' : 'Pendiente'}</span></div>
         ${vs.length ? `<div class="vp-lista">${vs.map(filaVideo).join('')}</div>` : ''}
-        <div class="vp-alta-pedir"><label>Prueba en vídeo<select data-sel="${a.id}"><option value="">Elige…</option>${V().PRUEBAS.map(p => `<option value="${p.id}" ${p.id === sug ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select></label>
-          <button class="btn btn-ghost" type="button" data-pedir-alta="${a.id}">Pedir vídeo${V().prueba(sug)?.unilateral ? 's (las dos piernas)' : ''}</button></div>
+        <div class="pedir-alta" data-pedir-box="${a.id}"></div>
       </div>`;
     }).join('') + '<p class="mute">El resultado medido se apunta solo en la prueba de alta (pestaña «Alta»). Tú decides si la marcas como superada.</p>'
       : '<p class="mute">Este paciente no tiene pruebas de alta.</p>';
-    $$('[data-sel]', cuerpo).forEach(s => s.addEventListener('change', () => { const b = $(`[data-pedir-alta="${s.dataset.sel}"]`, cuerpo); b.textContent = V().prueba(s.value)?.unilateral ? 'Pedir vídeos (las dos piernas)' : 'Pedir vídeo'; }));
-    $$('[data-pedir-alta]', cuerpo).forEach(b => b.addEventListener('click', async () => {
-      const a = F.alta.find(x => x.id === b.dataset.pedirAlta), p = V().prueba($(`[data-sel="${a.id}"]`, cuerpo).value);
-      if (!p) { toast('Elige qué prueba tiene que grabar'); return; }
-      const items = (p.unilateral ? ['derecha', 'izquierda'] : ['']).map(lado => ({ prueba: p.id, nombre: a.prueba, lado, altaId: a.id }));
-      try { ctx.refrescar((await api('pedirVideos', { pacienteId: P.id, apartado: 'alta', items })).videos); toast('Pedido · le llega a su app'); } catch (x) { toast(x.message); }
-    }));
+    $$('[data-pedir-box]', cuerpo).forEach(box => pedirPrueba(box, F, F.alta.find(x => x.id === box.dataset.pedirBox), api, r => { F.alta = r.alta; ctx.refrescar(r.videos); }));
   }
 
-  window.RCDVideosPanel = { pintar, lsi };
+  /** «Pedir prueba» de alta: primero el botón; al pulsarlo, vídeo sí o no (y una o las dos piernas). Sin vídeo, el
+      paciente apunta su resultado en la app; si es un cuestionario, lo rellena allí. */
+  const esCarrera = t => /carrera|correr|trote|rodaje|km|minutos? corriendo/i.test(t || '');
+  function pedirPrueba(box, F, a, api, alPedir) {
+    if (!box || !a) return;
+    const quien = esc(F.paciente.nombre.split(' ')[0]);
+    const vids = (F.videos || []).filter(v => v.altaId === a.id && v.estado === 'pedido');
+    const sug = adivinarPrueba(a.prueba), cuest = !!a.cuestionario;
+    let abierto = false, video = !cuest && !esCarrera(a.prueba) && !!sug, piernas = !!V().prueba(sug)?.unilateral;
+    const pintarBox = () => {
+      if (a.superada) { box.innerHTML = ''; return; }
+      const espera = a.pedida || vids.length;
+      if (!abierto) {
+        box.innerHTML = `<div class="pa-fila">${a.respondida && !espera ? `<span class="pill ok">${quien} ha respondido · revisa el resultado</span>` : ''}${espera ? `<span class="pill warnp">${vids.length ? (vids.length > 1 ? 'Vídeos pedidos' : 'Vídeo pedido') : 'Pedida'}${a.pedida ? ' el ' + fechaCorta(a.pedida) : ''} · esperando a ${quien}</span>` : ''}
+          <button class="btn btn-ghost" type="button" data-pa-abrir>${espera ? 'Volver a pedir' : 'Pedir prueba'}</button></div>`;
+        $('[data-pa-abrir]', box).addEventListener('click', () => { abierto = true; pintarBox(); });
+        return;
+      }
+      box.innerHTML = `<div class="pa-form">
+        ${cuest ? `<p class="mute">Es un cuestionario: a ${quien} le saldrá en su app para rellenarlo y el resultado se apunta solo.</p>`
+          : `<div class="pa-op"><span>¿Con vídeo?</span><div class="chipline" role="group" aria-label="Con vídeo"><button class="chip" type="button" data-pa-v="0" aria-pressed="${!video}">No</button><button class="chip" type="button" data-pa-v="1" aria-pressed="${video}">Sí</button></div></div>
+          ${video ? `<div class="pa-op"><span>Piernas</span><div class="chipline" role="group" aria-label="Piernas"><button class="chip" type="button" data-pa-p="0" aria-pressed="${!piernas}">Una</button><button class="chip" type="button" data-pa-p="1" aria-pressed="${piernas}">Las dos</button></div></div>` : ''}
+          <p class="mute">${video ? `${quien} grabará el vídeo y te llegará para analizarlo.` : `${quien} hará la prueba y escribirá su resultado en la app.`}</p>`}
+        <div class="pa-acts"><button class="btn btn-ghost" type="button" data-pa-cancelar>Cancelar</button><button class="btn btn-primary" type="button" data-pa-enviar>Pedir a ${quien}</button></div></div>`;
+      $$('[data-pa-v]', box).forEach(b => b.addEventListener('click', () => { video = b.dataset.paV === '1'; pintarBox(); }));
+      $$('[data-pa-p]', box).forEach(b => b.addEventListener('click', () => { piernas = b.dataset.paP === '1'; pintarBox(); }));
+      $('[data-pa-cancelar]', box).addEventListener('click', () => { abierto = false; pintarBox(); });
+      $('[data-pa-enviar]', box).addEventListener('click', async e => {
+        e.target.disabled = true;
+        try { const r = await api('pedirPruebaAlta', { altaId: a.id, video: video && !cuest, piernas, prueba: sug || 'tecnica' }); toast('Pedida · le llega a su app'); alPedir(r); }
+        catch (x) { toast(x.message); e.target.disabled = false; }
+      });
+    };
+    pintarBox();
+  }
+
+  window.RCDVideosPanel = { pintar, lsi, pedirPrueba };
 })();
