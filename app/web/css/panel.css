@@ -436,3 +436,7 @@ a.btn.btn-primary { color: var(--black); }
 /* Plantillas desde Drive: avisos de lo que la app no tiene */
 .tpl-avisos { margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,178,63,.45); background: rgba(255,178,63,.06); }
 .tpl-avisos ul { margin: 6px 0 8px; padding-left: 18px; display: grid; gap: 4px; }
+.tpl-guion { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 8px; }
+.tpl-guion > p, .tpl-guion summary { padding: 8px 0; font-weight: 500; }
+.tpl-guion summary { cursor: pointer; }
+.tpl-guion ul { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 4px; color: var(--soft); }

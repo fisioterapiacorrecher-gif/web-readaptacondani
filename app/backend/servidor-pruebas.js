@@ -11,6 +11,11 @@ motor.nueva(); motor.ctx.instalar();
 // Carpeta de vídeos de prueba para ensayar «Sincronizar con Drive» (id: demo)
 motor.carpetas.demo = motor.carpeta([['Isometrico de gemelo.mp4', 'v1'], ['Puntillas aguantando 2.mp4', 'v2'], ['Peso muerto.mov', 'v3', 'video/quicktime']], [motor.carpeta([['Saltos a la comba.mp4', 'v4']])]);
 const PUERTO = Number(process.argv[2]) || 8787;
+// Carpeta de plantillas de prueba (id «plantillas»): documentos TRATAMIENTOS y VALORACIONES de ejemplo
+motor.carpetas.plantillas = motor.carpeta([['TRATAMIENTOS', 'docTrat', 'application/vnd.google-apps.document'], ['VALORACIONES', 'docVal', 'application/vnd.google-apps.document']]);
+motor.drive.textos.docTrat = 'TRATAMIENTO BASE DE TENDINOPATIA ROTULIANA:\nSEM 1:\nDIA 1:\n* Sentadilla isométrica 1\n* Puente glúteo\nDIA 2:\n* Peso muerto\n+1 dia de cardio\nSEM 2:\nProgresar en pesos/repes\n\nTRATAMIENTO: Fascitis plantar\nFASES:\nControl del dolor (sem 1-2): bajar el dolor\nFuerza (sem 3-8): ganar fuerza\nCUESTIONARIO: FFI\nSEM 1:\nDÍA 1:\n* Toalla con los dedos\n* Elevación de talón\n';
+motor.drive.textos.docVal = '-SESIÓN DE VALORACIÓN: Tendinopatía rotuliana\n    * CUESTIONARIOS:\n        * Visa-p: al inicio y cada mes\n        * GROC: cambio global\n    * PRUEBAS FUNCIONALES:\n        * Lunge Test: Movilidad de tobillo\n        * Pogos test: saltos unilaterales sin dolor en 1 minuto\n    * VIDEOS TÉCNICA: Pedir pesos\n        * Sentadilla\n    * ESTABLECER OBJETIVOS CONJUNTOS\n-SESIÓN DE ALTA: Tendinopatía rotuliana\n    * CRITERIOS DE ALTA:\n        * Cuestionario VISA-P: 80 puntos o más\n        * Carrera continua: 30 min sin dolor\n';
+
 // Drive simulado: subidas reanudables en /__subida/… y descargas en /__drive/… (como la API de Drive)
 motor.ctx.DRIVE_API = `http://localhost:${PUERTO}/__drive`;
 motor.setBaseSubidas(`http://localhost:${PUERTO}/__subida/`);

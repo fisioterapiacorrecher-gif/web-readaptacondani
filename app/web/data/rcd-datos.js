@@ -243,16 +243,34 @@ window.RCD = (() => {
   };
   const biblioteca = calcularBiblioteca();
 
-  /** Plantillas y valoraciones de la hoja de Drive de Dani (Plantillas › «Actualizar»): sustituyen a las de este archivo
-      con el mismo código y añaden las nuevas. Las pruebas de valoración que la app no conoce entran como pruebas libres. */
+  /** Tratamientos y valoraciones de la carpeta de Drive de Dani (Plantillas › «Actualizar»). Se aplican siempre sobre las
+      plantillas de este archivo: lo que trae el documento manda (semanas, ejercicios, fases, cuestionario, pruebas de alta);
+      lo que no trae se queda como está. Las pruebas de valoración que la app no conoce entran como pruebas libres. */
+  const base = plantillas.slice();
+  let baseVideos = null;
   function usarDrive(pd) {
     if (!pd) return;
-    (pd.plantillas || []).forEach(t => { const i = plantillas.findIndex(p => p.id === t.id); if (i >= 0) plantillas[i] = t; else plantillas.push(t); });
+    const nuevas = base.map(t => Object.assign({}, t));
+    (pd.plantillas || []).forEach(d => {
+      const i = nuevas.findIndex(p => p.id === d.id), b = i >= 0 ? nuevas[i] : null;
+      const t = Object.assign({}, b || { corto: (d.nombre || d.id).replace(/^tendinopat[ií]a\s+/i, '').replace(/^./, c => c.toUpperCase()).slice(0, 24), fases: [], alta: [], nota: '' }, d);
+      if (b) { t.nombre = b.nombre; t.corto = b.corto; if (!d.fases) t.fases = b.fases; if (!d.alta) t.alta = b.alta; if (!d.cuestionario) t.cuestionario = b.cuestionario; }
+      if (b && !d.fases) t.plan = t.plan.map(w => Object.assign({}, w, { fase: (t.fases.find(f => w.n >= f.de && w.n <= f.a) || {}).nombre || '' }));
+      t.nota = 'Sacado de tu documento TRATAMIENTOS de Drive.';
+      if (i >= 0) nuevas[i] = t; else nuevas.push(t);
+    });
+    // La sesión de alta de VALORACIONES manda sobre las pruebas de alta
+    Object.entries(pd.valoraciones || {}).forEach(([id, v]) => { const t = nuevas.find(p => p.id === id); if (t && v.alta && v.alta.length) t.alta = v.alta; if (t) t.valoracion = v; });
+    plantillas.splice(0, plantillas.length, ...nuevas);
     biblioteca.splice(0, biblioteca.length, ...calcularBiblioteca());
     const V = window.RCD && window.RCD.videos;
     if (!V) return;
-    Object.entries(pd.valoraciones || {}).forEach(([id, lista]) => {
-      V.BATERIAS[id] = lista.map(x => x.id);
+    if (!baseVideos) baseVideos = { pruebas: V.PRUEBAS.slice(), baterias: Object.assign({}, V.BATERIAS) };
+    V.PRUEBAS.splice(0, V.PRUEBAS.length, ...baseVideos.pruebas);
+    Object.keys(V.BATERIAS).forEach(k => delete V.BATERIAS[k]); Object.assign(V.BATERIAS, baseVideos.baterias);
+    Object.entries(pd.valoraciones || {}).forEach(([id, v]) => {
+      const lista = v.pruebas || [];
+      if (lista.length) V.BATERIAS[id] = lista.map(x => x.id);
       lista.filter(x => x.nombre && !V.PRUEBAS.some(p => p.id === x.id)).forEach(x => V.PRUEBAS.splice(V.PRUEBAS.length - 1, 0,
         { id: x.id, nombre: x.nombre, corto: x.nombre.length > 18 ? x.nombre.slice(0, 17) + '…' : x.nombre, tipo: 'angulo', angulo: 'rodilla', unilateral: !!x.unilateral, vista: 'perfil', lenta: false, drive: true,
           pasos: x.pasos && x.pasos.length ? x.pasos : ['Sigue las indicaciones de Dani.'] }));

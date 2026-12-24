@@ -795,43 +795,137 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
 }
 
 {
-  // Plantillas en Google Drive: crear la hoja con las actuales, editarla y «Actualizar»
-  const conocidos = { cuestionarios: ['VISA-A', 'VISA-P', 'VISA-H', 'LEFS'], pruebas: [{ id: 'cmj', nombre: 'Salto con contramovimiento (CMJ)', corto: 'CMJ' }, { id: 'hop', nombre: 'Single leg hop', corto: 'Single hop' }], plantillas: ['rotuliana'] };
-  const rot = { id: 'rotuliana', nombre: 'Tendinopatía rotuliana', corto: 'Rotuliana', semanas: 12, cuestionario: 'VISA-P', nota: 'Base',
-    fases: [{ de: 1, a: 2, nombre: 'Control del dolor', objetivo: 'bajar el dolor' }, { de: 3, a: 12, nombre: 'Fuerza', objetivo: 'ganar fuerza' }],
-    plan: [{ n: 1, fase: 'Control del dolor', dias: [['Sentadilla isométrica', 'Puente glúteo'], ['Zancada isométrica']], cardio: '1 día de cardio' }, { n: 2, fase: 'Control del dolor', progresar: 'Subir carga.' }],
-    alta: [{ prueba: 'Cuestionario VISA-P', criterio: '≥ 80 puntos' }] };
-  let r = ok(api({ action: 'crearHojaPlantillas', token: admin, plantillas: [rot], baterias: { rotuliana: ['cmj', 'hop'] }, pruebas: conocidos.pruebas, conocidos }));
-  let pd = r.plantillasDrive;
-  assert.strictEqual(pd.plantillas.length, 1); assert.deepStrictEqual(pd.plantillas[0].plan[0].dias, rot.plan[0].dias);
-  assert.strictEqual(pd.plantillas[0].plan[1].progresar, 'Subir carga.'); assert.deepStrictEqual(pd.plantillas[0].fases.map(f => f.nombre), ['Control del dolor', 'Fuerza']);
-  assert.deepStrictEqual(pd.valoraciones.rotuliana, [{ id: 'cmj' }, { id: 'hop' }]);
-  assert.deepStrictEqual(pd.avisos, []);
-  // Dani edita la hoja: cuestionario nuevo, otra semana, una plantilla nueva y una prueba de valoración que no existe
-  const hojaP = ctx.SpreadsheetApp.openById(pd.hoja.split('/d/')[1]);
-  const tab = hojaP.getSheets().find(x => x.getName() === 'Rotuliana');
-  const fila = (k) => tab.rows.findIndex(r => r[0] === k);
-  tab.rows[fila('Cuestionario')][1] = 'KOOS';
-  tab.rows.splice(fila(2) + 1, 0, [3, '', 'Sentadilla búlgara\nStep down', 'Hip thrust', '', '', '', '', '', '']);
-  const nueva = hojaP.insertSheet('Fascitis');
-  nueva.getRange(1, 1, 9, 4).setValues([['PLANTILLA', '', '', ''], ['Código', 'Fascitis', '', ''], ['Nombre', 'Fascitis plantar', '', ''], ['Semanas', 8, '', ''], ['Cuestionario', 'LEFS', '', ''], ['SEMANAS', '', '', ''], ['Semana', 'Fase', 'Día 1', 'Día 2'], [1, 'Inicio', '- Toalla con dedos\n- Puntillas', 'Elevación de talón'], ['PRUEBAS DE ALTA', '', '', '']]);
-  const val = hojaP.getSheets().find(x => /^Valoraci/.test(x.getName()));
-  val.appendRow(['Test de equilibrio Y', 'Sí', 'Apoya una pierna\nAlcanza lo más lejos posible']);
+  // Plantillas desde una carpeta de Drive con los documentos TRATAMIENTOS y VALORACIONES (escritos a mano por Dani)
+  const conocidos = { cuestionarios: ['VISA-A', 'VISA-P', 'VISA-H', 'LEFS'], ejercicios: ['Puente glúteo', 'Peso muerto'],
+    pruebas: [{ id: 'cmj', nombre: 'Salto con contramovimiento (CMJ)', corto: 'CMJ' }, { id: 'slcmj', nombre: 'CMJ a una pierna', corto: 'CMJ 1 pierna' }, { id: 'triplehop', nombre: 'Triple hop', corto: 'Triple hop' },
+      { id: 'lunge', nombre: 'Dorsiflexión en carga (rodilla a la pared)', corto: 'Dorsiflexión' }, { id: 'slsquat', nombre: 'Sentadilla a una pierna (de frente)', corto: 'Sentadilla 1 pierna' }, { id: 'sentadilla', nombre: 'Sentadilla profunda (de perfil)', corto: 'Sentadilla' }],
+    plantillas: [{ id: 'rotuliana', nombre: 'Tendinopatía rotuliana', corto: 'Rotuliana' }, { id: 'aquiles', nombre: 'Tendinopatía aquílea', corto: 'Aquiles' }] };
+  const TRAT = `TRATAMIENTO BASE DE TENDINOPATIA ROTULIANA:
+
+SEM 1:
+DIA 1:
+* Sentadilla isometrica 1
+* Extensión en máquina de cuádriceps: subir, aguantar y bajar lento
+* Puente glúteo
+DIA 2:
+* Zancada isométrica
+* Peso muerto
++1 dia de cardio
+
+SEM 2:
+Progresar en pesos/repes
+DIA 2: Añadir sentadilla libre sin peso
+
+SEM 10:
+DIA 1: Fuerza pura
+* Sentadilla búlgara con peso
+DIA 2: Pliometria
+* Pogos unilaterales
+Introducir trote el día de cardio si va bien
+
+SEM 12:
+Progresar en peso y repeticiones.
+Test de ALTA:
+* Salto monopodal: 90 % de la pierna sana
+
+-PROTOCOLO TENDINOPATÍA AQUÍLEA
+CUESTIONARIO: VISA-A
+-SEM 1:
+    * Dia 1:
+-Isométrico de gemelo
+-Peso muerto
+-SEM 2:
+    * Dia 1:
+    * Día 2:
+-Progresar en tiempo y repeticiones
+-SEM 3:
+    * Dia 1:
+    * Día 2:
+
+TRATAMIENTO: Fascitis plantar
+FASES:
+Control del dolor (sem 1-2): bajar el dolor
+Fuerza (sem 3-6): ganar fuerza
+CUESTIONARIO: FFI
+SEM 1:
+DÍA 1:
+* Toalla con los dedos
+`;
+  const VAL = `-SESÍÓN DE VALORACIÓN: Tendinopatía aquílea
+    * CUESTIONARIOS:
+        * Visa-a: Mide dolor, función y actividad.
+        * LEFS: Complementa al Visa-a.
+        * EVA: Dolor diario.
+        * GROC: Percepción global del cambio.
+    * PRUEBAS FUNCIONALES:
+        * Lunge Test: Movilidad de tobillo
+        * Pogos test: Cantidad de saltos unilaterales sin dolor. 90% simetría.
+        * CMJ: Salto de altura unilateral. 90% de simetría
+        * Triple hop: 3 rebotes en distancia
+    * VIDEOS TÉCNICA: Pedir pesos
+        * Peso muerto
+        * Sentadilla
+    * ESTABLECER OBJETIVOS CONJUNTOS
+    * AGENDAR LLAMADA 1 MES VISTA
+
+-SESÍÓN DE ALTA: Tendinopatía aquílea
+    * CRITERIOS DE ALTA:
+        * Pogos test: 90 % de simetría sin dolor
+        * Carrera continua: 30 min sin dolor
+
+-Valoración tendinopatía rotuliana
+    * Cuestionario pre-sesión
+    * Test específicos:
+1. Movilidad: Lunge test
+2. Sentadilla normal: Ver punto de dolor y calidad
+3. Sentadilla unipodal
+    * Valorar calidad de movimiento:
+        * Bisagra de cadera
+    * Educación en dolor y sobre tendinopatias
+`;
+  const dir = carpeta([['TRATAMIENTOS', 'docTrat', 'application/vnd.google-apps.document'], ['VALORACIONES', 'docVal', 'application/vnd.google-apps.document'], ['foto.jpg', 'x1', 'image/jpeg']]);
+  carpetas.dirPlantillas1234567890 = dir;
+  drive.textos.docTrat = TRAT; drive.textos.docVal = VAL;
+  assert.ok(!api({ action: 'actualizarPlantillas', token: admin, carpeta: '', conocidos }).ok);
   const antes = correos.length;
-  r = ok(api({ action: 'actualizarPlantillas', token: admin, conocidos }));
-  pd = r.plantillasDrive;
-  const rr = pd.plantillas.find(x => x.id === 'rotuliana'), fa = pd.plantillas.find(x => x.id === 'fascitis');
-  assert.strictEqual(rr.cuestionario, 'KOOS'); assert.deepStrictEqual(rr.plan.find(w => w.n === 3).dias, [['Sentadilla búlgara', 'Step down'], ['Hip thrust']]);
-  assert.strictEqual(rr.plan.find(w => w.n === 3).fase, 'Fuerza');
-  assert.deepStrictEqual(fa.plan[0].dias, [['Toalla con dedos', 'Puntillas'], ['Elevación de talón']]); assert.strictEqual(fa.semanas, 8);
-  const x = pd.valoraciones.rotuliana.find(q => q.id.startsWith('x-')); assert.strictEqual(x.nombre, 'Test de equilibrio Y'); assert.strictEqual(x.unilateral, true); assert.strictEqual(x.pasos.length, 2);
-  assert.ok(pd.avisos.some(a => /KOOS/.test(a)) && pd.avisos.some(a => /Test de equilibrio Y/.test(a)));
+  let r = ok(api({ action: 'actualizarPlantillas', token: admin, carpeta: 'https://drive.google.com/drive/folders/dirPlantillas1234567890?usp=sharing', conocidos }));
+  let pd = r.plantillasDrive;
+  const rot = pd.plantillas.find(t => t.id === 'rotuliana'), aq = pd.plantillas.find(t => t.id === 'aquiles'), fa = pd.plantillas.find(t => t.id === 'fascitis-plantar');
+  assert.ok(rot && aq && fa, JSON.stringify(pd.plantillas.map(t => t.id)));
+  assert.strictEqual(rot.nombre, 'Tendinopatia rotuliana');
+  assert.deepStrictEqual(rot.plan[0].dias, [['Sentadilla isometrica 1', 'Extensión en máquina de cuádriceps (subir, aguantar y bajar lento)', 'Puente glúteo'], ['Zancada isométrica', 'Peso muerto']]);
+  assert.strictEqual(rot.plan[0].cardio, '1 dia de cardio');
+  assert.strictEqual(rot.plan[1].progresar, 'Progresar en pesos/repes'); assert.strictEqual(rot.plan[1].cambios, 'Día 2: Añadir sentadilla libre sin peso');
+  const s10 = rot.plan.find(w => w.n === 10);
+  assert.deepStrictEqual(s10.titulos, ['Fuerza pura', 'Pliometria']); assert.ok(/trote/.test(s10.cardio));
+  assert.strictEqual(rot.semanas, 12); assert.deepStrictEqual(rot.alta, [{ prueba: 'Salto monopodal', criterio: '90 % de la pierna sana' }]);
+  assert.ok(!rot.fases, 'sin FASES se quedan las de la app');
+  assert.strictEqual(aq.cuestionario, 'VISA-A'); assert.deepStrictEqual(aq.plan.map(w => w.n), [1, 2]); assert.deepStrictEqual(aq.plan[0].dias, [['Isométrico de gemelo', 'Peso muerto']]);
+  assert.strictEqual(aq.plan[1].progresar, 'Progresar en tiempo y repeticiones');
+  assert.deepStrictEqual(fa.fases.map(f => [f.nombre, f.de, f.a]), [['Control del dolor', 1, 2], ['Fuerza', 3, 6]]); assert.strictEqual(fa.plan[0].fase, 'Control del dolor');
+  // Valoraciones: pruebas de la app, pruebas nuevas, cuestionarios, técnica, guion y criterios de alta
+  const va = pd.valoraciones.aquiles, vr = pd.valoraciones.rotuliana;
+  assert.deepStrictEqual(va.pruebas.map(x => x.id), ['lunge', 'x-pogos-test', 'slcmj', 'triplehop']);
+  assert.strictEqual(va.pruebas[1].unilateral, true); assert.ok(/saltos unilaterales/.test(va.pruebas[1].pasos[0]));
+  assert.deepStrictEqual(va.cuestionarios, ['VISA-A', 'LEFS', 'EVA', 'GROC']); assert.deepStrictEqual(va.tecnica, ['Peso muerto', 'Sentadilla']); assert.strictEqual(va.guion.find(g => g.clase === 'tecnica').items[0], 'Pedir pesos');
+  assert.deepStrictEqual(va.alta, [{ prueba: 'Pogos test', criterio: '90 % de simetría sin dolor' }, { prueba: 'Carrera continua', criterio: '30 min sin dolor' }]);
+  assert.ok(va.guion.some(g => g.titulo === 'Establecer objetivos conjuntos'));
+  assert.deepStrictEqual(vr.pruebas.map(x => x.id), ['lunge', 'sentadilla', 'slsquat']);
+  assert.ok(vr.guion.some(g => g.items.includes('Bisagra de cadera')) && vr.guion.some(g => g.items.includes('Cuestionario pre-sesión')));
+  // Avisos de lo que la app no tiene
+  const av = pd.avisos.join('\n');
+  ['GROC', 'FFI', 'Pogos test', 'semana 3 está vacía', 'foto'].forEach(x => assert.ok(x === 'foto' ? !av.includes('foto.jpg') : av.includes(x), 'falta el aviso ' + x + '\n' + av));
+  assert.ok(/sin vídeo en la Biblioteca/.test(av) && !/EVA/.test(av));
   assert.strictEqual(correos.length, antes + 1); assert.ok(/plantillas/i.test(correos[correos.length - 1].subject));
-  ok(api({ action: 'actualizarPlantillas', token: admin, conocidos })); assert.strictEqual(correos.length, antes + 1);   // los mismos avisos no se repiten por email
+  ok(api({ action: 'actualizarPlantillas', token: admin, conocidos })); assert.strictEqual(correos.length, antes + 1);   // la carpeta se recuerda y los mismos avisos no se repiten
   assert.ok(ok(api({ action: 'bandeja', token: admin })).tareas.some(t => t.tipo === 'plantillas'));
-  assert.strictEqual(ok(api({ action: 'config', token: admin })).plantillasDrive.plantillas.length, 2);
-  assert.ok(!api({ action: 'actualizarPlantillas', token: admin, url: 'https://docs.google.com/spreadsheets/d/noexisteNoexisteNoexiste1234', conocidos }).ok);
-  paso('las plantillas y valoraciones se leen de la hoja de Drive con «Actualizar» y avisan de lo que la app no tiene');
+  assert.strictEqual(ok(api({ action: 'config', token: admin })).plantillasDrive.plantillas.length, 3);
+  drive.textos.docTrat = 'Notas sueltas'; drive.textos.docVal = '';
+  assert.ok(!api({ action: 'actualizarPlantillas', token: admin, conocidos }).ok);
+  assert.strictEqual(ok(api({ action: 'config', token: admin })).plantillasDrive.plantillas.length, 3, 'si la lectura falla se queda lo de antes');
+  assert.ok(!api({ action: 'actualizarPlantillas', token: admin, carpeta: 'https://drive.google.com/drive/folders/noexiste', conocidos }).ok);
+  drive.textos.docTrat = TRAT; drive.textos.docVal = VAL; ok(api({ action: 'actualizarPlantillas', token: admin, conocidos }));
+  paso('los tratamientos y valoraciones se leen de los documentos TRATAMIENTOS y VALORACIONES de la carpeta de Drive y avisan de lo que la app no tiene');
 }
 
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

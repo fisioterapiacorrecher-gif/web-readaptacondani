@@ -12,7 +12,7 @@ function crearMotor() {
     setSharing: () => { if (propio === false) throw new Error('sin permiso'); } }))), getFolders: () => iter(sub) });
   let respuestaPush = b => ({ ok: true, resultados: b.subs.map(x => ({ endpoint: x.endpoint, ok: true })) });
   /* Drive en memoria (carpetas y archivos de vídeo) y subidas reanudables, como las de la API de Drive */
-  const drive = { carpetas: {}, archivos: {}, subidas: {}, n: 0 };
+  const drive = { carpetas: {}, archivos: {}, subidas: {}, textos: {}, n: 0 };   // textos: contenido de documentos de Google (exportados como texto)
   const nuevaCarpeta = (nombre, padre) => {
     const id = 'dir' + (++drive.n), c = { id, nombre, padre, getId: () => id, getName: () => nombre,
       createFolder: n => nuevaCarpeta(n, id), getFoldersByName: n => iter(Object.values(drive.carpetas).filter(x => x.padre === id && x.nombre === n)),
@@ -107,6 +107,8 @@ function crearMotor() {
         peticiones.push({ url, o });
         return { getResponseCode: () => 200, getHeaders: () => ({ Location: baseSubidas + sid }), getContentText: () => '' };
       }
+      const exp = /\/drive\/v3\/files\/([^/]+)\/export\?mimeType=text%2Fplain/.exec(url);
+      if (exp) { const t = drive.textos[decodeURIComponent(exp[1])]; return { getResponseCode: () => t == null ? 404 : 200, getContentText: () => t || '', getHeaders: () => ({}) }; }
       if (url.includes('/__subida/')) { const r = trozoSubida(url.split('/__subida/')[1], o.headers['Content-Range'], o.payload); return { getResponseCode: () => r.codigo, getContentText: () => JSON.stringify(r.cuerpo), getHeaders: () => ({}) }; }
       peticiones.push({ url, o, cuerpo: JSON.parse(o.payload) }); const r = respuestaPush(JSON.parse(o.payload)); return { getResponseCode: () => r.codigo ?? 200, getContentText: () => JSON.stringify(r.cuerpo ?? r) }; } },
     CalendarApp: (() => {

@@ -326,17 +326,22 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - Ideas de mejora (cuando Dani quiera): el repositorio de GitHub es **público**; valorar hacerlo privado
   (GitHub → Settings → Change visibility). Cloudflare sigue funcionando igual. No hay datos de pacientes en el repo.
 
-## Plantillas desde Google Drive (motor 1.22.0, 24/12/2026)
+## Plantillas desde una carpeta de Google Drive (motor 1.23.0, 24/12/2026)
 
-- Plantillas › «Plantillas desde tu Drive»: Dani pega el enlace de su hoja de Google y pulsa «Actualizar». Si aún no
-  la tiene, «Crear la hoja con mis plantillas» la crea en el Drive de info@ («RCD · Plantillas») con las plantillas y
-  baterías actuales (la ida y vuelta da exactamente lo mismo).
-- Formato: una pestaña por plantilla (empieza por `PLANTILLA`: Código, Nombre, Nombre corto, Semanas, Cuestionario,
-  Nota; luego `FASES`, `SEMANAS` con un ejercicio por línea en cada día, y `PRUEBAS DE ALTA`) y una por valoración
-  (`VALORACIÓN`: Plantilla y `PRUEBAS`). La pestaña «Cómo funciona» lo explica para Dani. El «Código» une la plantilla
-  con los pacientes: no se cambia en una plantilla en uso.
-- Lo leído se guarda en la pestaña `PlantillasDrive` y llega al panel (`config.plantillasDrive`) y al paciente
-  (`yo.plantillaDrive`); `RCD.usarDrive()` sustituye las plantillas de `rcd-datos.js` con el mismo código y añade las nuevas.
-- Lo que la app no tiene (un cuestionario nuevo, una prueba de valoración desconocida, semanas o fases que no cuadran)
-  sale como aviso en Plantillas y en «Por revisar», y se manda por email a Dani (solo los avisos nuevos). Una prueba de
-  valoración desconocida se pide como prueba libre con las instrucciones de la columna C.
+- Plantillas › «Tratamientos y valoraciones desde tu Drive»: Dani pega el enlace de una carpeta (compartida con info@,
+  Lector) con dos documentos de Google, **TRATAMIENTOS** y **VALORACIONES**, y pulsa «Actualizar». No hay que crear
+  hojas ni seguir un formato rígido: se leen como texto (export de Drive v3 a `text/plain`) y todo va por palabras clave.
+- TRATAMIENTOS: cada tratamiento empieza por «TRATAMIENTO …» o «PROTOCOLO …»; «SEM N», «DÍA N[: título]» y un
+  ejercicio por línea («Ejercicio: detalle» → «Ejercicio (detalle)»). Semana sin ejercicios = progresión (su texto);
+  «DÍA 2: Añadir …» sin ejercicios = cambio; líneas con cardio/trote = cardio. Opcionales: «FASES:» («Nombre (sem 1-2):
+  objetivo»), «CUESTIONARIO: VISA-P» y «TEST DE ALTA:». Semanas vacías se saltan (al usar la plantilla se copia la
+  última con ejercicios).
+- VALORACIONES: cada sesión empieza por «SESIÓN DE VALORACIÓN: …», «VALORACIÓN …» o «SESIÓN DE ALTA: …». Apartados
+  (línea en mayúsculas o acabada en «:»): cuestionarios, pruebas/test (se unen a las pruebas en vídeo de la app: CMJ,
+  lunge, triple hop…; las demás entran como pruebas libres con su explicación), vídeos de técnica, criterios de alta
+  (mandan sobre las pruebas de alta) y el resto como guion de la sesión, que se ve en Plantillas.
+- Cada apartado se une a su plantilla por el nombre (`idPlantilla_`: mismo nombre o «rotul…», «aquil…»); un nombre
+  nuevo crea una plantilla nueva. `RCD.usarDrive()` aplica lo leído sobre las plantillas de `rcd-datos.js`.
+- Avisos (en Plantillas, en «Por revisar» y por email solo los nuevos): cuestionarios que la app no tiene (EVA, rigidez y
+  pre-sesión ya los cubre la app), pruebas que no mide, ejercicios sin vídeo en la Biblioteca, semanas vacías,
+  tratamientos sin fases y valoraciones sin tratamiento.
