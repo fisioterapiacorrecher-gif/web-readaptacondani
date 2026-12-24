@@ -118,7 +118,8 @@
     contar();
     $('#vp-pedir', cuerpo).addEventListener('click', async () => {
       const m = $('#vp-momento', cuerpo).value, momento = m === 'semana' ? 'semana-' + (Number($('#vp-semana', cuerpo).value) || semana) : m;
-      const items = elegidas().flatMap(p => p.unilateral ? ['derecha', 'izquierda'].map(lado => ({ prueba: p.id, nombre: p.nombre, lado })) : [{ prueba: p.id, nombre: p.nombre }]);
+      const extra = p => p.drive ? { instrucciones: [p.pasos.join(' '), $('#vp-msg', cuerpo).value.trim()].filter(Boolean).join('\n\n') } : {};
+      const items = elegidas().flatMap(p => p.unilateral ? ['derecha', 'izquierda'].map(lado => ({ prueba: p.id, nombre: p.nombre, lado, ...extra(p) })) : [{ prueba: p.id, nombre: p.nombre, ...extra(p) }]);
       const b = $('#vp-pedir', cuerpo); b.disabled = true;
       try { ctx.refrescar((await api('pedirVideos', { pacienteId: P.id, apartado: 'valoracion', momento, items, mensaje: $('#vp-msg', cuerpo).value.trim() })).videos); toast(`Pedidos ${items.length} vídeos · le llega a su app`); }
       catch (x) { toast(x.message); b.disabled = false; }

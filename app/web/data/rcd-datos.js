@@ -233,14 +233,31 @@ window.RCD = (() => {
   ];
 
   /* Biblioteca: todos los nombres de ejercicio usados en las plantillas, sin repetir */
-  const biblioteca = (() => {
+  const calcularBiblioteca = () => {
     const map = new Map();
     plantillas.forEach(p => p.plan.forEach(w => (w.dias || []).forEach((d, di) => d.forEach(name => {
       if (!map.has(name)) map.set(name, new Set());
       map.get(name).add(p.corto);
     }))));
     return [...map.entries()].map(([nombre, s]) => ({ nombre, en: [...s] })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  })();
+  };
+  const biblioteca = calcularBiblioteca();
+
+  /** Plantillas y valoraciones de la hoja de Drive de Dani (Plantillas › «Actualizar»): sustituyen a las de este archivo
+      con el mismo código y añaden las nuevas. Las pruebas de valoración que la app no conoce entran como pruebas libres. */
+  function usarDrive(pd) {
+    if (!pd) return;
+    (pd.plantillas || []).forEach(t => { const i = plantillas.findIndex(p => p.id === t.id); if (i >= 0) plantillas[i] = t; else plantillas.push(t); });
+    biblioteca.splice(0, biblioteca.length, ...calcularBiblioteca());
+    const V = window.RCD && window.RCD.videos;
+    if (!V) return;
+    Object.entries(pd.valoraciones || {}).forEach(([id, lista]) => {
+      V.BATERIAS[id] = lista.map(x => x.id);
+      lista.filter(x => x.nombre && !V.PRUEBAS.some(p => p.id === x.id)).forEach(x => V.PRUEBAS.splice(V.PRUEBAS.length - 1, 0,
+        { id: x.id, nombre: x.nombre, corto: x.nombre.length > 18 ? x.nombre.slice(0, 17) + '…' : x.nombre, tipo: 'angulo', angulo: 'rodilla', unilateral: !!x.unilateral, vista: 'perfil', lenta: false, drive: true,
+          pasos: x.pasos && x.pasos.length ? x.pasos : ['Sigue las indicaciones de Dani.'] }));
+    });
+  }
 
   /* Encuesta semanal (preguntas del formulario de seguimiento de PhysiOne, sin «malestar»).
      bien: 'alto' = un número alto es bueno; 'bajo' = un número bajo es bueno. */
@@ -266,5 +283,5 @@ window.RCD = (() => {
      mientras esté vacío, el paciente solo ve el botón de WhatsApp. */
   const config = { whatsapp: '34684780066', reservaCalendario: '' };
 
-  return { plantillas, mensajes, recordatorios, biblioteca, config, encuesta };
+  return { plantillas, mensajes, recordatorios, biblioteca, config, encuesta, usarDrive };
 })();

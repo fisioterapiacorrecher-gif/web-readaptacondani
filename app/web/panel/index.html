@@ -178,6 +178,9 @@
     <div class="view" id="v-plantillas" hidden>
       <div class="vhead"><button class="back" type="button" data-back>← Menú</button><div><p class="eyebrow">Planes base de 12 semanas</p><h1 class="vtitle">Plantillas</h1></div></div>
       <p class="soft">Ejercicios por semana y día. Las dosis las pones tú al usarla con cada paciente.</p>
+      <div class="card sync" id="tpl-drive"><p><b>Plantillas desde tu Drive.</b> Tus plantillas y valoraciones viven en una hoja de Google: una pestaña por plantilla y otra por valoración. Cámbiala allí y pulsa «Actualizar»: la app usa lo que haya en la hoja. Si pones algo que la app todavía no tiene (un cuestionario, una prueba…), te aviso aquí y por email.</p>
+        <div class="sync-row"><label class="sr" for="tpl-hoja">Enlace de la hoja de plantillas</label><input id="tpl-hoja" type="text" placeholder="https://docs.google.com/spreadsheets/d/…"><button class="btn btn-primary" type="button" id="tpl-act">Actualizar</button></div>
+        <div id="tpl-estado"></div></div>
       <div class="chipline" id="tpl-pick" role="group" aria-label="Elige plantilla"></div>
       <div id="tpl-body" style="display:grid;gap:18px"></div>
     </div>

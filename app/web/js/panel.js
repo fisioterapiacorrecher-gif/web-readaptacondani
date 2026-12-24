@@ -21,9 +21,10 @@
     $('#cargando').hidden = false;
     try {
       [CFG] = await Promise.all([api('config'), recargarLateral()]);
+      D.usarDrive(CFG.plantillasDrive); pintarSelectPlantillas();
       $('#cargando').hidden = true; shell.hidden = false;
       if (escritorio() && pacientes.length) abrir(pacientes[0].id);
-      pintarPlantillas('rotuliana'); pintarBiblioteca(); pintarAjustes();
+      pintarPlantillas(D.plantillas[0].id); pintarEstadoDrive(); pintarBiblioteca(); pintarAjustes();
       if (CFG.config.VIDEOS_CARPETA_ID) $('#sync-carpeta').value = 'https://drive.google.com/drive/folders/' + CFG.config.VIDEOS_CARPETA_ID;
     } catch (e) {
       if (e.codigo === 'sesion' || e.codigo === 'permiso') return mostrarAcceso();
@@ -53,7 +54,7 @@
     });
     $('#inbox').innerHTML = tareas.length ? tareas.map((t, i) => `<button class="task" type="button" data-kind="${KIND[t.tipo] || 'review'}" data-i="${i}"><i></i><span><b>${esc(t.titulo)}</b><span>${esc(t.detalle)}</span></span></button>`).join('')
       : '<p class="mute">Ningún paciente por revisar. 👌</p>';
-    $$('#inbox .task').forEach(b => b.addEventListener('click', async () => { const t = tareas[b.dataset.i]; await abrir(t.pacienteId); if (t.tipo === 'alta') $('.tab[data-pane="alta"]')?.click(); }));
+    $$('#inbox .task').forEach(b => b.addEventListener('click', async () => { const t = tareas[b.dataset.i]; if (t.tipo === 'plantillas') return irA('v-plantillas'); await abrir(t.pacienteId); if (t.tipo === 'alta') $('.tab[data-pane="alta"]')?.click(); }));
     $('#patients').innerHTML = pacientes.length ? pacientes.map(p => {
       const d = p.dolor || [], u = d[d.length - 1];
       return `<button class="pt" type="button" data-id="${p.id}" aria-current="${p.id === actualId}">
@@ -593,13 +594,14 @@
 
   /* ================= Plantillas ================= */
   function pintarPlantillas(id) {
-    const t = D.plantillas.find(p => p.id === id);
+    const t = D.plantillas.find(p => p.id === id) || D.plantillas[0]; id = t.id;
+    const bat = (window.RCD.videos?.BATERIAS[t.id] || []).map(x => window.RCD.videos.prueba(x)).filter(Boolean);
     $('#tpl-pick').innerHTML = D.plantillas.map(p => `<button class="chip" type="button" data-id="${p.id}" aria-pressed="${p.id === id}">${esc(p.corto)}</button>`).join('');
     $$('#tpl-pick .chip').forEach(c => c.addEventListener('click', () => pintarPlantillas(c.dataset.id)));
     const C = D.cuestionarios?.[t.cuestionario];
     $('#tpl-body').innerHTML = `
       <div class="card" style="display:grid;gap:14px">
-        <div class="rx-top"><div><b style="font-size:18px">${esc(t.nombre)}</b><p class="mute">${esc(t.nota)}</p></div><span class="pill ${t.origen === 'dani' ? 'ok' : 'warnp'}">${t.origen === 'dani' ? 'Tu protocolo' : 'Propuesta · revisar'}</span></div>
+        <div class="rx-top"><div><b style="font-size:18px">${esc(t.nombre)}</b><p class="mute">${esc(t.nota)}</p></div><span class="pill ${t.drive ? 'ok' : t.origen === 'dani' ? 'ok' : 'warnp'}">${t.drive ? 'De tu hoja de Drive' : t.origen === 'dani' ? 'Tu protocolo' : 'Propuesta · revisar'}</span></div>
         ${barraFases(t)}
         <p class="mute">Revisión mensual con el cuestionario <b>${esc(t.cuestionario)}</b>${C ? ` (${C.items.length} preguntas · ${C.texto === 'traduccion' ? 'traducción provisional' : 'preguntas de la versión española validada'})` : ''}.</p>
       </div>
@@ -608,8 +610,46 @@
           : `<div class="days3">${w.dias.map((d, i) => `<div><p class="dayname">Día ${i + 1}${w.titulos ? ' · ' + esc(w.titulos[i]) : ''}</p><ul>${d.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`).join('')}</div>`}
           ${w.cardio ? `<p class="mute">Cardio: ${esc(w.cardio)}</p>` : ''}</div></details>`).join('')}</div>
       <p class="sec-title">Pruebas de alta</p>
-      <div class="card"><ul class="alta-list">${t.alta.map(a => `<li><b>${esc(a.prueba)}</b><span>${esc(a.criterio)}</span>${a.origen === 'propuesta' ? '<em class="prop">propuesta</em>' : ''}</li>`).join('')}</ul></div>`;
+      <div class="card"><ul class="alta-list">${t.alta.map(a => `<li><b>${esc(a.prueba)}</b><span>${esc(a.criterio)}</span>${a.origen === 'propuesta' ? '<em class="prop">propuesta</em>' : ''}</li>`).join('') || '<li class="mute">Sin pruebas de alta.</li>'}</ul></div>
+      <p class="sec-title">Valoración en vídeo</p>
+      <div class="card">${bat.length ? `<div class="chipline">${bat.map(p => `<span class="pill${p.drive ? ' warnp' : ''}">${esc(p.corto)}${p.unilateral ? ' ×2' : ''}</span>`).join('')}</div>` : '<p class="mute">Sin batería propia: se proponen CMJ y Single hop.</p>'}</div>`;
   }
+
+  /* Plantillas en la hoja de Drive: «Actualizar» lee la hoja; si aún no hay hoja, se crea con las plantillas actuales */
+  const conocidosDrive = () => ({ cuestionarios: Object.keys(D.cuestionarios || {}), plantillas: D.plantillas.map(t => t.id),
+    pruebas: window.RCD.videos.PRUEBAS.filter(p => !p.libre && !p.drive).map(p => ({ id: p.id, nombre: p.nombre, corto: p.corto })) });
+  function pintarEstadoDrive() {
+    const pd = CFG.plantillasDrive || {}, hay = !!pd.hoja;
+    if (hay && !$('#tpl-hoja').value) $('#tpl-hoja').value = pd.hoja;
+    const nv = Object.keys(pd.valoraciones || {}).length;
+    $('#tpl-estado').innerHTML = (hay ? `<p class="mute">${pd.actualizado ? `Actualizado el ${esc(new Date(pd.actualizado).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }))} · ` : ''}${(pd.plantillas || []).length} plantilla${(pd.plantillas || []).length === 1 ? '' : 's'} y ${nv} valoraci${nv === 1 ? 'ón' : 'ones'} desde tu hoja · <a href="${esc(pd.hoja)}" target="_blank" rel="noopener">Abrir la hoja ↗</a></p>`
+        : `<p class="mute">¿Aún no tienes la hoja? Te la creo en el Drive de info@rcdclinic.com con tus plantillas y valoraciones de ahora, lista para editar.</p><button class="btn btn-ghost" type="button" id="tpl-crear">Crear la hoja con mis plantillas</button>`)
+      + ((pd.avisos || []).length ? `<div class="tpl-avisos"><p class="mini-title">Por revisar (${pd.avisos.length})</p><ul>${pd.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul><p class="mute">Corrígelo en la hoja y vuelve a pulsar «Actualizar», o pásaselo a Claude para que lo añada a la app.</p></div>` : '');
+    $('#tpl-crear')?.addEventListener('click', async e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Creando la hoja…';
+      try {
+        const V = window.RCD.videos;
+        const r = await api('crearHojaPlantillas', { plantillas: D.plantillas, baterias: V.BATERIAS, pruebas: V.PRUEBAS.filter(p => !p.libre).map(p => ({ id: p.id, nombre: p.nombre, corto: p.corto })), conocidos: conocidosDrive() });
+        trasDrive(r.plantillasDrive); toast('Hoja creada: ábrela y cámbiala cuando quieras');
+      } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Crear la hoja con mis plantillas'; }
+    });
+  }
+  function trasDrive(pd) {
+    CFG.plantillasDrive = pd; D.usarDrive(pd); pintarSelectPlantillas();
+    $('#tpl-hoja').value = pd.hoja || '';
+    const actual = $('#tpl-pick [aria-pressed="true"]')?.dataset.id;
+    pintarPlantillas(actual); pintarEstadoDrive(); pintarBiblioteca(); recargarLateral();
+  }
+  $('#tpl-act').addEventListener('click', async () => {
+    const b = $('#tpl-act'); b.disabled = true; b.textContent = 'Actualizando…';
+    try {
+      const r = await api('actualizarPlantillas', { url: $('#tpl-hoja').value.trim(), conocidos: conocidosDrive() });
+      trasDrive(r.plantillasDrive);
+      const n = r.plantillasDrive.avisos.length;
+      toast(n ? `Plantillas actualizadas · ${n} cosa${n > 1 ? 's' : ''} por revisar` : 'Plantillas actualizadas');
+    } catch (x) { toast(x.message); }
+    finally { b.disabled = false; b.textContent = 'Actualizar'; }
+  });
 
   /* ================= Biblioteca ================= */
   // Nombre comparable (igual que en el motor): sin acentos, mayúsculas, signos ni extensión
@@ -774,7 +814,8 @@ Esta clave solo sirve para apuntar el Setter: no la uses para nada más ni la co
   });
 
   /* ================= Nuevo paciente ================= */
-  $('#np-tpl').innerHTML = D.plantillas.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('') + '<option value="__otra">Otra lesión…</option>';
+  const pintarSelectPlantillas = () => { $('#np-tpl').innerHTML = D.plantillas.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('') + '<option value="__otra">Otra lesión…</option>'; };
+  pintarSelectPlantillas();
   /* «Otra lesión»: se escribe (te sugiere las que ya usaste) y se elige su cuestionario. «Otro» canal: se escribe cuál. */
   const esProtocolo = id => D.plantillas.some(t => t.id === id);
   $('#np-tpl').addEventListener('change', () => {

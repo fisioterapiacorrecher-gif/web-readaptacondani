@@ -794,4 +794,44 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
   paso('las pruebas de alta se piden con o sin vídeo; el paciente apunta su resultado o rellena el cuestionario y te avisa');
 }
 
+{
+  // Plantillas en Google Drive: crear la hoja con las actuales, editarla y «Actualizar»
+  const conocidos = { cuestionarios: ['VISA-A', 'VISA-P', 'VISA-H', 'LEFS'], pruebas: [{ id: 'cmj', nombre: 'Salto con contramovimiento (CMJ)', corto: 'CMJ' }, { id: 'hop', nombre: 'Single leg hop', corto: 'Single hop' }], plantillas: ['rotuliana'] };
+  const rot = { id: 'rotuliana', nombre: 'Tendinopatía rotuliana', corto: 'Rotuliana', semanas: 12, cuestionario: 'VISA-P', nota: 'Base',
+    fases: [{ de: 1, a: 2, nombre: 'Control del dolor', objetivo: 'bajar el dolor' }, { de: 3, a: 12, nombre: 'Fuerza', objetivo: 'ganar fuerza' }],
+    plan: [{ n: 1, fase: 'Control del dolor', dias: [['Sentadilla isométrica', 'Puente glúteo'], ['Zancada isométrica']], cardio: '1 día de cardio' }, { n: 2, fase: 'Control del dolor', progresar: 'Subir carga.' }],
+    alta: [{ prueba: 'Cuestionario VISA-P', criterio: '≥ 80 puntos' }] };
+  let r = ok(api({ action: 'crearHojaPlantillas', token: admin, plantillas: [rot], baterias: { rotuliana: ['cmj', 'hop'] }, pruebas: conocidos.pruebas, conocidos }));
+  let pd = r.plantillasDrive;
+  assert.strictEqual(pd.plantillas.length, 1); assert.deepStrictEqual(pd.plantillas[0].plan[0].dias, rot.plan[0].dias);
+  assert.strictEqual(pd.plantillas[0].plan[1].progresar, 'Subir carga.'); assert.deepStrictEqual(pd.plantillas[0].fases.map(f => f.nombre), ['Control del dolor', 'Fuerza']);
+  assert.deepStrictEqual(pd.valoraciones.rotuliana, [{ id: 'cmj' }, { id: 'hop' }]);
+  assert.deepStrictEqual(pd.avisos, []);
+  // Dani edita la hoja: cuestionario nuevo, otra semana, una plantilla nueva y una prueba de valoración que no existe
+  const hojaP = ctx.SpreadsheetApp.openById(pd.hoja.split('/d/')[1]);
+  const tab = hojaP.getSheets().find(x => x.getName() === 'Rotuliana');
+  const fila = (k) => tab.rows.findIndex(r => r[0] === k);
+  tab.rows[fila('Cuestionario')][1] = 'KOOS';
+  tab.rows.splice(fila(2) + 1, 0, [3, '', 'Sentadilla búlgara\nStep down', 'Hip thrust', '', '', '', '', '', '']);
+  const nueva = hojaP.insertSheet('Fascitis');
+  nueva.getRange(1, 1, 9, 4).setValues([['PLANTILLA', '', '', ''], ['Código', 'Fascitis', '', ''], ['Nombre', 'Fascitis plantar', '', ''], ['Semanas', 8, '', ''], ['Cuestionario', 'LEFS', '', ''], ['SEMANAS', '', '', ''], ['Semana', 'Fase', 'Día 1', 'Día 2'], [1, 'Inicio', '- Toalla con dedos\n- Puntillas', 'Elevación de talón'], ['PRUEBAS DE ALTA', '', '', '']]);
+  const val = hojaP.getSheets().find(x => /^Valoraci/.test(x.getName()));
+  val.appendRow(['Test de equilibrio Y', 'Sí', 'Apoya una pierna\nAlcanza lo más lejos posible']);
+  const antes = correos.length;
+  r = ok(api({ action: 'actualizarPlantillas', token: admin, conocidos }));
+  pd = r.plantillasDrive;
+  const rr = pd.plantillas.find(x => x.id === 'rotuliana'), fa = pd.plantillas.find(x => x.id === 'fascitis');
+  assert.strictEqual(rr.cuestionario, 'KOOS'); assert.deepStrictEqual(rr.plan.find(w => w.n === 3).dias, [['Sentadilla búlgara', 'Step down'], ['Hip thrust']]);
+  assert.strictEqual(rr.plan.find(w => w.n === 3).fase, 'Fuerza');
+  assert.deepStrictEqual(fa.plan[0].dias, [['Toalla con dedos', 'Puntillas'], ['Elevación de talón']]); assert.strictEqual(fa.semanas, 8);
+  const x = pd.valoraciones.rotuliana.find(q => q.id.startsWith('x-')); assert.strictEqual(x.nombre, 'Test de equilibrio Y'); assert.strictEqual(x.unilateral, true); assert.strictEqual(x.pasos.length, 2);
+  assert.ok(pd.avisos.some(a => /KOOS/.test(a)) && pd.avisos.some(a => /Test de equilibrio Y/.test(a)));
+  assert.strictEqual(correos.length, antes + 1); assert.ok(/plantillas/i.test(correos[correos.length - 1].subject));
+  ok(api({ action: 'actualizarPlantillas', token: admin, conocidos })); assert.strictEqual(correos.length, antes + 1);   // los mismos avisos no se repiten por email
+  assert.ok(ok(api({ action: 'bandeja', token: admin })).tareas.some(t => t.tipo === 'plantillas'));
+  assert.strictEqual(ok(api({ action: 'config', token: admin })).plantillasDrive.plantillas.length, 2);
+  assert.ok(!api({ action: 'actualizarPlantillas', token: admin, url: 'https://docs.google.com/spreadsheets/d/noexisteNoexisteNoexiste1234', conocidos }).ok);
+  paso('las plantillas y valoraciones se leen de la hoja de Drive con «Actualizar» y avisan de lo que la app no tiene');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

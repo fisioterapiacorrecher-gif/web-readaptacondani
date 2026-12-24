@@ -46,24 +46,26 @@ function crearMotor() {
           setValues(v) { for (let i = 0; i < nr; i++) { rows[r - 1 + i] = rows[r - 1 + i] || []; for (let j = 0; j < nc; j++) rows[r - 1 + i][c - 1 + j] = comoSheets(v[i][j]); } return this; },
           getValues() { const out = []; for (let i = 0; i < nr; i++) { const row = rows[r - 1 + i] || []; out.push(Array.from({ length: nc }, (_, j) => row[c - 1 + j] ?? '')); } return out; },
           setValue(v) { rows[r - 1] = rows[r - 1] || []; rows[r - 1][c - 1] = v; return this; },
-          setFontWeight() { return this; },
+          setFontWeight() { return this; }, setBackground() { return this; }, setWrap() { return this; }, setVerticalAlignment() { return this; },
         };
       },
-      setFrozenRows() {}, getLastRow() { return rows.length; },
+      setFrozenRows() {}, getLastRow() { return rows.length; }, getLastColumn() { return Math.max(0, ...rows.map(r => (r || []).length)); },
+      getName() { return sh.nombre; }, setName(n) { sh.nombre = n; return sh; }, setColumnWidth() { return sh; },
       appendRow(a) { rows.push(a.map(comoSheets)); }, deleteRow(i) { rows.splice(i - 1, 1); },
     };
     return sh;
   }
-  function crearLibro() {
+  function crearLibro(id = 'libro1') {
     const sheets = [crearHoja('Hoja 1')];
     return {
-      sheets, getId: () => 'libro1', getUrl: () => 'https://docs.google.com/spreadsheets/d/libro1',
+      sheets, getId: () => id, getUrl: () => 'https://docs.google.com/spreadsheets/d/' + id,
       getSheetByName: n => sheets.find(s => s.nombre === n) || null,
       insertSheet(n) { const s = crearHoja(n); sheets.push(s); return s; },
       getSheets: () => sheets, deleteSheet(s) { sheets.splice(sheets.indexOf(s), 1); },
     };
   }
   const libro = crearLibro();
+  const otrosLibros = {};
   const props = {};
   const correos = [];
   const triggers = [];
@@ -75,7 +77,8 @@ function crearMotor() {
   };
   const ctx = {
     console, Date, Math, JSON, String, Number, Object, Array, Error, isFinite, RegExp,
-    SpreadsheetApp: { create: () => libro, openById: () => libro },
+    SpreadsheetApp: { create: n => { if (n === 'RCD App · Datos') return libro; const l = crearLibro(('libroDePrueba' + (++drive.n)).padEnd(28, 'x')); otrosLibros[l.getId()] = l; return l; },
+      openById: id => { if (id === libro.getId()) return libro; if (otrosLibros[id]) return otrosLibros[id]; throw new Error('no existe'); } },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) },
     Utilities: {
       getUuid: () => crypto.randomUUID(),

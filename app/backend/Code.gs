@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.21.0';
+const VERSION = '1.22.0';
 const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
@@ -49,6 +49,7 @@ const TABLAS = {
   Movimientos: ['id', 'tipo', 'fecha', 'categoria', 'concepto', 'importe', 'recurrencia', 'hasta', 'notas'], // gastos e ingresos de RCD
   Setter: ['fecha', 'bienvenidas', 'contestadas', 'inboundsInstagram', 'inboundsWhatsapp', 'followUps', 'notas'],   // un día por fila
   Campanas: ['id', 'nombre', 'inicio', 'fin', 'notas', 'creado'],   // campañas de anuncios (fin vacío = en marcha)
+  PlantillasDrive: ['id', 'tipo', 'datos', 'actualizado'],   // plantillas y valoraciones leídas de la hoja de Drive de Dani
   Llamadas: ['id', 'nombre', 'telefono', 'fecha', 'canal', 'origen', 'lesion', 'encaja', 'resultado', 'objeciones', 'notas', 'pacienteId', 'creado'],
   Tareas: ['id', 'texto', 'fecha', 'hecha', 'hechaEl', 'creado', 'llamadaId', 'hora', 'eventoId'],   // eventoId: su evento en el calendario «RCD · Tareas»   // llamadaId: tarea «volver a contactar» de una llamada en espera
   Objetivos: ['id', 'mes', 'tipo', 'texto', 'meta', 'hecho', 'creado'],
@@ -137,7 +138,7 @@ function doPost(e) {
 
 const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1, setterAutomatico: 1 };
 const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, resultadoAlta: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
-const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, pedirPruebaAlta: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
+const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, crearHojaPlantillas: 1, actualizarPlantillas: 1, pedirPruebaAlta: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
 
 function enrutar_(req) {
   const a = req.action;
@@ -279,6 +280,7 @@ const ACC = {
       encuestaAbierta: encuestaAbierta_(cfg, new Date()),
       encuestaAbre: encuestaAbreTexto_(cfg),
       revisionMensual: semana % 4 === 0 || (semana > 1 && (semana - 1) % 4 === 0) ? { tipo: p.cuestionario, mes, hecha: !!cuestionarioHecho } : null,
+      plantillaDrive: plantillasDrive_().plantillas.find(t => t.id === p.plantilla) || null,
       alta: alta.map(a => ({ id: a.id, prueba: a.prueba, criterio: a.criterio, resultado: a.resultado || '', superada: esSi_(a.superada), pedida: esperaAlta_(a), cuestionario: cuestionarioDeAlta_(a, p) })),
       contacto: { whatsapp: cfg.WHATSAPP, reservaCalendario: cfg.RESERVA_CALENDARIO },
       avisos: { clave: cfg.PUSH_CLAVE_PUBLICA || '', activados: buscar_('Avisos', a => a.pacienteId === p.id).length },
@@ -395,6 +397,9 @@ const ACC = {
       const p = buscar_('Pacientes', y => y.id === a.pacienteId && y.estado !== 'archivado')[0]; if (!p) return;
       tareas.push({ tipo: 'alta', pacienteId: p.id, titulo: `${p.nombre} ha hecho la prueba: ${a.prueba}`, detalle: `Resultado: ${a.resultado} · criterio: ${a.criterio}` });
     });
+    // Plantillas de Drive con algo que revisar
+    const avP = plantillasDrive_().avisos;
+    if (avP.length) tareas.push({ tipo: 'plantillas', pacienteId: '', titulo: `Plantillas: ${avP.length} aviso${avP.length > 1 ? 's' : ''} por revisar`, detalle: avP[0] });
     // Tus tareas pendientes (Gestión) van arriba del todo en «Para hoy»
     sincronizarCalendario_();
     const misTareas = buscar_('Tareas', t => !esSi_(t.hecha)).map(publicoTarea_).sort(ordenTareas_);
@@ -1040,8 +1045,72 @@ const ACC = {
     return {};
   },
 
+  /* ---------- Plantillas en Google Drive: Dani las edita en una hoja de Google y pulsa «Actualizar» ---------- */
+  /** Crea en el Drive de info@ la hoja «RCD · Plantillas» rellena con las plantillas y valoraciones actuales (las manda el panel). */
+  crearHojaPlantillas(req) {
+    const ss = SpreadsheetApp.create('RCD · Plantillas');
+    const primera = ss.getSheets()[0];
+    primera.setName('Cómo funciona');
+    escribirFilas_(primera, AYUDA_PLANTILLAS.map(t => [t]));
+    (req.plantillas || []).slice(0, 30).forEach(t => escribirFilas_(ss.insertSheet(texto_(t.corto || t.nombre || t.id, 90)), filasPlantilla_(t)));
+    Object.keys(req.baterias || {}).slice(0, 30).forEach(id => {
+      const t = (req.plantillas || []).find(x => x.id === id);
+      escribirFilas_(ss.insertSheet(texto_('Valoración ' + (t ? (t.corto || t.nombre) : id), 90)), filasValoracion_(id, req.baterias[id], req.pruebas || []));
+    });
+    guardarClave_('PLANTILLAS_HOJA', ss.getUrl());
+    return ACC.actualizarPlantillas({ url: ss.getUrl(), conocidos: req.conocidos, sinEmail: true });
+  },
+
+  /** Lee la hoja de plantillas y la guarda en la app. Lo que no entiende (un cuestionario o una prueba que la app no tiene,
+      semanas que no cuadran…) lo devuelve como avisos y se lo manda a Dani por email. */
+  actualizarPlantillas(req) {
+    const url = String(req.url || '').trim() || leerConfig_().PLANTILLAS_HOJA || '';
+    const id = idDocumento_(url);
+    if (!id) throw publico_('Pega el enlace de tu hoja de plantillas de Google Drive.');
+    if (id === hoja_().getId()) throw publico_('Ese es el enlace de «RCD App · Datos». Pega el de tu hoja de plantillas.');
+    let ss;
+    try { ss = SpreadsheetApp.openById(id); }
+    catch (e) { throw publico_('No puedo abrir esa hoja. Compártela con ' + (leerConfig_().ADMIN_EMAIL || 'info@rcdclinic.com') + ' (Editor o Lector) y vuelve a probar.'); }
+    const con = req.conocidos || {};
+    const conocidos = { cuestionarios: (con.cuestionarios || []).map(String), pruebas: (con.pruebas || []).map(p => ({ id: String(p.id), nombre: String(p.nombre || ''), corto: String(p.corto || '') })) };
+    const plantillas = [], valoraciones = {}, avisos = [];
+    ss.getSheets().forEach(sh => {
+      const nombre = sh.getName ? sh.getName() : sh.nombre;
+      if (/^(c[oó]mo funciona|_)/i.test(nombre)) return;
+      const nf = sh.getLastRow(), nc = Math.min(12, sh.getLastColumn ? sh.getLastColumn() : 12);
+      if (nf < 1 || nc < 1) return;
+      const vals = sh.getRange(1, 1, nf, nc).getValues();
+      const marca = marcaFila_(vals.find(r => String(r[0]).trim()) || []);
+      if (marca === 'PLANTILLA') { const t = leerPlantilla_(vals, nombre, conocidos, avisos); if (t) plantillas.push(t); }
+      else if (marca === 'VALORACION') { const v = leerValoracion_(vals, nombre, conocidos, avisos); if (v) valoraciones[v.plantilla] = v.pruebas; }
+      else avisos.push(`La pestaña «${nombre}» no empieza por PLANTILLA ni por VALORACIÓN: no la he leído.`);
+    });
+    const ids = {};
+    plantillas.forEach(t => { if (ids[t.id]) avisos.push(`Hay dos plantillas con el código «${t.id}»: me quedo con la última.`); ids[t.id] = 1; });
+    Object.keys(valoraciones).forEach(k => { if (!ids[k] && !(con.plantillas || []).includes(k)) avisos.push(`La valoración de «${k}» no corresponde a ninguna plantilla.`); });
+    if (!plantillas.length && !Object.keys(valoraciones).length) throw publico_('No he encontrado ninguna plantilla en esa hoja. Cada pestaña tiene que empezar por PLANTILLA o VALORACIÓN.');
+    const previo = plantillasDrive_();
+    const ahora = new Date().toISOString();
+    conBloqueo_(() => {
+      borrar_('PlantillasDrive', () => true);
+      plantillas.forEach(t => anadir_('PlantillasDrive', { id: t.id, tipo: 'plantilla', datos: JSON.stringify(t), actualizado: ahora }));
+      Object.keys(valoraciones).forEach(k => anadir_('PlantillasDrive', { id: k, tipo: 'valoracion', datos: JSON.stringify(valoraciones[k]), actualizado: ahora }));
+      anadir_('PlantillasDrive', { id: 'estado', tipo: 'estado', datos: JSON.stringify({ avisos, hoja: ss.getUrl() }), actualizado: ahora });
+      guardarClave_('PLANTILLAS_HOJA', ss.getUrl());
+    });
+    // Aviso a Dani por email si hay algo nuevo que revisar
+    const nuevos = avisos.filter(a => previo.avisos.indexOf(a) < 0);
+    if (nuevos.length && !req.sinEmail) {
+      const cfg = leerConfig_();
+      try { MailApp.sendEmail({ to: cfg.ADMIN_EMAIL, subject: 'RCD · Revisa tus plantillas', name: cfg.CLINICA,
+        htmlBody: plantillaEmail_(cfg, 'Hola Dani', `<p>He actualizado tus plantillas desde Drive, pero hay cosas que la app todavía no tiene o no cuadran:</p><ul>${nuevos.map(a => `<li>${esc_(a)}</li>`).join('')}</ul><p>Pásaselas a Claude para que las añada, o corrígelas en la hoja y vuelve a pulsar «Actualizar».</p>`) }); }
+      catch (e) { registrar_('email', 'Aviso de plantillas no enviado: ' + e); }
+    }
+    return { plantillasDrive: plantillasDrive_() };
+  },
+
   config() {
-    return { config: leerConfig_(), biblioteca: buscar_('Biblioteca', () => true) };
+    return { config: leerConfig_(), biblioteca: buscar_('Biblioteca', () => true), plantillasDrive: plantillasDrive_() };
   },
 
   guardarConfig(req) {
@@ -1726,3 +1795,139 @@ function fechaLarga_(d) { return Utilities.formatDate(new Date(d), ZONA, "d/MM '
 function lunesDe_(d) { const x = new Date(d); const dia = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dia); return fecha_(x); }
 function nombrePila_(n) { return String(n || '').split(' ')[0]; }
 function escapar_(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ---------- Plantillas en Google Drive (formato de la hoja) ---------- */
+const AYUDA_PLANTILLAS = [
+  'RCD · Plantillas — cómo funciona',
+  '',
+  'Cada pestaña es una plantilla de tratamiento (empieza por PLANTILLA) o la valoración en vídeo de una lesión (empieza por VALORACIÓN).',
+  'Cambia lo que quieras aquí y, en el panel, pulsa Plantillas › «Actualizar». La app usará lo que haya en esta hoja.',
+  '',
+  'PLANTILLA: el «Código» une la plantilla con tus pacientes: no lo cambies en una plantilla que ya usas. Para una lesión nueva, duplica una pestaña y ponle otro código (sin espacios, p. ej. «fascitis»).',
+  'FASES: una fila por fase, con sus semanas y el objetivo (sale en el mensaje de cada semana).',
+  'SEMANAS: una fila por semana. En cada día, un ejercicio por línea (Alt+Intro, o Ctrl+Intro en Mac, para saltar de línea dentro de la celda).',
+  '   Si una semana copia la anterior y solo progresa, deja los días vacíos y escribe en «Cómo progresar».',
+  'PRUEBAS DE ALTA: prueba y criterio. Si es un cuestionario, escribe su nombre (VISA-P, VISA-A, VISA-H, LEFS).',
+  'VALORACIÓN: el código de la plantilla y una fila por prueba. Si escribes una prueba que la app no conoce, saldrá como prueba libre con tus instrucciones y te avisaré.',
+  '',
+  'Si pones un cuestionario o algo que la app no tiene, te llega un email y lo ves en el panel para que Claude lo añada.',
+];
+function idDocumento_(url) { const m = String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/^([\w-]{20,})$/); return m ? m[1] : ''; }
+function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function normMarca_(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim(); }
+/** Título de sección: la palabra sola en la columna A (si la fila tiene más datos, es un dato, p. ej. «Semanas | 12»). */
+function marcaFila_(fila) { const m = normMarca_(fila[0]); return ['PLANTILLA', 'FASES', 'SEMANAS', 'PRUEBAS DE ALTA', 'VALORACION', 'PRUEBAS'].indexOf(m) >= 0 && !fila.slice(1).some(c => String(c == null ? '' : c).trim()) ? m : ''; }
+function escribirFilas_(sh, filas) {
+  const ancho = Math.max(1, ...filas.map(f => f.length));
+  const datos = filas.map(f => Array.from({ length: ancho }, (_, i) => f[i] == null ? '' : f[i]));
+  if (datos.length) sh.getRange(1, 1, datos.length, ancho).setValues(datos);
+  try {
+    datos.forEach((f, i) => { if (marcaFila_(f)) sh.getRange(i + 1, 1, 1, ancho).setFontWeight('bold').setBackground('#FFE1E1'); });
+    sh.setColumnWidth(1, 150); for (let c = 2; c <= ancho; c++) sh.setColumnWidth(c, c >= 3 && c <= 6 ? 260 : 150);
+    sh.getRange(1, 1, datos.length, ancho).setWrap(true).setVerticalAlignment('top');
+  } catch (e) { /* el formato es solo para que se lea mejor */ }
+}
+const CAB_SEMANAS = ['Semana', 'Fase', 'Día 1', 'Día 2', 'Día 3', 'Día 4', 'Títulos de los días (separados por /)', 'Cardio', 'Cómo progresar (si copia la semana anterior)', 'Cambios'];
+function filasPlantilla_(t) {
+  const f = [['PLANTILLA'], ['Código', t.id, 'No lo cambies si ya tienes pacientes con esta plantilla'], ['Nombre', t.nombre || ''], ['Nombre corto', t.corto || ''], ['Semanas', Number(t.semanas) || 12], ['Cuestionario', t.cuestionario || ''], ['Nota', t.nota || ''], [],
+    ['FASES'], ['Fase', 'De la semana', 'A la semana', 'Objetivo']];
+  (t.fases || []).forEach(x => f.push([x.nombre, x.de, x.a, x.objetivo || '']));
+  f.push([], ['SEMANAS'], CAB_SEMANAS);
+  (t.plan || []).forEach(w => {
+    const d = w.dias || [];
+    f.push([w.n, w.fase || '', ...[0, 1, 2, 3].map(i => (d[i] || []).join('\n')), (w.titulos || []).join(' / '), w.cardio || '', w.progresar || '', w.cambios || '']);
+  });
+  f.push([], ['PRUEBAS DE ALTA'], ['Prueba', 'Criterio']);
+  (t.alta || []).forEach(a => f.push([a.prueba, a.criterio]));
+  return f;
+}
+function filasValoracion_(id, bateria, pruebas) {
+  const f = [['VALORACIÓN'], ['Plantilla', id, 'El código de la plantilla a la que pertenece'], [], ['PRUEBAS'], ['Prueba', 'A una pierna (Sí/No) · solo si es nueva', 'Instrucciones para el paciente · solo si es nueva']];
+  (bateria || []).forEach(x => { const p = pruebas.find(q => q.id === x); if (p) f.push([p.nombre]); });
+  return f;
+}
+/** Filas de una sección: desde la fila siguiente a su marca (saltando la cabecera) hasta la siguiente marca. */
+function seccion_(vals, marca, cabecera) {
+  const i = vals.findIndex(r => marcaFila_(r) === marca); if (i < 0) return null;
+  const out = [];
+  for (let k = i + 1; k < vals.length; k++) {
+    const r = vals[k]; if (marcaFila_(r)) break;
+    if (!r.some(c => String(c).trim())) continue;
+    if (cabecera && k === i + 1 && normMarca_(r[0]) === normMarca_(cabecera)) continue;
+    out.push(r);
+  }
+  return out;
+}
+const lineas_ = v => String(v == null ? '' : v).split(/\r?\n/).map(s => s.replace(/^[-•·*]\s*/, '').trim()).filter(Boolean);
+const slugPlantilla_ = s => nombreComparable_(s).replace(/ /g, '-').slice(0, 30);
+function leerPlantilla_(vals, tab, conocidos, avisos) {
+  const kv = {}; (seccion_(vals, 'PLANTILLA') || []).forEach(r => { kv[normMarca_(r[0])] = r[1]; });
+  const id = slugPlantilla_(kv['CODIGO'] || kv['NOMBRE CORTO'] || tab);
+  if (!id) { avisos.push(`La pestaña «${tab}» no tiene código: no la he leído.`); return null; }
+  const semanas = Math.max(1, Math.min(52, Math.round(Number(kv['SEMANAS']) || 12)));
+  const cuestionario = String(kv['CUESTIONARIO'] || '').trim().toUpperCase().replace(/^VISA ?([APH])$/, 'VISA-$1');
+  const t = { id, nombre: texto_(kv['NOMBRE'] || tab, 80), corto: texto_(kv['NOMBRE CORTO'] || tab, 30), origen: 'dani', semanas, cuestionario, nota: texto_(kv['NOTA'], 300), fases: [], plan: [], alta: [], drive: true };
+  if (cuestionario && conocidos.cuestionarios.indexOf(cuestionario) < 0) avisos.push(`«${t.corto}»: el cuestionario «${cuestionario}» no está en la app. Pásale a Claude las preguntas y cómo se puntúa para añadirlo.`);
+  if (!cuestionario) avisos.push(`«${t.corto}»: no tiene cuestionario para la revisión mensual.`);
+  (seccion_(vals, 'FASES', 'FASE') || []).forEach(r => {
+    const de = Math.round(Number(r[1])), a = Math.round(Number(r[2]));
+    if (!String(r[0]).trim()) return;
+    if (!(de >= 1) || !(a >= de)) { avisos.push(`«${t.corto}»: la fase «${r[0]}» tiene mal las semanas (de ${r[1] || '?'} a ${r[2] || '?'}).`); return; }
+    t.fases.push({ de, a, nombre: texto_(r[0], 40), objetivo: texto_(r[3], 200) });
+  });
+  t.fases.sort((x, y) => x.de - y.de);
+  t.fases.forEach((f, i) => { const s = t.fases[i + 1]; if (s && s.de <= f.a) avisos.push(`«${t.corto}»: las fases «${f.nombre}» y «${s.nombre}» se pisan.`); });
+  (seccion_(vals, 'SEMANAS', 'SEMANA') || []).forEach(r => {
+    const n = Math.round(Number(r[0]));
+    if (!(n >= 1)) { avisos.push(`«${t.corto}»: hay una fila de semanas sin número de semana («${String(r[0]).slice(0, 30)}»).`); return; }
+    const dias = [r[2], r[3], r[4], r[5]].map(lineas_);
+    while (dias.length && !dias[dias.length - 1].length) dias.pop();
+    const fase = texto_(r[1], 40) || (t.fases.find(f => n >= f.de && n <= f.a) || {}).nombre || '';
+    const w = { n, fase };
+    if (dias.length) {
+      if (dias.some(d => !d.length)) avisos.push(`«${t.corto}»: la semana ${n} tiene un día vacío entre medias.`);
+      w.dias = dias.filter(d => d.length);
+      const tit = String(r[6] || '').split('/').map(s => s.trim()).filter(Boolean); if (tit.length) w.titulos = tit;
+    } else if (String(r[8] || '').trim()) w.progresar = texto_(r[8], 300);
+    else { avisos.push(`«${t.corto}»: la semana ${n} no tiene ejercicios ni cómo progresar.`); return; }
+    if (String(r[7] || '').trim()) w.cardio = texto_(r[7], 200);
+    if (String(r[9] || '').trim()) w.cambios = texto_(r[9], 300);
+    if (n > semanas) avisos.push(`«${t.corto}»: la semana ${n} pasa de las ${semanas} semanas de la plantilla.`);
+    t.plan.push(w);
+  });
+  t.plan.sort((x, y) => x.n - y.n);
+  if (!t.plan.length || !t.plan[0].dias) avisos.push(`«${t.corto}»: la primera semana tiene que llevar los ejercicios de cada día.`);
+  (seccion_(vals, 'PRUEBAS DE ALTA', 'PRUEBA') || []).forEach(r => {
+    if (!String(r[0]).trim()) return;
+    const a = { prueba: texto_(r[0], 200), criterio: texto_(r[1], 200) };
+    const c = cuestionarioDeAlta_(a, { cuestionario: t.cuestionario });
+    if (/cuestionario/i.test(a.prueba) && (!c || conocidos.cuestionarios.indexOf(c) < 0)) avisos.push(`«${t.corto}»: la prueba de alta «${a.prueba}» es un cuestionario que la app no tiene. Pásaselo a Claude.`);
+    t.alta.push(a);
+  });
+  return t;
+}
+function leerValoracion_(vals, tab, conocidos, avisos) {
+  const kv = {}; (seccion_(vals, 'VALORACION') || []).forEach(r => { kv[normMarca_(r[0])] = r[1]; });
+  const plantilla = slugPlantilla_(kv['PLANTILLA'] || '');
+  if (!plantilla) { avisos.push(`La pestaña «${tab}» no dice de qué plantilla es (fila «Plantilla»).`); return null; }
+  const pruebas = [];
+  (seccion_(vals, 'PRUEBAS', 'PRUEBA') || []).forEach(r => {
+    const nombre = String(r[0] || '').trim(); if (!nombre) return;
+    const c = nombreComparable_(nombre);
+    const p = conocidos.pruebas.find(q => nombreComparable_(q.nombre) === c || nombreComparable_(q.corto) === c || nombreComparable_(q.id) === c);
+    if (p) { pruebas.push({ id: p.id }); return; }
+    pruebas.push({ id: 'x-' + slugPlantilla_(nombre), nombre: texto_(nombre, 80), unilateral: /^s/i.test(String(r[1] || '').trim()), pasos: lineas_(r[2]).slice(0, 8) });
+    avisos.push(`Valoración de «${plantilla}»: la prueba «${nombre}» no la conozco. Se pedirá como prueba libre${lineas_(r[2]).length ? ' con tus instrucciones' : ' (no tiene instrucciones: escríbelas en la columna C)'}; dile a Claude si hay que medir algo (altura, distancia, ángulo).`);
+  });
+  return { plantilla, pruebas };
+}
+/** Plantillas y valoraciones guardadas desde Drive. */
+function plantillasDrive_() {
+  const filas = buscar_('PlantillasDrive', () => true);
+  const est = filas.find(f => f.tipo === 'estado');
+  const e = est ? parse_(est.datos, {}) : {};
+  const valoraciones = {};
+  filas.filter(f => f.tipo === 'valoracion').forEach(f => { valoraciones[f.id] = parse_(f.datos, []); });
+  return { plantillas: filas.filter(f => f.tipo === 'plantilla').map(f => parse_(f.datos, null)).filter(Boolean), valoraciones,
+    avisos: e.avisos || [], actualizado: est ? String(est.actualizado) : '', hoja: e.hoja || leerConfig_().PLANTILLAS_HOJA || '' };
+}

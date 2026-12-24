@@ -325,3 +325,18 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   nuevo, se actualizan desde ahí.
 - Ideas de mejora (cuando Dani quiera): el repositorio de GitHub es **público**; valorar hacerlo privado
   (GitHub → Settings → Change visibility). Cloudflare sigue funcionando igual. No hay datos de pacientes en el repo.
+
+## Plantillas desde Google Drive (motor 1.22.0, 24/12/2026)
+
+- Plantillas › «Plantillas desde tu Drive»: Dani pega el enlace de su hoja de Google y pulsa «Actualizar». Si aún no
+  la tiene, «Crear la hoja con mis plantillas» la crea en el Drive de info@ («RCD · Plantillas») con las plantillas y
+  baterías actuales (la ida y vuelta da exactamente lo mismo).
+- Formato: una pestaña por plantilla (empieza por `PLANTILLA`: Código, Nombre, Nombre corto, Semanas, Cuestionario,
+  Nota; luego `FASES`, `SEMANAS` con un ejercicio por línea en cada día, y `PRUEBAS DE ALTA`) y una por valoración
+  (`VALORACIÓN`: Plantilla y `PRUEBAS`). La pestaña «Cómo funciona» lo explica para Dani. El «Código» une la plantilla
+  con los pacientes: no se cambia en una plantilla en uso.
+- Lo leído se guarda en la pestaña `PlantillasDrive` y llega al panel (`config.plantillasDrive`) y al paciente
+  (`yo.plantillaDrive`); `RCD.usarDrive()` sustituye las plantillas de `rcd-datos.js` con el mismo código y añade las nuevas.
+- Lo que la app no tiene (un cuestionario nuevo, una prueba de valoración desconocida, semanas o fases que no cuadran)
+  sale como aviso en Plantillas y en «Por revisar», y se manda por email a Dani (solo los avisos nuevos). Una prueba de
+  valoración desconocida se pide como prueba libre con las instrucciones de la columna C.

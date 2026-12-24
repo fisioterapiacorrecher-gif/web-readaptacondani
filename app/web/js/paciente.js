@@ -34,6 +34,7 @@
     $('#cargando').hidden = false; $('#cargando').textContent = 'Cargando…';
     try {
       Y = await api('yo');
+      if (Y.plantillaDrive) D.usarDrive({ plantillas: [Y.plantillaDrive] });
       guardarCopia(Y); avisoCarga('');
       $('#cargando').hidden = true;
       if (Y.presesion && !Y.presesion.hecha && window.RCDPresesion) {   // primera vez: formulario pre-sesión
@@ -47,7 +48,7 @@
       if (e.codigo === 'sesion' || e.codigo === 'permiso') return mostrarAcceso();
       const copia = leerCopia();
       if (copia && copia.paciente) {   // sin conexión con el motor: lo último que tenía guardado
-        Y = copia; $('#cargando').hidden = true; $('#app').hidden = false;
+        Y = copia; if (Y.plantillaDrive) D.usarDrive({ plantillas: [Y.plantillaDrive] }); $('#cargando').hidden = true; $('#app').hidden = false;
         try { pintarTodo(); } catch (err) { console.error(err); }
         const h = new Date(copia._guardado).toLocaleString('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
         avisoCarga(`No he podido conectar con RCD. Estás viendo tus datos del ${h}. Lo que apuntes ahora puede no guardarse.`);
