@@ -17,28 +17,35 @@ entienda el método y contacte (WhatsApp/Instagram/formulario).
 
 ## Estructura de la página (en `index.html`)
 
-1. **Hero** — "Vuelve a correr sin dolor" sobre foto a pantalla completa (entrada escalonada al cargar).
-   - Debajo, **franja de garantías** (plan adaptado · seguimiento 1:1 · largo plazo).
-2. **¿Funciona?** — banda que responde a la duda de la fisio online.
-3. **Qué hago** — el método en **3 pasos** (filas con número grande, no tarjetas) (educación en dolor · ejercicio terapéutico · seguimiento).
-4. **Sobre Dani** — foto + texto ("soy experto en corredores").
-5. **5 pilares** — el enfoque (título fijo a la izquierda + lista con divisores).
-6. **Cita** a pantalla completa.
-7. **Planes** — 3 tarjetas (¿Encajas en RCD? · Readaptación Completa · Vuelta a Competir).
-8. **Contacto** — WhatsApp + Instagram + formulario (el formulario abre WhatsApp con el mensaje).
+Rediseño de diciembre de 2026: **bloques de color a pantalla completa** (hueso, coral, menta, gris, negro) y
+letras enormes, siguiendo el carrusel "Cómo funciona ReadaptaConDani" de Canva. Cada idea se cuenta **una sola vez**.
+
+1. **Portada**: "Tu tendón no necesita ~~reposo~~. Necesita un plan." (la palabra se tacha al cargar).
+2. **Semáforo** (`#semaforo`): tres deslizadores de dolor, resultado verde/ámbar/rojo y WhatsApp con el resultado.
+   Los límites están en `script.js` (`leerSemaforo`), **pendientes de que Dani los revise**.
+3. **Método** (`#metodo`): escalera Entender, Calmar, Cargar, Correr. Une los antiguos 3 pasos y 5 pilares.
+4. **La app** (`#app`): pestañas + móvil. Las pantallas son carteles hasta tener capturas reales (`img/app-*.jpg`).
+5. **Una semana dentro** (`#semana`): carrusel de 7 días; la palabra grande es cómo se siente el paciente.
+6. **Julia** (`#julia`): testimonio con su permiso (confirmado por Dani). Falta el enlace a su reel.
+7. **Sobre mí** (`#sobre-dani`): historia y lesión de Dani. Falta su foto (`img/dani.jpg`).
+8. **Programa ReadaptaConDani** (`#programa`): plan único que se adapta a cuatro situaciones.
+9. **Preguntas** (`#preguntas`). 10. **Contacto** (`#contacto`): WhatsApp, Instagram y formulario.
+
+Se dice **"seguimiento diario e individualizado"**, nunca "1:1". CTA único: **"Llamada gratuita"**.
 
 ## Marca
 
 - **Fuente de verdad: manual de marca en Canva** ("MANUAL DE MARCA", pág. 04 tipografías y 05 paleta).
 - **Paleta (sin añadir tonos nuevos):** negro `#000000`, blanco hueso `#FFFBE8` (texto), gris `#F1F1F1`
   (superficies = gris con transparencia sobre negro), **rojo coral `#FF3434`** como eje y verde menta
-  `#E9FFB9` **muy puntual**. Variables al inicio de `styles.css` (`:root`).
+  `#E9FFB9` como color de bloque complementario. Variables al inicio de `styles.css` (`:root`).
 - **Tipografías del manual:** Pragmatica (títulos Bold en mayúsculas, texto Regular) y Stavok Groteske
   (subtítulos con interletrado amplio y números). Son de pago: en la web se usan **Geist** (por Pragmatica)
   y **Outfit** (por Stavok), autoalojadas en `fonts/` (OFL). Si se consiguen las licencias web, añadir su
   `@font-face` en `styles.css`: ya van primeras en `--font` y `--font-accent`.
 - Radios: botones en píldora, superficies 16px, inputs 14px.
-- El logo es un **destello/estrella SVG** hecho a mano como marcador, hasta tener el logo oficial.
+- El logo, la estrella y la estela son los **oficiales**, trazados del manual de Canva (símbolos SVG en `index.html`).
+- Contraste: sobre coral, el texto pequeño va en negro; hueso sobre coral solo en letras muy grandes.
 
 ## Contacto real (ya en la web)
 
@@ -49,10 +56,10 @@ entienda el método y contacte (WhatsApp/Instagram/formulario).
 
 - Poner el **dominio real** en el SEO (ahora `rcdclinic.com` de ejemplo): `index.html`
   (canonical/Open Graph/Twitter/datos estructurados), `robots.txt`, `sitemap.xml`.
-- Sustituir **logo oficial** y **tipografía oficial** cuando estén disponibles.
-- Posible **sección de FAQ** (buena para SEO: "¿funciona la fisio online?", "¿cuánto tarda una
-  tendinopatía?"…).
-- Foto de Dani (`img/dani.jpg`) ya lleva difuminada la marca de la otra clínica del fondo y del polo.
+- Tipografía oficial (licencias web de Pragmatica y Stavok) cuando esté disponible.
+- Fotos: retrato de Dani, capturas de la app y foto propia de portada (la actual sale del manual de marca).
+- Enlace al reel de Julia. Límites del semáforo revisados por Dani.
+- **Aviso legal y política de privacidad**: la web recoge datos de salud por WhatsApp.
 
 ## SEO ya hecho
 
@@ -75,7 +82,7 @@ Todas vienen de github.com/emilkowalski/skills (MIT) y llevan su `LICENSE`.
   **Cómo aplicarla aquí:**
   - Su stack por defecto (React/Next/Tailwind/Motion) **no aplica**: este proyecto es HTML/CSS/JS sin build.
   - En **animación mandan las reglas de Emil** (arriba). Ignora su `transition: all 0.3s` de ejemplo.
-  - Marca y contenido reales (colores `#FF3434`/`#E9FFB9`, tema oscuro, textos de Dani, logo) no se cambian
+  - Marca y contenido reales (colores `#FF3434`/`#E9FFB9`, bloques de color, textos de Dani, logo) no se cambian
     sin que Dani lo pida: trátalo como "redesign - preserve" (su sección 11).
 
 - **`impeccable`** (`.claude/skills/impeccable/`, github.com/pbakaus/impeccable, Apache 2.0): skill de

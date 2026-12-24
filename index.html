@@ -9,12 +9,12 @@
        IMPORTANTE: sustituye "https://rcdclinic.com/" por tu dominio real
        (en canonical, Open Graph, Twitter y datos estructurados) al publicar. -->
   <title>Fisio online para runners y corredores | RCD Clinic</title>
-  <meta name="description" content="Fisioterapeuta online especializado en runners y corredores con tendinopatías. Recupera tu tendón y vuelve a correr sin dolor con un plan 1:1 adaptado a ti." />
+  <meta name="description" content="Fisioterapeuta online especializado en runners y corredores con tendinopatías. Recupera tu tendón y vuelve a correr sin dolor con seguimiento diario e individualizado." />
   <meta name="keywords" content="fisio online para runners, fisioterapeuta online corredores, tendinopatía del corredor, readaptación running, volver a correr sin dolor, running rehab" />
   <meta name="author" content="RCD Clinic · Readapta con Dani" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="theme-color" content="#000000" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#FFFBE8" />
+  <meta name="color-scheme" content="light" />
   <link rel="canonical" href="https://rcdclinic.com/" />
 
   <!-- Open Graph (WhatsApp, Facebook, LinkedIn…) -->
@@ -22,7 +22,7 @@
   <meta property="og:locale" content="es_ES" />
   <meta property="og:site_name" content="RCD Clinic" />
   <meta property="og:title" content="Fisio online para runners y corredores | RCD Clinic" />
-  <meta property="og:description" content="Fisioterapeuta online especializado en runners con tendinopatías. Vuelve a correr sin dolor con un plan 1:1 adaptado a ti." />
+  <meta property="og:description" content="Fisioterapeuta online especializado en runners con tendinopatías. Vuelve a correr sin dolor con seguimiento diario e individualizado." />
   <meta property="og:url" content="https://rcdclinic.com/" />
   <meta property="og:image" content="https://rcdclinic.com/img/hero.jpg" />
   <meta property="og:image:alt" content="Corredor entrenando · fisioterapia online para runners" />
@@ -30,12 +30,14 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Fisio online para runners y corredores | RCD Clinic" />
-  <meta name="twitter:description" content="Fisioterapeuta online especializado en runners con tendinopatías. Vuelve a correr sin dolor con un plan 1:1." />
+  <meta name="twitter:description" content="Fisioterapeuta online especializado en runners con tendinopatías. Vuelve a correr sin dolor con seguimiento diario e individualizado." />
   <meta name="twitter:image" content="https://rcdclinic.com/img/hero.jpg" />
 
   <!-- Tipografía web: Geist y Outfit (autoalojadas en /fonts) como sustitutas de Pragmatica y Stavok Groteske -->
   <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="preload" href="img/hero.jpg" as="image" fetchpriority="high" />
 
   <link rel="stylesheet" href="styles.css" />
 
@@ -45,7 +47,7 @@
     "@context": "https://schema.org",
     "@type": "MedicalBusiness",
     "name": "RCD Clinic · Readapta con Dani",
-    "description": "Fisioterapia online para runners y corredores con tendinopatías: readaptación y vuelta a correr sin dolor con seguimiento 1:1.",
+    "description": "Fisioterapia online para runners y corredores con tendinopatías: readaptación y vuelta a correr sin dolor con seguimiento diario e individualizado.",
     "url": "https://rcdclinic.com/",
     "image": "https://rcdclinic.com/img/hero.jpg",
     "telephone": "+34684780066",
@@ -71,358 +73,352 @@
 </head>
 <body>
 
-  <!-- ====== SPRITE: isotipo "destello" (sparkle) de la marca ====== -->
-  <svg width="0" height="0" class="sr-svg" aria-hidden="true" focusable="false">
-    <symbol id="spark" viewBox="0 0 100 100">
-      <path d="M50 1 C 53.5 37, 63 46.5, 99 50 C 63 53.5, 53.5 63, 50 99 C 46.5 63, 37 53.5, 1 50 C 37 46.5, 46.5 37, 50 1 Z"/>
+  <!-- ====== Logotipo, estrella y estela oficiales (trazados del manual de marca, pág. 03) ====== -->
+  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="star" viewBox="0 0 200 200">
+      <path d="M 127.6,85.8 C 116.4,85.9 106.1,90.3 100,99.5 C 94,90.1 83.2,85.9 72.4,85.8 C 80.8,78.4 85.8,69.2 89.4,58.9 C 96.2,39.5 98.2,20.2 100,0 C 100.3,2.6 100.6,4.8 100.8,7.4 C 102.3,24.8 104.9,42.5 110.7,59.1 C 114.4,69.3 119.2,78.3 127.6,85.8 Z M 127.6,85.8M 72.4,114.2 C 83.6,114.1 93.9,109.7 100,100.5 C 106,109.9 116.8,114.1 127.6,114.2 C 119.2,121.6 114.2,130.8 110.6,141.1 C 103.8,160.5 101.8,179.8 100,200 C 99.7,197.4 99.4,195.2 99.2,192.6 C 97.7,175.2 95.1,157.5 89.3,140.9 C 85.6,130.7 80.8,121.7 72.4,114.2 Z M 72.4,114.2M 85.8,72.4 C 85.9,83.6 90.3,93.9 99.5,100 C 90.1,106 85.9,116.8 85.8,127.6 C 78.4,119.2 69.2,114.2 58.9,110.6 C 39.5,103.8 20.2,101.8 0,100 C 2.6,99.7 4.8,99.4 7.4,99.2 C 24.8,97.7 42.5,95.1 59.1,89.3 C 69.3,85.6 78.3,80.8 85.8,72.4 Z M 85.8,72.4M 114.2,127.6 C 114.1,116.4 109.7,106.1 100.5,100 C 109.9,94 114.1,83.2 114.2,72.4 C 121.6,80.8 130.8,85.8 141.1,89.4 C 160.5,96.2 179.8,98.2 200,100 C 197.4,100.3 195.2,100.6 192.6,100.8 C 175.2,102.3 157.5,104.9 140.9,110.7 C 130.7,114.4 121.7,119.2 114.2,127.6 Z M 114.2,127.6"/>
     </symbol>
-    <symbol id="spark-drop" viewBox="0 0 100 140">
-      <path d="M50 1 C 53 33, 62 41, 99 44 C 62 47, 54 56, 51 139 C 48 56, 38 47, 1 44 C 38 41, 47 33, 50 1 Z"/>
+    <symbol id="logo" viewBox="0 0 154.2 100.9">
+      <path d="M 14.2,26.6 L 26.3,26.6 C 28.1,26.6 29.6,26.4 30.7,25.9 C 31.8,25.4 32.7,24.8 33.3,24.1 C 33.9,23.4 34.2,22.7 34.4,21.9 C 34.6,21.1 34.7,20.3 34.7,19.6 C 34.7,16.9 33.9,15 32.4,14 C 30.9,12.9 28.6,12.4 25.8,12.4 L 14.2,12.4 Z M 1.1,1.6 L 29.6,1.6 C 30.6,1.6 31.7,1.7 33,1.8 C 34.3,1.9 35.6,2.1 37.1,2.5 C 38.5,2.9 39.9,3.4 41.2,4.1 C 42.6,4.8 43.9,5.8 44.9,6.9 C 46,8.1 46.9,9.6 47.6,11.3 C 48.2,13 48.6,15.1 48.6,17.5 C 48.6,19.8 48.2,21.8 47.6,23.5 C 46.9,25.1 46.1,26.5 45.1,27.5 C 44.1,28.6 43.1,29.4 41.9,30 C 40.8,30.6 39.8,31.1 38.9,31.4 L 38.9,31.6 C 40.8,32.2 42.3,33 43.3,34.1 C 44.4,35.2 45.2,36.4 45.7,37.7 C 46.2,39 46.6,40.3 46.7,41.6 C 46.8,43 46.8,44.1 46.8,45.1 C 46.9,46.9 46.9,48.4 46.9,49.6 C 47,50.9 47.1,52 47.2,52.9 C 47.3,53.8 47.5,54.6 47.8,55.3 C 48.1,56 48.5,56.7 49,57.4 L 35.6,57.4 C 35,56.6 34.6,55.7 34.4,55 C 34.1,54.2 33.9,53.2 33.9,52.2 C 33.8,51.2 33.7,49.9 33.7,48.5 C 33.6,47.1 33.5,45.4 33.4,43.2 C 33.2,41.6 32.7,40.3 31.9,39.4 C 31.1,38.6 30.2,37.9 29.2,37.5 C 28.2,37.1 27.2,36.9 26.3,36.9 C 25.4,36.9 24.7,36.8 24.3,36.8 L 14.2,36.8 L 14.2,57.4 L 1.1,57.4 Z M 1.1,1.6M 101.6,37.7 C 101.4,39.8 100.9,42.1 100.1,44.6 C 99.2,47.1 97.9,49.4 96,51.5 C 94.2,53.6 91.6,55.4 88.5,56.9 C 85.3,58.3 81.2,59 76.3,59 C 72.7,59 69.3,58.6 66,57.7 C 62.7,56.8 59.8,55.2 57.2,53 C 54.7,50.8 52.7,47.9 51.2,44.2 C 49.6,40.6 48.9,36 48.9,30.5 C 48.9,25.7 49.4,21.5 50.5,18.1 C 51.6,14.6 53,11.8 54.7,9.5 C 56.4,7.3 58.2,5.5 60.3,4.2 C 62.4,3 64.4,2 66.4,1.4 C 68.4,0.7 70.2,0.3 71.9,0.2 C 73.6,0.1 74.9,0 75.8,0 C 80.7,0 84.8,0.7 88,2.1 C 91.2,3.5 93.8,5.2 95.7,7.2 C 97.6,9.3 98.9,11.5 99.7,13.9 C 100.4,16.3 100.9,18.5 101,20.6 L 88.1,20.6 C 87.7,18.2 87.1,16.4 86.1,15.1 C 85.2,13.8 84.1,12.8 82.9,12.2 C 81.7,11.6 80.5,11.2 79.3,11 C 78.1,10.9 77.2,10.8 76.4,10.8 C 75.7,10.8 74.6,11 73.1,11.2 C 71.6,11.5 70.1,12.3 68.6,13.5 C 67.2,14.7 65.9,16.6 64.8,19.2 C 63.7,21.8 63.1,25.4 63.1,30.1 C 63.1,32.7 63.4,35.2 64,37.4 C 64.6,39.6 65.4,41.5 66.6,43.1 C 67.8,44.7 69.2,45.9 70.9,46.8 C 72.6,47.7 74.6,48.2 76.8,48.2 C 78.9,48.2 80.7,47.8 82.2,47.1 C 83.7,46.4 84.8,45.6 85.7,44.5 C 86.6,43.4 87.2,42.3 87.7,41.1 C 88.1,39.9 88.4,38.8 88.5,37.7 Z M 101.6,37.7M 116.2,46.6 L 124.6,46.6 C 129.7,46.6 133.6,45.2 136.1,42.5 C 138.7,39.7 140,35.5 140,29.7 C 140,25.8 139.5,22.7 138.5,20.5 C 137.4,18.2 136.2,16.5 134.7,15.3 C 133.3,14.1 131.7,13.3 130,13 C 128.3,12.6 126.8,12.4 125.4,12.4 L 116.2,12.4 Z M 127.1,1.6 C 128,1.6 129.2,1.7 130.9,1.8 C 132.6,1.9 134.4,2.2 136.5,2.8 C 138.5,3.3 140.5,4.2 142.6,5.3 C 144.8,6.4 146.7,8.1 148.4,10.1 C 150,12.2 151.4,14.8 152.5,18 C 153.6,21.1 154.2,24.9 154.2,29.4 C 154.2,33.8 153.7,37.6 152.7,40.7 C 151.7,43.8 150.4,46.3 148.8,48.4 C 147.2,50.5 145.4,52.1 143.4,53.3 C 141.4,54.5 139.3,55.4 137.2,56 C 135.1,56.6 133.1,57 131.1,57.2 C 129.1,57.3 127.3,57.4 125.9,57.4 L 103.1,57.4 L 103.1,1.6 Z M 127.1,1.6M 33.8,88.4 C 32.8,92.1 31,95.2 28.3,97.5 C 25.7,99.8 22.1,100.9 17.6,100.9 C 13.9,100.9 10.8,100.1 8.1,98.5 C 5.5,97 3.5,94.8 2.1,92.2 C 0.7,89.5 0,86.5 0,83.1 C 0,80.8 0.4,78.5 1.2,76.4 C 2.1,74.3 3.3,72.4 4.8,70.7 C 6.4,69.1 8.2,67.8 10.4,66.9 C 12.5,65.9 14.9,65.4 17.6,65.4 C 20.4,65.4 22.9,65.9 25,67 C 27.2,68 28.9,69.4 30.3,71.2 C 31.6,73.1 32.5,75.2 32.9,77.7 L 28.6,79.6 C 28.1,76.6 26.9,74.3 25,72.7 C 23.1,71.1 20.6,70.2 17.6,70.2 C 15.1,70.2 12.9,70.8 11,71.9 C 9.1,73 7.6,74.6 6.5,76.5 C 5.5,78.5 4.9,80.7 4.9,83.2 C 4.9,86 5.5,88.3 6.5,90.3 C 7.6,92.2 9.1,93.6 11,94.6 C 12.9,95.6 15.1,96.1 17.6,96.1 C 20.9,96.1 23.5,95.4 25.6,93.9 C 27.7,92.4 29,89.9 29.7,86.4 Z M 33.8,88.4M 41.6,95.6 L 65.7,95.6 L 65.7,100.3 L 36.8,100.3 L 36.8,65.9 L 41.6,65.9 Z M 41.6,95.6M 68.8,65.9 L 73.6,65.9 L 73.6,100.3 L 68.8,100.3 Z M 68.8,65.9M 103.4,65.9 L 108.1,65.9 L 108.1,100.3 L 103.4,100.3 L 81.4,73.1 L 81.4,100.3 L 76.7,100.3 L 76.7,65.9 L 81.4,65.9 L 103.4,93.5 Z M 103.4,65.9M 111.2,65.9 L 116,65.9 L 116,100.3 L 111.2,100.3 Z M 111.2,65.9M 152.8,88.4 C 151.9,92.1 150.1,95.2 147.4,97.5 C 144.7,99.8 141.2,100.9 136.7,100.9 C 133,100.9 129.8,100.1 127.2,98.5 C 124.6,97 122.6,94.8 121.2,92.2 C 119.8,89.5 119.1,86.5 119.1,83.1 C 119.1,80.8 119.5,78.5 120.3,76.4 C 121.2,74.3 122.4,72.4 123.9,70.7 C 125.4,69.1 127.3,67.8 129.4,66.9 C 131.6,65.9 134,65.4 136.7,65.4 C 139.5,65.4 142,65.9 144.1,67 C 146.2,68 148,69.4 149.3,71.2 C 150.7,73.1 151.6,75.2 152,77.7 L 147.7,79.6 C 147.2,76.6 146,74.3 144.1,72.7 C 142.2,71.1 139.7,70.2 136.7,70.2 C 134.2,70.2 132,70.8 130.1,71.9 C 128.2,73 126.7,74.6 125.6,76.5 C 124.5,78.5 124,80.7 124,83.2 C 124,86 124.5,88.3 125.6,90.3 C 126.7,92.2 128.2,93.6 130.1,94.6 C 132,95.6 134.2,96.1 136.7,96.1 C 139.9,96.1 142.6,95.4 144.7,93.9 C 146.7,92.4 148.1,89.9 148.7,86.4 Z M 152.8,88.4"/>
+    </symbol>
+    <symbol id="lance" viewBox="0 0 122 218">
+      <path d="M61 0C52 16 30 30 0 30C34 62 56 130 61 218C66 130 88 62 122 30C92 30 70 16 61 0Z"/>
     </symbol>
   </svg>
 
-  <!-- ===================== HEADER / NAV ===================== -->
-  <header class="site-header is-top" id="siteHeader">
-    <div class="container header__inner">
+  <a class="skip" href="#top">Saltar al contenido</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header__inner">
       <a href="#top" class="brand" aria-label="RCD Clinic, inicio">
-        <svg class="brand__spark" aria-hidden="true"><use href="#spark"></use></svg>
-        <span class="brand__name">
-          <span class="brand__rcd">RCD</span>
-          <span class="brand__clinic">CLINIC</span>
-          <span class="brand__tag">running rehab</span>
-        </span>
+        <svg aria-hidden="true" viewBox="0 0 154.2 100.9"><use href="#logo"></use></svg>
       </a>
-
       <nav class="nav" aria-label="Navegación principal">
-        <a href="#que-hago">Qué hago</a>
-        <a href="#pilares">El enfoque</a>
-        <a href="#planes">Planes</a>
-        <a href="#contacto">Contacto</a>
+        <a href="#metodo">Método</a>
+        <a href="#app">La app</a>
+        <a href="#semana">Tu semana</a>
+        <a href="#sobre-dani">Sobre mí</a>
+        <a href="#programa">Programa</a>
       </nav>
-
-      <a href="#contacto" class="btn btn--coral btn--sm nav__cta">Empezar mi recuperación</a>
+      <a href="#contacto" class="btn btn--black btn--sm">Llamada gratuita</a>
     </div>
   </header>
 
   <main id="top">
 
-    <!-- ===================== HERO (full-bleed fotográfico) ===================== -->
+    <!-- ===================== PORTADA ===================== -->
     <section class="hero" aria-labelledby="hero-title">
-      <!-- Foto del manual de marca (página "Estilo visual") -->
-      <div class="hero__media" role="img" aria-label="Corredor entrenando en carretera"></div>
-      <div class="hero__overlay"></div>
-
-      <div class="container hero__inner">
-        <p class="eyebrow eyebrow--light">
-          <svg class="eyebrow__spark" aria-hidden="true"><use href="#spark"></use></svg>
-          Fisio online para runners · tendinopatías del corredor
-        </p>
-
-        <h1 id="hero-title" class="hero__title">
-          Vuelve a correr<br /><span class="text-coral">sin dolor</span>
+      <div class="hero__text">
+        <h1 id="hero-title">
+          <span class="line">Tu tendón</span>
+          <span class="line">no necesita</span>
+          <span class="line"><span class="strike">reposo.</span></span>
+          <span class="line hero__plan">Necesita un plan.</span>
         </h1>
-
-        <p class="hero__lead">
-          Fisioterapia online para runners con tendinopatías. Recupera tu tendón con
-          criterio clínico y acompañamiento 1:1 hasta volver a tus carreras.
-        </p>
-
+        <p class="hero__lead">Fisioterapia online para corredores con tendinopatía. Seguimiento diario e individualizado, desde el primer dolor hasta tus kilómetros.</p>
         <div class="hero__actions">
-          <a href="#contacto" class="btn btn--coral btn--lg">Empezar mi recuperación</a>
-          <a href="#planes" class="btn btn--glass btn--lg">Ver los planes</a>
+          <a href="#contacto" class="btn btn--coral btn--lg">Llamada gratuita</a>
+          <a href="#semaforo" class="btn btn--line btn--lg">Prueba el semáforo</a>
         </div>
+      </div>
+      <div class="hero__photo">
+        <img src="img/hero.jpg" alt="Corredor visto desde arriba en una calle vacía" width="1198" height="1676" fetchpriority="high" />
+      </div>
+      <svg class="hero__star" aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+    </section>
+
+    <!-- ===================== SEMÁFORO DEL TENDÓN =====================
+         LÍMITES PENDIENTES DE REVISAR POR DANI (están en script.js, función "leerSemaforo"). -->
+    <section class="light" id="semaforo" data-state="verde" aria-labelledby="light-title">
+      <div class="wrap light__grid">
+        <form class="light__form" id="lightForm">
+          <h2 id="light-title" class="h2">¿Puedo correr hoy?</h2>
+          <p class="light__intro">Piensa en tu última salida y mueve los tres puntos. 0 es nada de dolor y 10, el peor que imaginas.</p>
+          <div class="light__scales">
+              <div class="scale">
+                <label for="antes">Antes de correr</label>
+                <output for="antes" id="antes-out">0</output>
+                <input type="range" id="antes" name="antes" min="0" max="10" step="1" value="0" />
+              </div>
+              <div class="scale">
+                <label for="durante">Corriendo</label>
+                <output for="durante" id="durante-out">0</output>
+                <input type="range" id="durante" name="durante" min="0" max="10" step="1" value="0" />
+              </div>
+              <div class="scale">
+                <label for="despues">A la mañana siguiente</label>
+                <output for="despues" id="despues-out">0</output>
+                <input type="range" id="despues" name="despues" min="0" max="10" step="1" value="0" />
+              </div>
+          </div>
+        </form>
+        <div class="light__result">
+          <svg class="light__star" aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+          <div role="status" aria-live="polite">
+            <p class="light__word" id="lightWord">Adelante</p>
+            <p class="light__text" id="lightText">Tu tendón está tolerando la carga. Mantén lo que haces y no subas todo a la vez.</p>
+          </div>
+          <a class="btn btn--black" id="lightLink" href="https://wa.me/34684780066" target="_blank" rel="noopener">Mandárselo a Dani</a>
+        </div>
+        <p class="light__note">Es una orientación, no un diagnóstico. Si has notado un chasquido, no puedes apoyar el pie, hay mucha hinchazón o te duele en reposo por la noche, ve a que te exploren en persona.</p>
       </div>
     </section>
 
-    <!-- ===================== FRANJA DE GARANTÍAS (debajo del hero) ===================== -->
-    <section class="proof" aria-label="Garantías del servicio">
-      <ul class="container proof__list">
-        <li><svg class="proof__spark" aria-hidden="true"><use href="#spark"></use></svg> Plan 100% adaptado a ti</li>
-        <li><svg class="proof__spark" aria-hidden="true"><use href="#spark"></use></svg> Seguimiento 1:1 por WhatsApp</li>
-        <li><svg class="proof__spark" aria-hidden="true"><use href="#spark"></use></svg> Enfoque a largo plazo</li>
-      </ul>
-    </section>
-
-    <!-- ===================== BANDA "¿FUNCIONA?" ===================== -->
-    <section class="funciona" id="funciona" aria-label="Fisioterapia online: funciona">
-      <div class="container funciona__inner">
-        <p class="funciona__q">Fisioterapia online. <span>¿Funciona?</span></p>
-        <p class="funciona__a">
-          La respuesta es clara:
-          <span class="funciona__word">funciona<svg class="funciona__spark" aria-hidden="true"><use href="#spark"></use></svg></span>
-        </p>
-        <p class="funciona__sub">
-          Si el plan se adapta a ti y un fisioterapeuta revisa cada semana cómo responde tu tendón,
-          recuperarte online no solo es posible: es la forma más constante de hacerlo.
-        </p>
-      </div>
-    </section>
-
-    <!-- ===================== QUÉ HAGO · EL MÉTODO EN 3 PASOS ===================== -->
-    <section class="section method" id="que-hago" aria-labelledby="method-title">
-      <div class="container">
-        <div class="section__head">
-          <h2 id="method-title" class="section__title">Mi método, en <span class="text-coral">3 pasos</span></h2>
-          <p class="section__sub">Claro, directo y pensado para que sepas en todo momento qué estás haciendo y por qué.</p>
-        </div>
-
-        <ol class="method__list">
-          <li class="step">
-            <span class="step__num" aria-hidden="true">01</span>
-            <h3>Educación en dolor</h3>
-            <div class="step__body">
-              <p>Te explico todo lo necesario sobre tu lesión y rompemos mitos. Sabrás cómo te vas a sentir durante el proceso, sin sustos.</p>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step__num" aria-hidden="true">02</span>
-            <h3>Ejercicio terapéutico</h3>
-            <div class="step__body">
-              <p>No dejas de entrenar: usamos esa vía para recuperarte al 100%. Programa adaptado a tu estado actual, tu contexto y tus capacidades.</p>
-            <span class="step__note">No es el mismo PDF para todos.</span>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step__num" aria-hidden="true">03</span>
-            <h3>Seguimiento diario</h3>
-            <div class="step__body">
-              <p>No estarás solo. Seguimiento por WhatsApp y videollamadas semanales para revisar tu evolución y ajustar la progresión de cargas.</p>
-            </div>
-          </li>
+    <!-- ===================== MÉTODO (une los 3 pasos y los 5 pilares) ===================== -->
+    <section class="method" id="metodo" aria-labelledby="method-title">
+      <div class="wrap">
+        <h2 id="method-title" class="h2">La carga sube.<br />Tu tendón también.</h2>
+        <p class="lead">Cuatro fases y un orden. Pasas a la siguiente cuando cumples los criterios, no cuando lo dice el calendario.</p>
+        <ol class="stairs">
+          <li class="stair"><h3>Entender</h3><p>Valoro tu lesión, tu historial y tus kilómetros. Y te explico por qué duele, para que dejes de tenerle miedo.</p></li>
+          <li class="stair"><h3>Calmar</h3><p>Ajustamos el entrenamiento sin perder tu base. También miramos cómo duermes, cómo comes y el estrés que llevas.</p></li>
+          <li class="stair"><h3>Cargar</h3><p>Fuerza progresiva para que el tendón aguante lo que le pide la carrera.</p></li>
+          <li class="stair"><h3>Correr</h3><p>Vuelta gradual, de los primeros minutos a tus kilómetros y tu objetivo.</p></li>
         </ol>
       </div>
     </section>
 
-    <!-- ===================== SOBRE DANI (texto + foto) ===================== -->
-    <section class="section about" id="sobre-dani" aria-labelledby="about-title">
-      <div class="container about__grid">
-        <!-- Foto del manual (sustituible por un retrato real de Dani cuando lo tengas) -->
-        <figure class="about__media media" role="img" aria-label="Dani, fisioterapeuta especializado en corredores"></figure>
-
-        <div class="about__body">
-          <p class="kicker"><svg class="kicker__spark" aria-hidden="true"><use href="#spark"></use></svg> Quién soy</p>
-          <h2 id="about-title" class="section__title">Soy Dani. Fisioterapeuta y corredor.</h2>
-          <p>
-            Soy experto en corredores con tendinopatías, así que conozco tu lesión
-            de cerca: cómo se comporta, cómo cargar el tendón sin pasarte y cómo devolverte
-            a tus carreras de verdad.
-          </p>
-          <p>
-            Online no significa que estés solo. Significa que medimos tu dolor y tu carga,
-            ajustamos tu plan cada semana y te explico <em>el porqué</em> de cada ejercicio
-            para que recuperes el control de tu cuerpo a largo plazo.
-          </p>
-          <ul class="check-list">
-            <li>Valoración real de tu caso, no un test genérico.</li>
-            <li>Progresión de carga medida y revisada contigo.</li>
-            <li>Decisiones basadas en evidencia y en tu día a día como corredor.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== 5 PILARES (sección oscura) ===================== -->
-    <section class="section pillars" id="pilares" aria-labelledby="pillars-title">
-      <div class="container pillars__grid">
-        <div class="section__head pillars__head">
-          <h2 id="pillars-title" class="section__title section__title--light">
-            5 pilares para recuperar tu <span class="text-mint">tendinitis</span>
-          </h2>
-          <p class="section__sub section__sub--light">
-            Sobre estos cinco pilares construyo tu plan. Ninguno funciona solo: el orden y el equilibrio entre ellos es lo que devuelve el tendón a tus carreras.
-          </p>
-        </div>
-
-        <ol class="pillars__list">
-          <li class="pillar">
-            <span class="pillar__num">01</span>
-            <div><h3>Gestión de cargas</h3><p>Ajustamos el entrenamiento para bajar el dolor sin perder tu base como corredor.</p></div>
-          </li>
-          <li class="pillar">
-            <span class="pillar__num">02</span>
-            <div><h3>Fuerza muscular</h3><p>Preparamos el tendón y la musculatura para soportar la carga real de la carrera.</p></div>
-          </li>
-          <li class="pillar">
-            <span class="pillar__num">03</span>
-            <div><h3>Control de factores sociales</h3><p>Sueño, estrés, nutrición y hábitos: lo que rodea a la lesión también la condiciona.</p></div>
-          </li>
-          <li class="pillar">
-            <span class="pillar__num">04</span>
-            <div><h3>Educación en dolor</h3><p>Entender qué te pasa rompe el miedo. Que duela no significa que algo esté roto.</p></div>
-          </li>
-          <li class="pillar">
-            <span class="pillar__num">05</span>
-            <div><h3>Return to run real</h3><p>Una vuelta a correr progresiva y guiada, hasta tus kilómetros y tu objetivo.</p></div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ===================== FRANJA CON CITA (full-bleed) ===================== -->
-    <section class="quote" aria-label="Cita">
-      <!-- Foto del manual (página "Cuerpo y movimiento") -->
-      <div class="quote__media"></div>
-      <div class="quote__overlay"></div>
-      <div class="container quote__inner">
-        <svg class="quote__spark" aria-hidden="true"><use href="#spark"></use></svg>
-        <blockquote class="quote__text">
-          “El tendón no se cura con reposo, se cura con la carga adecuada en el momento adecuado.”
-        </blockquote>
-        <p class="quote__author">Dani, Readapta con Dani</p>
-      </div>
-    </section>
-
-    <!-- ===================== SERVICIOS & PLANES (tarjetas con foto) ===================== -->
-    <section class="section plans" id="planes" aria-labelledby="plans-title">
-      <div class="container">
-        <div class="section__head section__head--center">
-          <p class="kicker"><svg class="kicker__spark" aria-hidden="true"><use href="#spark"></use></svg> Servicios &amp; planes</p>
-          <h2 id="plans-title" class="section__title">Elige cómo quieres recuperarte</h2>
-          <p class="section__sub">
-            Ninguno es una tabla cerrada. Cada plan se construye sobre
-            <strong>tu kilometraje, tu dolor y tus objetivos de carrera</strong>.
-          </p>
-        </div>
-
-        <div class="plans__grid">
-
-          <!-- Plan 1 -->
-          <article class="plan">
-            <div class="plan__media plan__media--1"></div>
-            <div class="plan__body">
-              <header class="plan__head">
-                <h3 class="plan__name">¿Encajas en RCD?</h3>
-                <p class="plan__for">El primer paso, sin compromiso</p>
-              </header>
-              <p class="plan__desc">
-                ¿No sabes si esto encaja contigo? Contéstame unas preguntas sobre tu
-                lesión y te contacto, o agenda una videollamada y lo vemos juntos.
-              </p>
-              <ul class="plan__feat">
-                <li>Cuéntame tu caso, sin compromiso</li>
-                <li>Te oriento sobre tu tendón</li>
-                <li>Agenda tu videollamada 1:1</li>
-              </ul>
-              <a href="#contacto" class="btn btn--outline btn--block">Ver si encajo en RCD</a>
-            </div>
-          </article>
-
-          <!-- Plan 2 (destacado) -->
-          <article class="plan plan--featured">
-            <span class="plan__flag">El más elegido</span>
-            <div class="plan__media plan__media--2"></div>
-            <div class="plan__body">
-              <header class="plan__head">
-                <h3 class="plan__name">Readaptación Completa</h3>
-                <p class="plan__for">Para volver a correr sin recaer</p>
-              </header>
-              <p class="plan__desc">
-                El programa completo de principio a fin: progresión de carga semana a semana
-                hasta devolverte a tus kilómetros, con ajustes según cómo responda tu tendón.
-              </p>
-              <ul class="plan__feat">
-                <li>Plan adaptado y revisado cada semana</li>
-                <li>Ejercicios en vídeo explicados por Dani</li>
-                <li>Retorno progresivo a la carrera guiado</li>
-              </ul>
-              <span class="mint-tag"><svg class="mint-tag__spark" aria-hidden="true"><use href="#spark"></use></svg> Acompañamiento 1:1 y feedback constante</span>
-              <a href="#contacto" class="btn btn--coral btn--block">Empezar mi recuperación</a>
-            </div>
-          </article>
-
-          <!-- Plan 3 -->
-          <article class="plan">
-            <div class="plan__media plan__media--3"></div>
-            <div class="plan__body">
-              <header class="plan__head">
-                <h3 class="plan__name">Vuelta a Competir</h3>
-                <p class="plan__for">Para tu próximo objetivo en carrera</p>
-              </header>
-              <p class="plan__desc">
-                Ya no duele y quieres rendir. Preparamos el tendón para soportar series,
-                cuestas y la distancia objetivo sin volver atrás.
-              </p>
-              <ul class="plan__feat">
-                <li>Plan orientado a tu carrera objetivo</li>
-                <li>Prevención de recaídas a largo plazo</li>
-                <li>Ajuste de cargas y entrenamiento de fuerza</li>
-              </ul>
-              <a href="#contacto" class="btn btn--outline btn--block">Preparar mi carrera</a>
-            </div>
-          </article>
-
-        </div>
-
-        <p class="plans__note">
-          ¿No sabes cuál encaja contigo? Escríbeme y lo vemos juntos sin compromiso.
-        </p>
-      </div>
-    </section>
-
-    <!-- ===================== CONTACTO PRIVADO ===================== -->
-    <section class="section contact" id="contacto" aria-labelledby="contact-title">
-      <div class="container">
-        <div class="contact__card">
-          <svg class="contact__deco" aria-hidden="true"><use href="#spark-drop"></use></svg>
-
-          <div class="contact__intro">
-            <h2 id="contact-title" class="contact__title">Hablemos de tu lesión, en privado.</h2>
-            <p class="contact__text">
-              ¿Tienes una lesión compleja o quieres un tratamiento 100% a tu medida?
-              Escríbeme por privado para personalizar tu proceso desde el primer día.
-            </p>
-
-            <div class="contact__direct">
-              <a class="btn btn--coral btn--lg btn--icon"
-                 href="https://wa.me/34684780066?text=Hola%20Dani%2C%20soy%20corredor%2Fa%20y%20tengo%20una%20tendinopat%C3%ADa.%20Me%20gustar%C3%ADa%20personalizar%20mi%20recuperaci%C3%B3n."
-                 target="_blank" rel="noopener">
-                <svg class="btn__ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M152.58,145.23l23,11.48A24,24,0,0,1,152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-40,24a8,8,0,0,0-4.42-7.16l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88A40,40,0,0,0,192,152Z"/></svg> Escribir por WhatsApp
-              </a>
-              <a class="btn btn--glass btn--lg btn--icon"
-                 href="https://instagram.com/readaptacondani" target="_blank" rel="noopener">
-                <svg class="btn__ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.050,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg> @readaptacondani
-              </a>
+    <!-- ===================== LA APP ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <div class="wrap">
+        <h2 id="app-title" class="h1">Lo tienes todo aquí.</h2>
+        <p class="lead">La app de RCD Clinic es solo para quien está dentro del programa. Ni hojas de cálculo, ni PDF perdidos, ni mensajes sueltos. Abres y está.</p>
+        <div class="app__grid">
+          <div class="app__tabs" role="tablist" aria-label="Qué hay en la app" aria-orientation="vertical">
+            <button class="feat" type="button" role="tab" id="tab-plan" aria-controls="screen-plan" aria-selected="true">
+              <span class="feat__name">Tu plan entero</span>
+              <span class="feat__text">Las fases, semana a semana, y los criterios de alta. Sabes dónde estás y qué te falta.</span>
+            </button>
+            <button class="feat" type="button" role="tab" id="tab-dolor" aria-controls="screen-dolor" aria-selected="false" tabindex="-1">
+              <span class="feat__name">Si el dolor sube, lo veo</span>
+              <span class="feat__text">Rellenas tus cuestionarios y me llega al momento. No tienes que esperar ni escribirme para avisar.</span>
+            </button>
+            <button class="feat" type="button" role="tab" id="tab-video" aria-controls="screen-video" aria-selected="false" tabindex="-1">
+              <span class="feat__name">Cada ejercicio, en vídeo</span>
+              <span class="feat__text">Con sus series y su carga. Le das al play y lo haces.</span>
+            </button>
+            <button class="feat" type="button" role="tab" id="tab-semana" aria-controls="screen-semana" aria-selected="false" tabindex="-1">
+              <span class="feat__name">Tu semana, ordenada</span>
+              <span class="feat__text">Fuerza, carrera y descanso en un calendario. Nada de improvisar.</span>
+            </button>
+            <button class="feat" type="button" role="tab" id="tab-graficas" aria-controls="screen-graficas" aria-selected="false" tabindex="-1">
+              <span class="feat__name">Tu evolución, en gráficas</span>
+              <span class="feat__text">El dolor y las cargas, dibujados. Cuando dudes de si avanzas, lo miras.</span>
+            </button>
+            <button class="feat" type="button" role="tab" id="tab-chat" aria-controls="screen-chat" aria-selected="false" tabindex="-1">
+              <span class="feat__name">Yo, al otro lado</span>
+              <span class="feat__text">Me escribes, me mandas un vídeo y te corrijo la técnica.</span>
+            </button>
+          </div>
+          <div class="phone">
+            <div class="phone__glass">
+              <!-- CAPTURA PENDIENTE: img/app-plan.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-plan.jpg" alt="Tu plan entero"> -->
+              <div class="screen screen--plan" role="tabpanel" id="screen-plan" aria-labelledby="tab-plan">
+                <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+                <p>Sabes qué toca hoy y qué viene después</p>
+              </div>
+              <!-- CAPTURA PENDIENTE: img/app-dolor.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-dolor.jpg" alt="Si el dolor sube, lo veo"> -->
+              <div class="screen screen--dolor" role="tabpanel" id="screen-dolor" aria-labelledby="tab-dolor" hidden>
+                <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+                <p>No espero a que me lo cuentes</p>
+              </div>
+              <!-- CAPTURA PENDIENTE: img/app-video.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-video.jpg" alt="Cada ejercicio, en vídeo"> -->
+              <div class="screen screen--video" role="tabpanel" id="screen-video" aria-labelledby="tab-video" hidden>
+                <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+                <p>Dale al play y a entrenar</p>
+              </div>
+              <!-- CAPTURA PENDIENTE: img/app-semana.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-semana.jpg" alt="Tu semana, ordenada"> -->
+              <div class="screen screen--semana" role="tabpanel" id="screen-semana" aria-labelledby="tab-semana" hidden>
+                <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+                <p>Fuerza, carrera y descanso</p>
+              </div>
+              <!-- CAPTURA PENDIENTE: img/app-graficas.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-graficas.jpg" alt="Tu evolución, en gráficas"> -->
+              <div class="screen screen--graficas" role="tabpanel" id="screen-graficas" aria-labelledby="tab-graficas" hidden>
+                <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+                <p>Ves con tus ojos que avanzas</p>
+              </div>
+              <!-- CAPTURA PENDIENTE: img/app-chat.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-chat.jpg" alt="Yo, al otro lado"> -->
+              <div class="screen screen--chat" role="tabpanel" id="screen-chat" aria-labelledby="tab-chat" hidden>
+                <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+                <p>Hablas conmigo, no con un robot</p>
+              </div>
             </div>
           </div>
-
-          <form class="contact__form" id="contactForm" novalidate>
-            <h3 class="form__title">O cuéntame tu caso aquí</h3>
-
-            <div class="field">
-              <label for="name">Tu nombre</label>
-              <input type="text" id="name" name="name" placeholder="Cómo te llamas" autocomplete="name" required />
-            </div>
-            <div class="field">
-              <label for="contact">WhatsApp o email</label>
-              <input type="text" id="contact" name="contact" placeholder="Para responderte en privado" required />
-            </div>
-            <div class="field">
-              <label for="message">¿Qué te pasa?</label>
-              <textarea id="message" name="message" rows="3" placeholder="Cuéntame tu lesión, tu kilometraje y tu objetivo" required></textarea>
-            </div>
-
-            <button type="submit" class="btn btn--coral btn--lg btn--block">Enviar mi mensaje</button>
-            <p class="form__hint" id="formHint" role="status"></p>
-          </form>
         </div>
+      </div>
+    </section>
+
+    <!-- ===================== UNA SEMANA DENTRO ===================== -->
+    <section class="week" id="semana" aria-labelledby="week-title">
+      <div class="wrap week__head">
+        <h2 id="week-title" class="h2">Una semana dentro</h2>
+        <p class="lead">Esto es lo que haces y, sobre todo, cómo se siente. Es una semana de ejemplo: la tuya la montamos contigo.</p>
+        <div class="week__nav">
+          <button type="button" class="round" id="weekPrev" aria-label="Días anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="round" id="weekNext" aria-label="Días siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <ol class="days" id="days" tabindex="0" aria-label="Los siete días de la semana">
+          <li class="day day--coral">
+            <p class="day__when"><span>Lunes</span><span>Fuerza</span></p>
+            <h3 class="day__feel">Alivio</h3>
+            <p class="day__text">Abres la app y ya sabes qué toca. Se acabó buscar ejercicios en internet.</p>
+          </li>
+          <li class="day day--negro">
+            <p class="day__when"><span>Martes</span><span>Carrera</span></p>
+            <h3 class="day__feel">Respeto</h3>
+            <p class="day__text">Corres lo que marca tu plan, ni más ni menos. Al volver apuntas cómo ha respondido el tendón.</p>
+          </li>
+          <li class="day day--hueso">
+            <p class="day__when"><span>Miércoles</span><span>Ajuste</span></p>
+            <h3 class="day__feel">Calma</h3>
+            <p class="day__text">Hoy molesta un poco más. Lo veo en la app y te cambio la sesión de mañana.</p>
+          </li>
+          <li class="day day--menta">
+            <p class="day__when"><span>Jueves</span><span>Fuerza</span></p>
+            <h3 class="day__feel">Confianza</h3>
+            <p class="day__text">Me mandas un vídeo del ejercicio y te corrijo la técnica.</p>
+          </li>
+          <li class="day day--negro">
+            <p class="day__when"><span>Viernes</span><span>Videollamada</span></p>
+            <h3 class="day__feel">Claridad</h3>
+            <p class="day__text">Repasamos la semana cara a cara y resolvemos lo que te ronda la cabeza.</p>
+          </li>
+          <li class="day day--coral">
+            <p class="day__when"><span>Sábado</span><span>Carrera</span></p>
+            <h3 class="day__feel">Libertad</h3>
+            <p class="day__text">Tu rato, tu ruta, tus zapatillas. A esto venías.</p>
+          </li>
+          <li class="day day--hueso">
+            <p class="day__when"><span>Domingo</span><span>Descanso</span></p>
+            <h3 class="day__feel">Control</h3>
+            <p class="day__text">Miras tu gráfica y entiendes por qué el lunes subimos un poco la carga.</p>
+          </li>
+      </ol>
+    </section>
+
+    <!-- ===================== JULIA =====================
+         ENLACE PENDIENTE: cambia el href por el del reel de Julia. Ahora lleva al perfil. -->
+    <section class="julia" id="julia" aria-labelledby="julia-title">
+      <div class="julia__photo"><img src="img/julia.jpg" alt="Julia, corredora, en su vídeo de testimonio" width="1600" height="1190" loading="lazy" /></div>
+      <div class="julia__text">
+        <h2 id="julia-title" class="h1">Julia</h2>
+        <p class="julia__big">Tres años lesionada de la cintilla.</p>
+        <p>Mejor que te lo cuente ella.</p>
+        <a class="btn btn--black btn--lg" href="https://instagram.com/readaptacondani" target="_blank" rel="noopener">Ver a Julia en Instagram</a>
+      </div>
+    </section>
+
+    <!-- ===================== SOBRE MÍ ===================== -->
+    <section class="about" id="sobre-dani" aria-labelledby="about-title">
+      <div class="wrap">
+        <h2 id="about-title" class="h1">Yo también he sido el lesionado.</h2>
+        <div class="about__grid">
+          <!-- FOTO PENDIENTE: cambia el contenido de la figura por <img src="img/dani.jpg" alt="Dani, fisioterapeuta" /> (vertical, 4:5) -->
+          <figure class="about__photo"><svg aria-hidden="true" viewBox="0 0 122 218"><use href="#lance"></use></svg><figcaption>Soy Dani</figcaption></figure>
+          <div class="about__story">
+            <p class="about__first">Me hice fisio porque me encantan el deporte y la salud, y era la forma de acompañar a gente como yo a disfrutar otra vez de lo suyo.</p>
+            <p>Entonces me tocó a mí. Tendinopatía del tibial posterior: <strong>cinco meses sin correr.</strong> Lo probé casi todo.</p>
+            <ul class="tried">
+              <li><span class="strike">Diatermia</span></li>
+              <li><span class="strike">Neuromodulación</span></li>
+              <li><span class="strike">Ondas de choque</span></li>
+            </ul>
+            <p>Me calmaban un poco, pero el dolor siempre volvía. Hasta que hice ejercicio terapéutico bien dosificado y bien programado. La diferencia fue brutal, y he vuelto a correr.</p>
+            <p class="about__why">Correr es tu momento de libertad, tu vía de escape. Hago esto para devolvértelo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROGRAMA ÚNICO ===================== -->
+    <section class="program" id="programa" aria-labelledby="program-title">
+      <div class="wrap program__grid">
+        <div class="program__card">
+          <h2 id="program-title" class="h2">Programa Readapta<wbr />ConDani</h2>
+          <p>No hay plan básico ni plan premium. Hay una forma de trabajar, entera, y se adapta a ti.</p>
+          <a href="#contacto" class="btn btn--black btn--lg">Llamada gratuita</a>
+          <svg class="program__star" aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
+        </div>
+        <div class="program__cases">
+          <h3 class="program__sub">¿Desde dónde empiezas tú?</h3>
+          <dl>
+            <div><dt>Te duele y sigues corriendo</dt><dd>Primero bajamos la carga justa para calmarlo, sin pararte si no hace falta.</dd></div>
+            <div><dt>Llevas meses parado</dt><dd>Empezamos por la fuerza y por quitarte el miedo a volver.</dd></div>
+            <div><dt>Mejoras y vuelves a caer</dt><dd>Buscamos en qué punto te pasas y construimos desde ahí.</dd></div>
+            <div><dt>Tienes una carrera en mente</dt><dd>Preparamos el tendón para las series, las cuestas y la distancia.</dd></div>
+          </dl>
+          <p class="program__no"><strong>No es para ti</strong> si buscas una sesión suelta, un masaje que lo arregle o alguien que te prometa una fecha.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PREGUNTAS ===================== -->
+    <section class="faq" id="preguntas" aria-labelledby="faq-title">
+      <div class="wrap faq__inner">
+        <h2 id="faq-title" class="h2">Lo que me preguntáis siempre</h2>
+        <div class="faq__list">
+          <details class="q">
+            <summary>¿Funciona la fisio online?</summary>
+            <p>Para una tendinopatía, sí tiene sentido: lo que recupera el tendón es el ejercicio bien dosificado, y eso se puede pautar, corregir y ajustar a distancia. Si veo que necesitas una exploración en persona o una prueba, te lo digo en la primera llamada.</p>
+          </details>
+          <details class="q">
+            <summary>¿Tengo que dejar de correr?</summary>
+            <p>No siempre. Depende de tu dolor y de cómo responde tu tendón al día siguiente. Si se puede seguir corriendo con menos carga, seguimos corriendo.</p>
+          </details>
+          <details class="q">
+            <summary>Me han dicho que es tendinitis. ¿Es lo mismo?</summary>
+            <p>Es el nombre de siempre. Hoy hablamos de tendinopatía, porque el problema suele ser cuánta carga tolera el tendón y no solo una inflamación. Por eso calmarlo ayuda un rato, pero no basta.</p>
+          </details>
+          <details class="q">
+            <summary>¿Cuánto se tarda?</summary>
+            <p>Depende del tendón, del tiempo que lleves así y de tu objetivo. Un tendón necesita semanas o meses, no días. No te voy a prometer una fecha: avanzas cuando cumples los criterios de cada fase.</p>
+          </details>
+          <details class="q">
+            <summary>¿Cuánto cuesta?</summary>
+            <p>Te lo digo en la llamada, cuando sepa qué necesitas. La llamada es gratuita y no te compromete a nada.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACTO ===================== -->
+    <section class="contact" id="contacto" aria-labelledby="contact-title">
+      <div class="wrap contact__grid">
+        <div>
+          <h2 id="contact-title" class="h1">Cuéntame tu lesión.</h2>
+          <p class="contact__text">Te contesto yo. Hablamos en una llamada gratuita, vemos si encajas en RCD y, si no puedo ayudarte, te lo digo.</p>
+          <div class="contact__direct">
+            <a class="btn btn--black btn--lg" href="https://wa.me/34684780066?text=Hola%20Dani%2C%20tengo%20una%20lesi%C3%B3n%20de%20tend%C3%B3n%20y%20me%20gustar%C3%ADa%20una%20llamada%20gratuita." target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn btn--lineblack btn--lg" href="https://instagram.com/readaptacondani" target="_blank" rel="noopener">@readaptacondani</a>
+          </div>
+        </div>
+        <form class="form" id="contactForm" novalidate>
+          <div class="field">
+            <label for="name">Tu nombre</label>
+            <input type="text" id="name" name="name" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="contact">WhatsApp o email</label>
+            <input type="text" id="contact" name="contact" required />
+          </div>
+          <div class="field">
+            <label for="message">¿Qué te pasa?</label>
+            <textarea id="message" name="message" rows="4" placeholder="Dónde te duele, desde cuándo y qué quieres volver a correr" required></textarea>
+          </div>
+          <button type="submit" class="btn btn--coral btn--lg btn--block">Enviar por WhatsApp</button>
+          <p class="form__hint" id="formHint" role="status"></p>
+        </form>
       </div>
     </section>
 
   </main>
 
-  <!-- ===================== FOOTER ===================== -->
   <footer class="site-footer">
-    <div class="container footer__inner">
-      <a href="#top" class="brand brand--footer" aria-label="RCD Clinic, volver arriba">
-        <svg class="brand__spark" aria-hidden="true"><use href="#spark"></use></svg>
-        <span class="brand__name">
-          <span class="brand__rcd">RCD</span>
-          <span class="brand__clinic">CLINIC</span>
-          <span class="brand__tag">running rehab</span>
-        </span>
-      </a>
-      <p class="footer__tag">Readapta con Dani · Fisio online para runners y corredores</p>
-      <p class="footer__legal">© <span id="year"></span> RCD Clinic. Todos los derechos reservados.</p>
+    <div class="wrap footer__inner">
+      <svg class="footer__brand" role="img" aria-label="RCD Clinic" viewBox="0 0 154.2 100.9"><use href="#logo"></use></svg>
+      <p>Fisioterapia online para corredores</p>
+      <p>© <span id="year"></span> RCD Clinic. Todos los derechos reservados.</p>
     </div>
   </footer>
 
