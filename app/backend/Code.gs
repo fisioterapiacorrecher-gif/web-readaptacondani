@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.26.0';
+const VERSION = '1.27.0';
 const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
@@ -33,7 +33,7 @@ const TABLAS = {
   Sesiones: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'dolorAntes', 'dolorDespues', 'minutos', 'comentario', 'dificultad', 'sinHacer'],   // dificultad 0 (nada) – 10 (muy complicado); sinHacer: ejercicios que dejó sin hacer (nombres)
   Dolor: ['id', 'pacienteId', 'fecha', 'dolor', 'nota'],
   Encuestas: ['id', 'pacienteId', 'semana', 'fecha', 'respuestas'],
-  Cuestionarios: ['id', 'pacienteId', 'tipo', 'fecha', 'semana', 'puntuacion', 'respuestas'],
+  Cuestionarios: ['id', 'pacienteId', 'tipo', 'fecha', 'semana', 'puntuacion', 'respuestas', 'visto'],   // visto: Dani ya lo ha revisado (sale de «Por revisar»)
   Decisiones: ['id', 'pacienteId', 'semana', 'prescripcionId', 'ejercicio', 'accion', 'propuesta', 'final', 'dolorMedio', 'fecha'],
   Mensajes: ['id', 'pacienteId', 'semana', 'texto', 'fecha'],
   Alta: ['id', 'pacienteId', 'prueba', 'criterio', 'resultado', 'superada', 'fecha', 'pedida'],   // pedida: Dani se la ha pedido (sin vídeo) y espera el resultado
@@ -138,7 +138,7 @@ function doPost(e) {
 
 const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1, setterAutomatico: 1 };
 const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, resultadoAlta: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
-const ACCIONES_ADMIN = { pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, actualizarPlantillas: 1, pedirPruebaAlta: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
+const ACCIONES_ADMIN = { cuestionarioVisto: 1, pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, actualizarPlantillas: 1, pedirPruebaAlta: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
 
 function enrutar_(req) {
   const a = req.action;
@@ -378,7 +378,7 @@ const ACC = {
       if (altos.length) { const x = altos[altos.length - 1]; tareas.push({ tipo: 'dolor', pacienteId: p.id, titulo: `${p.nombre}: dolor ${x.dolorDespues || x.dolor}/10`, detalle: x.comentario ? `«${x.comentario}»` : fechaLarga_(x.fecha) }); }
       const ultimo = ultimaActividad_(p.id);
       if (ultimo && (hoy - ultimo) > 3 * 86400000) tareas.push({ tipo: 'silencio', pacienteId: p.id, titulo: `${p.nombre} lleva ${Math.floor((hoy - ultimo) / 86400000)} días sin registrar`, detalle: 'Último registro: ' + fechaLarga_(ultimo) });
-      const cu = buscar_('Cuestionarios', c => c.pacienteId === p.id && (hoy - new Date(c.fecha)) < 3 * 86400000).pop();
+      const cu = buscar_('Cuestionarios', c => c.pacienteId === p.id && !esSi_(c.visto) && (hoy - new Date(c.fecha)) < 14 * 86400000).pop();   // hasta que Dani lo abre
       if (cu) tareas.push({ tipo: 'mensual', pacienteId: p.id, titulo: `${p.nombre} completó su cuestionario ${cu.tipo}`, detalle: `${cu.puntuacion} puntos` });
     });
     buscar_('Pacientes', p => p.estado === 'pendiente').forEach(p => tareas.push({ tipo: 'nuevo', pacienteId: p.id, titulo: `${p.nombre}: pendiente de su primer acceso`, detalle: 'Tiene que entrar con su email' }));
@@ -598,6 +598,13 @@ const ACC = {
     const resultado = texto_(req.resultado, 200);
     if (!resultado) throw publico_('Escribe tu resultado.');
     actualizar_('Alta', x => x.id === a.id, { resultado, pedida: 'respondida', fecha: new Date().toISOString() });
+    return {};
+  },
+
+  /** Dani ha visto los cuestionarios de un paciente: salen de «Por revisar». */
+  cuestionarioVisto(req) {
+    const p = paciente_(req.pacienteId);
+    actualizar_('Cuestionarios', c => c.pacienteId === p.id && !esSi_(c.visto), { visto: 'si' });
     return {};
   },
 

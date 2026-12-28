@@ -368,3 +368,9 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   y la diferencia con el anterior del mismo tipo (`ficha.cuestionarios[].respuestas`). La cabecera lleva «+N vs semana X».
 - `RCDUI.vigilarVersion()`: si la web se actualiza con el panel o la app abiertos, al volver a la pestaña (o cada 30 min)
   sale «Hay una versión nueva de la app · Actualizar». Evita usar el panel con el código de hace días.
+
+## Aviso del cuestionario en «Por revisar» (motor 1.27.0, 28/12/2026)
+
+- `Cuestionarios` gana la columna `visto`. El aviso «X completó su cuestionario…» se queda hasta que Dani lo abre
+  (como mucho 14 días), no 3 días fijos. Pulsar el aviso abre Registros con el cuestionario desplegado y lo marca visto
+  (`cuestionarioVisto`, solo panel); abrir cualquier cuestionario en Registros también.

@@ -88,6 +88,10 @@ r = ok(api({ action: 'bandeja', token: admin }));
 const tipos = r.tareas.map(t => t.tipo);
 assert.ok(tipos.includes('revision') && tipos.includes('dolor') && tipos.includes('mensual'), JSON.stringify(r.tareas));
 paso('la bandeja de Dani avisa de la encuesta por revisar, el dolor > 4 y el cuestionario');
+ok(api({ action: 'cuestionarioVisto', token: admin, pacienteId: pid }));
+assert.ok(!ok(api({ action: 'bandeja', token: admin })).tareas.some(t => t.tipo === 'mensual'));
+assert.strictEqual(api({ action: 'cuestionarioVisto', token: pac, pacienteId: pid }).ok, false);
+paso('al abrir el cuestionario, sale de «Por revisar» (solo Dani puede marcarlo)');
 
 r = ok(api({ action: 'ficha', token: admin, pacienteId: pid }));
 const f = r.progreso.fuerza.find(x => x.ejercicio.startsWith('Puntillas'));

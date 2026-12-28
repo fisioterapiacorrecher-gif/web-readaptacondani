@@ -54,7 +54,7 @@
     });
     $('#inbox').innerHTML = tareas.length ? tareas.map((t, i) => `<button class="task" type="button" data-kind="${KIND[t.tipo] || 'review'}" data-i="${i}"><i></i><span><b>${esc(t.titulo)}</b><span>${esc(t.detalle)}</span></span></button>`).join('')
       : '<p class="mute">Ningún paciente por revisar. 👌</p>';
-    $$('#inbox .task').forEach(b => b.addEventListener('click', async () => { const t = tareas[b.dataset.i]; if (t.tipo === 'plantillas') return irA('v-plantillas'); await abrir(t.pacienteId); if (t.tipo === 'alta') $('.tab[data-pane="alta"]')?.click(); }));
+    $$('#inbox .task').forEach(b => b.addEventListener('click', async () => { const t = tareas[b.dataset.i]; if (t.tipo === 'plantillas') return irA('v-plantillas'); await abrir(t.pacienteId); if (t.tipo === 'alta') $('.tab[data-pane="alta"]')?.click(); if (t.tipo === 'mensual') abrirCuestionario(t.pacienteId); }));
     $('#patients').innerHTML = pacientes.length ? pacientes.map(p => {
       const d = p.dolor || [], u = d[d.length - 1];
       return `<button class="pt" type="button" data-id="${p.id}" aria-current="${p.id === actualId}">
@@ -518,6 +518,7 @@
     window.RCDSemanas.registros($('#log'), F, s => { semVer = s; $('.tab[data-pane="review"]').click(); pintarRevision(); $('#main').scrollTop = 0; });
     const dfmt = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
     // Cada cuestionario se abre para ver pregunta por pregunta: su respuesta, los puntos y el cambio respecto al anterior del mismo tipo
+    let visto = false;
     const orden = F.cuestionarios.slice().sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
     $('#cuest').innerHTML = orden.length ? orden.map((c, k) => [c, k]).reverse().map(([c, k]) => {
       const prev = orden.slice(0, k).filter(x => x.tipo === c.tipo).pop();
@@ -526,6 +527,14 @@
       const cab = `<span class="d">${dfmt(c.fecha)}</span><div><b>${esc(c.tipo)}</b><p class="mute">Semana ${c.semana}${dif != null ? ` · <span class="${dif >= 0 ? 'lvl-ok' : 'lvl-high'}">${dif >= 0 ? '+' : ''}${dif} vs semana ${prev.semana}</span>` : ''}</p></div><span class="v">${c.puntuacion}${C ? `<small class="mute">/${C.max}</small>` : ''}</span>`;
       return det ? `<details class="cq"><summary class="log-item">${cab}</summary>${det}</details>` : `<div class="log-item">${cab}</div>`;
     }).join('') : '<p class="mute">Aún no ha hecho ningún cuestionario.</p>';
+    $$('#cuest details').forEach(d => d.addEventListener('toggle', () => { if (d.open && !visto) { visto = true; api('cuestionarioVisto', { pacienteId: F.paciente.id }).then(() => recargarLateral()).catch(() => {}); } }));
+  }
+
+  /** Desde «Por revisar»: abre Registros con el último cuestionario desplegado y lo da por visto. */
+  function abrirCuestionario(pid) {
+    $('.tab[data-pane="log"]')?.click();
+    const d = $('#cuest details'); if (d) { d.open = true; requestAnimationFrame(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' })); }
+    api('cuestionarioVisto', { pacienteId: pid }).then(() => recargarLateral()).catch(() => {});
   }
 
   /** Respuestas de un cuestionario, pregunta por pregunta (texto de la respuesta y puntos), con la del anterior al lado. */
