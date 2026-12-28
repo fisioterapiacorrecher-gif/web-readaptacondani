@@ -353,3 +353,11 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   el primero que falta) o «Marcar como no hecho y guardar». Los no hechos salen en la lista como «no hecho».
 - Columna nueva `Sesiones.sinHacer` (nombres separados por « · »; solo ejercicios de ese día de su semana). El panel lo
   muestra en la Revisión semanal («N sin hacer») y en Registros.
+
+## Encuesta del domingo: de qué semana va (motor 1.25.0, 28/12/2026)
+
+- Fallo: el domingo el paciente rellenaba la encuesta de la semana 4, Dani le publicaba la 5 y el lunes (la ventana
+  sigue abierta hasta el lunes por la noche) la app le pedía la encuesta de la semana 5, que acababa de empezar.
+- `semanaEncuesta_()`: dentro de la ventana, la encuesta va de la semana anterior si la semana en curso se publicó después
+  de abrirse la ventana o si la de la semana anterior ya se rellenó en esta ventana. Se usa en `yo` (`encuestaSemana`),
+  `guardarEncuesta` y los recordatorios. La app del paciente rotula la encuesta con esa semana.

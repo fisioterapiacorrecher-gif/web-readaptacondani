@@ -618,6 +618,29 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
 }
 
 {
+  // Caso de Dani: el domingo rellena la encuesta de la semana 4, recibe la semana 5 y el lunes NO se le pide la de la 5
+  ok(api({ action: 'crearPaciente', token: admin, nombre: 'Rita Semanas', email: 'rita.semanas@ejemplo.com', plantilla: 'rotuliana' }));
+  const p = ctx.buscar_('Pacientes', x => x.email === 'rita.semanas@ejemplo.com')[0];
+  const cfg = { RECORDATORIO_ENCUESTA_DIA: '0', RECORDATORIO_ENCUESTA_HORA: '18', ENCUESTA_ABIERTA: 'domingo' };
+  const lunes = new Date('2026-12-28T09:00:00Z'), domingo = new Date('2026-12-27T19:00:00Z'), jueves = new Date('2026-12-24T10:00:00Z');
+  ctx.actualizar_('Pacientes', x => x.id === p.id, { semanaActual: 5 });
+  const pac = () => ctx.buscar_('Pacientes', x => x.id === p.id)[0];
+  const presc = (semana, creado) => ctx.anadir_('Prescripcion', { id: 'pr-rita-' + semana, pacienteId: p.id, semana, dia: 1, orden: 1, tipo: 'fuerza', ejercicio: 'Puente', publicada: 'si', creado });
+  // Semana 5 publicada el domingo a las 20:00 (después de abrirse la encuesta) → la encuesta va de la semana 4
+  presc(5, '2026-12-27T19:00:00.000Z');
+  assert.strictEqual(ctx.semanaEncuesta_(pac(), cfg, lunes), 4);
+  assert.strictEqual(ctx.semanaEncuesta_(pac(), cfg, jueves), 5);   // fuera de la ventana, la semana en curso
+  // Semana 5 publicada antes (el viernes), pero la de la semana 4 rellenada el domingo → tampoco pide la 5
+  ctx.actualizar_('Prescripcion', x => x.id === 'pr-rita-5', { creado: '2026-12-25T10:00:00.000Z' });
+  assert.strictEqual(ctx.semanaEncuesta_(pac(), cfg, lunes), 5);
+  ctx.anadir_('Encuestas', { id: 'enc-rita-4', pacienteId: p.id, semana: 4, fecha: domingo.toISOString(), respuestas: '{}' });
+  assert.strictEqual(ctx.semanaEncuesta_(pac(), cfg, lunes), 4);
+  // La encuesta de la semana 4 de la ventana anterior no cuenta: el domingo siguiente toca la 5
+  assert.strictEqual(ctx.semanaEncuesta_(pac(), cfg, new Date('2027-01-03T18:30:00Z')), 5);
+  paso('la encuesta del domingo va de la semana que termina: tras rellenarla y recibir la semana nueva, el lunes no pide la siguiente');
+}
+
+{
   // Google Sheets guarda «2026-12» como fecha: los objetivos tienen que seguir saliendo en su mes
   const mesX = '2031-03';
   ok(api({ action: 'guardarObjetivo', token: admin, objetivo: { mes: mesX, tipo: 'llamadas', meta: 4 } }));

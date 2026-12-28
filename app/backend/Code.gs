@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.24.0';
+const VERSION = '1.25.0';
 const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
@@ -262,7 +262,8 @@ const ACC = {
     const sesiones = buscar_('Sesiones', s => s.pacienteId === p.id && Number(s.semana) === semana);
     const dolor = ultimosDias_(buscar_('Dolor', d => d.pacienteId === p.id), 14);
     const mensaje = buscar_('Mensajes', m => m.pacienteId === p.id && Number(m.semana) <= semana).sort((a, b) => b.semana - a.semana)[0];
-    const encuesta = buscar_('Encuestas', e => e.pacienteId === p.id && Number(e.semana) === semana)[0];
+    const semEnc = semanaEncuesta_(p, leerConfig_(), new Date());
+    const encuesta = buscar_('Encuestas', e => e.pacienteId === p.id && Number(e.semana) === semEnc)[0];
     const mes = Math.floor((semana - 1) / 4) + 1;
     const cuestionarioHecho = buscar_('Cuestionarios', c => c.pacienteId === p.id && Number(c.semana) > (mes - 1) * 4 && Number(c.semana) <= mes * 4)[0];
     const alta = buscar_('Alta', a => a.pacienteId === p.id);
@@ -277,6 +278,7 @@ const ACC = {
       dolor: dolor.map(d => ({ fecha: fecha_(d.fecha), dolor: num_(d.dolor) })),
       mensaje: mensaje ? mensaje.texto : '',
       encuestaHecha: !!encuesta,
+      encuestaSemana: semEnc,
       encuestaAbierta: encuestaAbierta_(cfg, new Date()),
       encuestaAbre: encuestaAbreTexto_(cfg),
       revisionMensual: semana % 4 === 0 || (semana > 1 && (semana - 1) % 4 === 0) ? { tipo: p.cuestionario, mes, hecha: !!cuestionarioHecho } : null,
@@ -334,7 +336,7 @@ const ACC = {
     const p = paciente_(q.pacienteId);
     const cfg = leerConfig_();
     if (!encuestaAbierta_(cfg, new Date())) throw publico_(`Tu diario semanal se abre ${encuestaAbreTexto_(cfg)}. Te avisaremos.`, 'cerrada');
-    const semana = semanaDe_(p);
+    const semana = semanaEncuesta_(p, cfg, new Date());
     conBloqueo_(() => {
       borrar_('Encuestas', e => e.pacienteId === p.id && Number(e.semana) === semana);
       anadir_('Encuestas', { id: id_(), pacienteId: p.id, semana, fecha: new Date().toISOString(), respuestas: JSON.stringify(req.respuestas || {}) });
@@ -1130,6 +1132,21 @@ function encuestaAbierta_(cfg, ahora) {
   const d = Number(Utilities.formatDate(ahora, ZONA, 'u')) % 7, h = Number(Utilities.formatDate(ahora, ZONA, 'H'));
   return (d === dia && h >= hora) || d === (dia + 1) % 7;
 }
+/** Semana de la que va la encuesta. Es la semana en curso, salvo dentro de la ventana (domingo a lunes) si el paciente
+    ya ha pasado a la semana siguiente en ella: porque Dani publicó la nueva semana después de abrirse la encuesta, o porque
+    ya rellenó en esta ventana la de la semana anterior. Así, tras rellenar la semana 4 el domingo y recibir la 5, el lunes no
+    se le pide la encuesta de la semana 5, que acaba de empezar. */
+function semanaEncuesta_(p, cfg, ahora) {
+  const semana = semanaDe_(p);
+  if (semana <= 1 || !encuestaAbierta_(Object.assign({}, cfg, { ENCUESTA_ABIERTA: 'domingo' }), ahora)) return semana;
+  const dia = Number(cfg.RECORDATORIO_ENCUESTA_DIA) || 0, hora = Number(cfg.RECORDATORIO_ENCUESTA_HORA) || 0;
+  const d = Number(Utilities.formatDate(ahora, ZONA, 'u')) % 7, atras = (d - dia + 7) % 7;
+  const inicio = Utilities.formatDate(new Date(ahora.getTime() - atras * 86400000), ZONA, 'yyyy-MM-dd') + ' ' + String(hora).padStart(2, '0');   // apertura de la ventana, hora de Madrid
+  const local = v => { const t = v instanceof Date ? v : new Date(v); return isNaN(t) ? '' : Utilities.formatDate(t, ZONA, 'yyyy-MM-dd HH'); };
+  const nueva = buscar_('Prescripcion', x => x.pacienteId === p.id && Number(x.semana) === semana && esSi_(x.publicada)).map(x => local(x.creado)).filter(Boolean).sort()[0];
+  const anteriorEnVentana = buscar_('Encuestas', e => e.pacienteId === p.id && Number(e.semana) === semana - 1).some(e => local(e.fecha) >= inicio);
+  return (nueva && nueva >= inicio) || anteriorEnVentana ? semana - 1 : semana;
+}
 function encuestaAbreTexto_(cfg) {
   const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   return `el ${DIAS[(Number(cfg.RECORDATORIO_ENCUESTA_DIA) || 0) % 7]} a las ${Number(cfg.RECORDATORIO_ENCUESTA_HORA) || 0}:00`;
@@ -1249,10 +1266,11 @@ function recordatorios() {
     const semana = semanaDe_(p);
     if (hora === Number(cfg.RECORDATORIO_DOLOR_HORA) && tocaRecordatorioDolor_(p, cfg, ahora) && !buscar_('Dolor', d => d.pacienteId === p.id && fecha_(d.fecha) === hoy).length)
       avisar_(cfg, p, '¿Cómo está tu tendón hoy?', 'Apunta tu dolor de hoy: son 10 segundos.', '<p>Te falta apuntar el dolor de hoy. Son 10 segundos.</p>');
-    const encuestaHecha = buscar_('Encuestas', e => e.pacienteId === p.id && Number(e.semana) === semana).length > 0;
+    const semEnc = semanaEncuesta_(p, cfg, ahora);
+    const encuestaHecha = buscar_('Encuestas', e => e.pacienteId === p.id && Number(e.semana) === semEnc).length > 0;
     const esDomingo = diaSemana === Number(cfg.RECORDATORIO_ENCUESTA_DIA);
     if (!encuestaHecha && ((esDomingo && hora === Number(cfg.RECORDATORIO_ENCUESTA_HORA)) || (diaSemana === (Number(cfg.RECORDATORIO_ENCUESTA_DIA) + 1) % 7 && hora === Number(cfg.RECORDATORIO_ENCUESTA_REPITE_HORA))))
-      avisar_(cfg, p, `Tu encuesta de la semana ${semana}`, `Rellénala (2 minutos) y Dani prepara tu semana ${semana + 1}.`, `<p>Rellena tu encuesta semanal (2 minutos) y preparo tu semana ${semana + 1}.</p>`);
+      avisar_(cfg, p, `Tu encuesta de la semana ${semEnc}`, `Rellénala (2 minutos) y Dani prepara tu semana ${semEnc + 1}.`, `<p>Rellena tu encuesta semanal (2 minutos) y preparo tu semana ${semEnc + 1}.</p>`);
     if (esDomingo && hora === Number(cfg.RECORDATORIO_ENCUESTA_HORA) && semana % 4 === 0 && p.cuestionario) {
       const hecho = buscar_('Cuestionarios', c => c.pacienteId === p.id && Number(c.semana) > semana - 4).length > 0;
       if (!hecho) avisar_(cfg, p, 'Tu revisión mensual', `Toca el cuestionario ${p.cuestionario} (5 minutos).`, `<p>Cumples ${semana / 4} ${semana / 4 === 1 ? 'mes' : 'meses'} en RCD. Toca el cuestionario ${p.cuestionario} (5 minutos). Si quieres una videollamada de seguimiento, escríbeme por WhatsApp.</p>`);

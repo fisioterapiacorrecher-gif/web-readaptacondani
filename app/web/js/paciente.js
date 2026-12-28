@@ -390,13 +390,14 @@
   /* ---------- Semana: encuesta y revisión mensual ---------- */
   const respuestas = {};
   function pintarSemana() {
-    $('#semana-eyebrow').textContent = `Diario de progreso semanal · Semana ${Y.semana}`;
-    $('#semana-sub').textContent = `Con esto Dani prepara tu semana ${Y.semana + 1}. Te lleva 2 minutos.`;
+    const sE = Y.encuestaSemana || Y.semana;   // la encuesta del domingo va de la semana que termina
+    $('#semana-eyebrow').textContent = `Diario de progreso semanal · Semana ${sE}`;
+    $('#semana-sub').textContent = `Con esto Dani prepara tu semana ${sE + 1}. Te lleva 2 minutos.`;
     // Solo se rellena desde el correo del domingo hasta el lunes (motor 1.12). Si el motor es antiguo, siempre abierta.
     const cerrada = !Y.encuestaHecha && Y.encuestaAbierta === false;
     $('#survey-done').hidden = !Y.encuestaHecha; $('#survey-wrap').hidden = Y.encuestaHecha || cerrada;
     $('#survey-cerrada').hidden = !cerrada;
-    if (cerrada) $('#survey-cerrada-text').textContent = `Se abre ${Y.encuestaAbre || 'el domingo'} y te avisaremos. Con ella Dani prepara tu semana ${Y.semana + 1}.`;
+    if (cerrada) $('#survey-cerrada-text').textContent = `Se abre ${Y.encuestaAbre || 'el domingo'} y te avisaremos. Con ella Dani prepara tu semana ${sE + 1}.`;
     $('#semana-sub').hidden = cerrada;
     const rm = Y.revisionMensual;
     $('#month-card').hidden = !rm;
