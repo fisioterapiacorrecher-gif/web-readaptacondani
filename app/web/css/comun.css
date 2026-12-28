@@ -352,7 +352,10 @@ body.az-abierto { overflow: hidden; }
 .camp-estado { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-soft); }
 .camp-estado i { display: inline-block; vertical-align: middle; margin-right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--text-mute); }
 .camp-estado.on i { background: var(--coral); box-shadow: 0 0 0 4px rgba(255, 52, 52, .18); }
-.camp-nueva { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.camp-nueva { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; }
+.camp-nueva label:first-child { grid-column: 1 / -1; }
+.camp-nueva > * { min-width: 0; }
+.camp-nueva input { width: 100%; }
 .camp-nueva[hidden] { display: none; }
 .camp-nueva label { display: grid; gap: 4px; font-size: 12px; color: var(--text-mute); }
 .camp-tbl th, .camp-tbl td { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -363,7 +366,7 @@ body.az-abierto { overflow: hidden; }
 .camp-hist li div { display: grid; gap: 2px; font-size: 14px; }
 .camp-hist li .mute { font-size: 12px; }
 .tag-anuncios { font-family: var(--font-accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--coral); border: 1px solid rgba(255, 52, 52, .45); border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
-@media (max-width: 640px) { .camp-nueva { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .camp-nueva label:first-child, .camp-nueva button { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .camp-nueva { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .camp-nueva button { grid-column: 1 / -1; } }
 .camp-estado .camp-nombre { color: var(--text); }
 .camp-cab > div { min-width: 0; flex: 1 1 240px; }
 .camp-tbl th { vertical-align: bottom; }
@@ -393,3 +396,12 @@ details.cq > summary .v small { font-size: 11px; margin-left: 2px; }
   display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 10px 10px 16px; border-radius: 16px;
   background: #141414; border: 1px solid var(--border, rgba(241,241,241,.14)); box-shadow: 0 8px 30px rgba(0,0,0,.4); font-size: 14px; }
 .aviso-version .btn { min-height: 38px; padding: 0 16px; flex: none; }
+/* iPad/iPhone (Safari): el campo de fecha tiene un ancho mínimo propio y se sale de su casilla, montándose sobre el de al lado */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; max-width: 100%; min-width: 0; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+}
+/* Lista de campañas: márgenes interiores (el texto iba pegado al borde del recuadro) */
+.camp-hist > summary { padding: 12px 16px; }
+.camp-hist ul { margin: 0; padding: 0 16px; }
+.camp-hist .mt-add { margin: 4px 16px 14px; }
