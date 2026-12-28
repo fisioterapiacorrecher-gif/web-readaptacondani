@@ -379,3 +379,17 @@ body.az-abierto { overflow: hidden; }
 .pa-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .pa-form .mute { margin: 0; font-size: 13px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Respuestas de un cuestionario (panel › Registros) */
+details.cq > summary { list-style: none; cursor: pointer; }
+details.cq > summary::-webkit-details-marker { display: none; }
+details.cq > summary .v small { font-size: 11px; margin-left: 2px; }
+.cq-lista { margin: 4px 0 14px; padding-left: 22px; display: grid; gap: 10px; font-size: 14px; }
+.cq-lista li p { margin: 0; }
+.cq-r { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-top: 2px !important; }
+.cq-ant { flex-basis: 100%; font-size: 12px; }
+/* Aviso de versión nueva */
+.aviso-version { position: fixed; z-index: 60; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(420px, calc(100% - 24px));
+  display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 10px 10px 16px; border-radius: 16px;
+  background: #141414; border: 1px solid var(--border, rgba(241,241,241,.14)); box-shadow: 0 8px 30px rgba(0,0,0,.4); font-size: 14px; }
+.aviso-version .btn { min-height: 38px; padding: 0 16px; flex: none; }

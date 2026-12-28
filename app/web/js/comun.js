@@ -177,5 +177,24 @@
     return { fases, actual, total, propias: !!(p && Array.isArray(p.fases) && p.fases.length) };
   }
 
-  window.RCDUI = { $, $$, esc, fmt, guardado, crearApi, pantallaAcceso, toast, lineas, barras, escala, vacio, nivel, media, colorNivel, graficaDificultad, fasesPaciente };
+  /** Si la página lleva tiempo abierta y se ha publicado una versión nueva de la web, avisa con un botón para recargar.
+      Lo mira al volver a la pestaña y cada 30 minutos (compara la versión del service worker). */
+  function vigilarVersion(rutaSw) {
+    const leer = () => fetch(rutaSw, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => (t.match(/VERSION = '([^']+)'/) || [])[1] || '').catch(() => '');
+    let inicial = null;
+    const mirar = async () => {
+      const v = await leer(); if (!v) return;
+      if (inicial == null) { inicial = v; return; }
+      if (v === inicial || document.getElementById('aviso-version')) return;
+      const d = document.createElement('div'); d.id = 'aviso-version'; d.className = 'aviso-version'; d.setAttribute('role', 'status');
+      d.innerHTML = '<span>Hay una versión nueva de la app.</span><button class="btn btn-primary" type="button">Actualizar</button>';
+      d.querySelector('button').addEventListener('click', () => location.reload());
+      document.body.appendChild(d);
+    };
+    mirar();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mirar(); });
+    setInterval(mirar, 30 * 60 * 1000);
+  }
+
+  window.RCDUI = { $, $$, esc, fmt, guardado, crearApi, pantallaAcceso, toast, lineas, barras, escala, vacio, nivel, media, colorNivel, graficaDificultad, fasesPaciente, vigilarVersion };
 })();

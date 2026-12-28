@@ -548,6 +548,7 @@
   }
 
   /* ---------- Instalar como app (service worker) y notificaciones ---------- */
+  window.RCDUI.vigilarVersion('sw.js');
   const swListo = ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
     ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
   const b64aBytes = s => { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };

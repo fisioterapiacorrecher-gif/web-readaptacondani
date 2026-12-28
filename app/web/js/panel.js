@@ -517,8 +517,30 @@
   function pintarRegistros() {
     window.RCDSemanas.registros($('#log'), F, s => { semVer = s; $('.tab[data-pane="review"]').click(); pintarRevision(); $('#main').scrollTop = 0; });
     const dfmt = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-    $('#cuest').innerHTML = F.cuestionarios.length ? F.cuestionarios.map(c => `<div class="log-item"><span class="d">${dfmt(c.fecha)}</span><div><b>${esc(c.tipo)}</b><p class="mute">Semana ${c.semana}</p></div><span class="v">${c.puntuacion}</span></div>`).join('')
-      : '<p class="mute">Aún no ha hecho ningún cuestionario.</p>';
+    // Cada cuestionario se abre para ver pregunta por pregunta: su respuesta, los puntos y el cambio respecto al anterior del mismo tipo
+    const orden = F.cuestionarios.slice().sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+    $('#cuest').innerHTML = orden.length ? orden.map((c, k) => [c, k]).reverse().map(([c, k]) => {
+      const prev = orden.slice(0, k).filter(x => x.tipo === c.tipo).pop();
+      const C = D.cuestionarios?.[c.tipo], det = C && Array.isArray(c.respuestas) && c.respuestas.length ? detalleCuestionario(C, c.respuestas, prev?.respuestas) : '';
+      const dif = prev ? c.puntuacion - prev.puntuacion : null;
+      const cab = `<span class="d">${dfmt(c.fecha)}</span><div><b>${esc(c.tipo)}</b><p class="mute">Semana ${c.semana}${dif != null ? ` · <span class="${dif >= 0 ? 'lvl-ok' : 'lvl-high'}">${dif >= 0 ? '+' : ''}${dif} vs semana ${prev.semana}</span>` : ''}</p></div><span class="v">${c.puntuacion}${C ? `<small class="mute">/${C.max}</small>` : ''}</span>`;
+      return det ? `<details class="cq"><summary class="log-item">${cab}</summary>${det}</details>` : `<div class="log-item">${cab}</div>`;
+    }).join('') : '<p class="mute">Aún no ha hecho ningún cuestionario.</p>';
+  }
+
+  /** Respuestas de un cuestionario, pregunta por pregunta (texto de la respuesta y puntos), con la del anterior al lado. */
+  function detalleCuestionario(C, R, P) {
+    const resp = (it, r) => {
+      if (r == null || r === '') return { t: 'Sin responder', p: null };
+      if (it.tipo === 'escala') return { t: `${r} de 10`, p: Number(r) };
+      if (it.tipo === 'opciones') { const o = it.opciones[r]; return o ? { t: o[0], p: o[1] } : { t: '—', p: null }; }
+      if (it.tipo === 'rama') { const b = it.ramas.find(x => x.id === r.rama); return b ? { t: `${b.id} · ${(it.tiempos || [])[r.i] ?? ''}`, p: r.i != null ? b.puntos[r.i] : null } : { t: '—', p: null }; }
+      return { t: String(r), p: null };
+    };
+    return `<ol class="cq-lista">${C.items.map((it, i) => {
+      const a = resp(it, R[i]), b = P ? resp(it, P[i]) : null, d = b && a.p != null && b.p != null ? a.p - b.p : null;
+      return `<li><p>${esc(it.q)}</p><p class="cq-r"><b>${esc(a.t)}</b>${a.p != null && it.tipo !== 'escala' ? ` <span class="mute">· ${a.p} pts</span>` : ''}${d ? ` <span class="${d > 0 ? 'lvl-ok' : 'lvl-high'}">${d > 0 ? '+' : ''}${d}</span>` : ''}${b ? `<span class="mute cq-ant">antes: ${esc(b.t)}</span>` : ''}</p></li>`;
+    }).join('')}</ol>`;
   }
 
   /* ---------- Alta ---------- */
@@ -871,5 +893,6 @@ Esta clave solo sirve para apuntar el Setter: no la uses para nada más ni la co
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('../sw.js').catch(() => {});
 
   $('#tema-btn').addEventListener('click', () => window.RCDTema.cambiar());
+  window.RCDUI.vigilarVersion('../sw.js');
   api.conToken() ? arrancar() : mostrarAcceso();
 })();

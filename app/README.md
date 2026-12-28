@@ -361,3 +361,10 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - `semanaEncuesta_()`: dentro de la ventana, la encuesta va de la semana anterior si la semana en curso se publicó después
   de abrirse la ventana o si la de la semana anterior ya se rellenó en esta ventana. Se usa en `yo` (`encuestaSemana`),
   `guardarEncuesta` y los recordatorios. La app del paciente rotula la encuesta con esa semana.
+
+## Respuestas de los cuestionarios y aviso de versión nueva (motor 1.26.0, 28/12/2026)
+
+- Panel › Registros › Cuestionarios: cada cuestionario se abre y muestra pregunta por pregunta la respuesta, los puntos
+  y la diferencia con el anterior del mismo tipo (`ficha.cuestionarios[].respuestas`). La cabecera lleva «+N vs semana X».
+- `RCDUI.vigilarVersion()`: si la web se actualiza con el panel o la app abiertos, al volver a la pestaña (o cada 30 min)
+  sale «Hay una versión nueva de la app · Actualizar». Evita usar el panel con el código de hace días.

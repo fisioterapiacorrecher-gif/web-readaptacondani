@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.25.0';
+const VERSION = '1.26.0';
 const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
@@ -431,7 +431,7 @@ const ACC = {
       paciente: publicoPaciente_(p), semana,
       prescripcion: buscar_('Prescripcion', x => x.pacienteId === p.id).sort(porDiaOrden_).map(limpiarPresc_),
       encuestas: buscar_('Encuestas', e => e.pacienteId === p.id).map(e => ({ semana: Number(e.semana), fecha: fecha_(e.fecha), respuestas: parse_(e.respuestas, {}) })),
-      cuestionarios: buscar_('Cuestionarios', c => c.pacienteId === p.id).map(c => ({ tipo: c.tipo, semana: Number(c.semana), fecha: fecha_(c.fecha), puntuacion: num_(c.puntuacion) })),
+      cuestionarios: buscar_('Cuestionarios', c => c.pacienteId === p.id).map(c => ({ tipo: c.tipo, semana: Number(c.semana), fecha: fecha_(c.fecha), puntuacion: num_(c.puntuacion), respuestas: parse_(c.respuestas, []) })),
       sesiones: buscar_('Sesiones', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), dia: Number(s.dia), fecha: fecha_(s.fecha), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), dificultad: num_(s.dificultad), comentario: s.comentario, sinHacer: listaSinHacer_(s) })),
       ejercicios: buscar_('Ejercicios', s => s.pacienteId === p.id).map(x => ({ semana: Number(x.semana), prescripcionId: x.prescripcionId, dolor: num_(x.dolor), distancia: num_(x.distancia), velMax: num_(x.velMax), fecha: fecha_(x.fecha) })),
       series: buscar_('Series', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), prescripcionId: s.prescripcionId, serie: Number(s.serie), valor: num_(s.valor), kg: num_(s.kg), hecha: esSi_(s.hecha) })),
