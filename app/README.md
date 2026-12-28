@@ -345,3 +345,11 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - Avisos (en Plantillas, en «Por revisar» y por email solo los nuevos): cuestionarios que la app no tiene (EVA, rigidez y
   pre-sesión ya los cubre la app), pruebas que no mide, ejercicios sin vídeo en la Biblioteca, semanas vacías,
   tratamientos sin fases y valoraciones sin tratamiento.
+
+## Guardar una sesión sin terminar (motor 1.24.0, 28/12/2026)
+
+- En Hoy, la tarjeta de terminar está siempre (botón «Guardar sesión»), aunque falten ejercicios, y avisa de cuántos faltan.
+- Si al guardar falta alguno, sale el aviso «Te falta este ejercicio» con la lista: «Terminar la sesión» (cierra y marca
+  el primero que falta) o «Marcar como no hecho y guardar». Los no hechos salen en la lista como «no hecho».
+- Columna nueva `Sesiones.sinHacer` (nombres separados por « · »; solo ejercicios de ese día de su semana). El panel lo
+  muestra en la Revisión semanal («N sin hacer») y en Registros.

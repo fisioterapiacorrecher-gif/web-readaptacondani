@@ -210,7 +210,7 @@
     $('#ex-h2').hidden = false;
     if (dia == null && Y.prescripcion.length) return pintarDescanso();
     const lista = delDia();
-    const sesionHecha = Y.sesiones.some(s => s.dia === dia);
+    const ses = Y.sesiones.find(s => s.dia === dia), sesionHecha = !!ses, sinHacer = ses?.sinHacer || [];
     $('#hoy-eyebrow').textContent = Y.prescripcion.length ? `Semana ${Y.semana} de ${Y.paciente.semanas} · Día ${dia} · ${nombreSesion(dia)}` : `Semana ${Y.semana} de ${Y.paciente.semanas}`;
     if (!Y.prescripcion.length) {
       $('#sesion-card').hidden = true; $('#before-card').hidden = true; $('#finish-card').hidden = true;
@@ -219,26 +219,30 @@
     }
     $('#sesion-card').hidden = false;
     const tipos = new Set(lista.map(e => e.tipo));
-    $('#sesion-eyebrow').textContent = sesionHecha ? `Día ${dia} · completado` : fechaSesion(dia) === Y.hoy ? `Hoy · Día ${dia}` : `Día ${dia} · ${nombreSesion(dia)}`;
+    $('#sesion-eyebrow').textContent = sesionHecha ? `Día ${dia} · ${sinHacer.length ? 'guardado' : 'completado'}` : fechaSesion(dia) === Y.hoy ? `Hoy · Día ${dia}` : `Día ${dia} · ${nombreSesion(dia)}`;
     $('#sesion-title').textContent = tipos.size > 1 ? 'Fuerza + cardio' : tipos.has('cardio') ? 'Cardio' : 'Fuerza';
     $('#sesion-min').textContent = '';
     $('#ex-list').innerHTML = '';
     lista.forEach((e, i) => {
-      const ok = hecho(e.id);
+      const ok = hecho(e.id), salto = !ok && sesionHecha && sinHacer.includes(e.ejercicio);
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'ex' + (ok ? ' done' : '') + (e.tipo === 'cardio' ? ' cardio' : '');
+      b.type = 'button'; b.className = 'ex' + (ok ? ' done' : '') + (salto ? ' salto' : '') + (e.tipo === 'cardio' ? ' cardio' : '');
       b.innerHTML = `<span class="ix">${ok ? '<svg width="18" height="18"><use href="#i-check"></use></svg>' : i + 1}</span>
-        <span><span class="tag">${e.tipo === 'cardio' ? 'Cardio' : 'Fuerza'}</span><span class="name">${esc(e.ejercicio)}</span><br><span class="dose">${esc(dosis(e))}</span></span>
+        <span><span class="tag">${e.tipo === 'cardio' ? 'Cardio' : 'Fuerza'}${salto ? ' · no hecho' : ''}</span><span class="name">${esc(e.ejercicio)}</span><br><span class="dose">${esc(dosis(e))}</span></span>
         <span class="state" aria-hidden="true">${ok ? '<svg width="14" height="14"><use href="#i-check"></use></svg>' : ''}</span>`;
-      b.setAttribute('aria-label', `${e.ejercicio}, ${dosis(e)}${ok ? ', hecho' : ''}`);
+      b.setAttribute('aria-label', `${e.ejercicio}, ${dosis(e)}${ok ? ', hecho' : salto ? ', no hecho' : ''}`);
       b.addEventListener('click', () => abrirHoja(e, i, lista.length));
       $('#ex-list').appendChild(b);
     });
     const n = lista.filter(e => hecho(e.id)).length;
     $('#progress-bar').style.transform = `scaleX(${lista.length ? n / lista.length : 0})`;
-    $('#progress-text').textContent = sesionHecha ? '¡Sesión completada!' : `${n} de ${lista.length} ejercicios`;
+    $('#progress-text').textContent = sesionHecha ? (sinHacer.length ? `Sesión guardada · ${sinHacer.length} sin hacer` : '¡Sesión completada!') : `${n} de ${lista.length} ejercicios`;
     $('#before-card').hidden = sesionHecha;
-    $('#finish-card').hidden = sesionHecha || n < lista.length;
+    // Se puede guardar la sesión aunque falte algún ejercicio: al guardar se pregunta qué hacer con los que faltan
+    $('#finish-card').hidden = sesionHecha;
+    const faltan = lista.length - n;
+    $('#finish-falta').hidden = !faltan;
+    $('#finish-falta').textContent = faltan ? `Te ${faltan === 1 ? 'falta 1 ejercicio' : `faltan ${faltan} ejercicios`}. Si no los vas a hacer, puedes guardar igual la sesión.` : '';
   }
 
   /* ---------- Hoja de ejercicio ---------- */
@@ -314,17 +318,34 @@
     } catch (x) { toast(x.message); } finally { btn.disabled = false; }
   });
 
-  $('#finish-btn').addEventListener('click', async () => {
+  /* Guardar la sesión. Si falta algún ejercicio, se pregunta: marcarlo como no hecho y guardar, o terminar la sesión. */
+  const dlg = $('#falta-dlg');
+  $('#finish-btn').addEventListener('click', () => {
+    const faltan = delDia().filter(e => !hecho(e.id));
+    if (!faltan.length) return guardarSesion([]);
+    $('#falta-title').textContent = faltan.length === 1 ? 'Te falta este ejercicio' : `Te faltan ${faltan.length} ejercicios`;
+    $('#falta-lista').innerHTML = faltan.map(e => `<li><b>${esc(e.ejercicio)}</b><span>${esc(dosis(e))}</span></li>`).join('');
+    dlg.showModal(); $('#falta-terminar').focus();
+  });
+  $('#falta-terminar').addEventListener('click', () => {
+    dlg.close();
+    const primero = delDia().findIndex(e => !hecho(e.id));
+    const b = $$('#ex-list .ex')[primero];
+    if (b) { b.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); b.classList.add('pendiente'); setTimeout(() => b.classList.remove('pendiente'), 1600); }
+  });
+  $('#falta-guardar').addEventListener('click', () => { dlg.close(); guardarSesion(delDia().filter(e => !hecho(e.id))); });
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });   // tocar fuera cierra
+  async function guardarSesion(faltan) {
     const btn = $('#finish-btn'); btn.disabled = true;
     try {
-      await api('guardarSesion', { dia, dolorAntes: escalas.before ?? '', dolorDespues: escalas.session, dificultad: escalas.dificultad ?? '', minutos: $('#session-min').value, comentario: $('#session-note').value });
-      Y.sesiones.push({ dia, dolorAntes: escalas.before, dolorDespues: escalas.session, dificultad: escalas.dificultad, fecha: Y.hoy });
+      await api('guardarSesion', { dia, dolorAntes: escalas.before ?? '', dolorDespues: escalas.session, dificultad: escalas.dificultad ?? '', minutos: $('#session-min').value, comentario: $('#session-note').value, sinHacer: faltan.map(e => e.id) });
+      Y.sesiones.push({ dia, dolorAntes: escalas.before, dolorDespues: escalas.session, dificultad: escalas.dificultad, fecha: Y.hoy, sinHacer: faltan.map(e => e.ejercicio) });
       limpiarEscala('before'); limpiarEscala('session'); limpiarEscala('dificultad'); $('#session-min').value = ''; $('#session-note').value = ''; $('#session-warn').classList.remove('show');
       const dias = [...new Set(Y.prescripcion.map(x => x.dia))].sort((a, b) => a - b);
       pintarDias(dias, new Set(Y.sesiones.map(s => s.dia))); pintarHoy();
-      toast('Sesión guardada · ¡buen trabajo!');
+      toast(faltan.length ? `Sesión guardada · ${faltan.length} sin hacer` : 'Sesión guardada · ¡buen trabajo!');
     } catch (x) { toast(x.message); btn.disabled = false; }
-  });
+  }
 
   /* ---------- Dolor ---------- */
   function lunes(fechaISO) { const d = new Date(fechaISO + 'T12:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }

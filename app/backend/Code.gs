@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.23.0';
+const VERSION = '1.24.0';
 const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
@@ -30,7 +30,7 @@ const TABLAS = {
   Prescripcion: ['id', 'pacienteId', 'semana', 'dia', 'orden', 'tipo', 'ejercicio', 'series', 'valor', 'unidad', 'kg', 'tempo', 'descanso', 'indicacion', 'video', 'publicada', 'creado', 'cardio'],   // cardio: JSON {modo: series|tirada, series:[{r1,r2}], ritmo, objetivo}
   Series: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'prescripcionId', 'serie', 'valor', 'kg', 'hecha'],
   Ejercicios: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'prescripcionId', 'dolor', 'distancia', 'tiempo', 'velMax'],
-  Sesiones: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'dolorAntes', 'dolorDespues', 'minutos', 'comentario', 'dificultad'],   // dificultad 0 (nada) – 10 (muy complicado)
+  Sesiones: ['id', 'pacienteId', 'fecha', 'semana', 'dia', 'dolorAntes', 'dolorDespues', 'minutos', 'comentario', 'dificultad', 'sinHacer'],   // dificultad 0 (nada) – 10 (muy complicado); sinHacer: ejercicios que dejó sin hacer (nombres)
   Dolor: ['id', 'pacienteId', 'fecha', 'dolor', 'nota'],
   Encuestas: ['id', 'pacienteId', 'semana', 'fecha', 'respuestas'],
   Cuestionarios: ['id', 'pacienteId', 'tipo', 'fecha', 'semana', 'puntuacion', 'respuestas'],
@@ -273,7 +273,7 @@ const ACC = {
       finanzas: finanzasPaciente_(p.id),
       series: series.map(s => ({ prescripcionId: s.prescripcionId, serie: Number(s.serie), valor: num_(s.valor), kg: num_(s.kg), hecha: esSi_(s.hecha), fecha: fecha_(s.fecha) })),
       ejercicios: ejercicios.map(x => ({ prescripcionId: x.prescripcionId, dolor: num_(x.dolor), distancia: num_(x.distancia), tiempo: num_(x.tiempo), velMax: num_(x.velMax), fecha: fecha_(x.fecha) })),
-      sesiones: sesiones.map(s => ({ dia: Number(s.dia), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), dificultad: num_(s.dificultad), fecha: fecha_(s.fecha) })),
+      sesiones: sesiones.map(s => ({ dia: Number(s.dia), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), dificultad: num_(s.dificultad), fecha: fecha_(s.fecha), sinHacer: listaSinHacer_(s) })),
       dolor: dolor.map(d => ({ fecha: fecha_(d.fecha), dolor: num_(d.dolor) })),
       mensaje: mensaje ? mensaje.texto : '',
       encuestaHecha: !!encuesta,
@@ -308,8 +308,11 @@ const ACC = {
   },
 
   guardarSesion(req, q) {
-    const p = paciente_(q.pacienteId);
-    anadir_('Sesiones', { id: id_(), pacienteId: p.id, fecha: new Date().toISOString(), semana: semanaDe_(p), dia: Number(req.dia) || 1, dolorAntes: dolor_(req.dolorAntes, true), dolorDespues: dolor_(req.dolorDespues), minutos: num_(req.minutos), comentario: texto_(req.comentario, 1000), dificultad: dolor_(req.dificultad, true) });
+    const p = paciente_(q.pacienteId), semana = semanaDe_(p), dia = Number(req.dia) || 1;
+    // Sesión guardada sin terminar: los ejercicios que marca como no hechos (solo los de ese día de su semana)
+    const ids = Array.isArray(req.sinHacer) ? req.sinHacer.map(String) : [];
+    const sinHacer = ids.length ? buscar_('Prescripcion', x => x.pacienteId === p.id && Number(x.semana) === semana && Number(x.dia) === dia && ids.indexOf(String(x.id)) >= 0).sort(porDiaOrden_).map(x => texto_(x.ejercicio, 120)) : [];
+    anadir_('Sesiones', { id: id_(), pacienteId: p.id, fecha: new Date().toISOString(), semana, dia, dolorAntes: dolor_(req.dolorAntes, true), dolorDespues: dolor_(req.dolorDespues), minutos: num_(req.minutos), comentario: texto_(req.comentario, 1000), dificultad: dolor_(req.dificultad, true), sinHacer: sinHacer.join(' · ') });
     return {};
   },
 
@@ -427,7 +430,7 @@ const ACC = {
       prescripcion: buscar_('Prescripcion', x => x.pacienteId === p.id).sort(porDiaOrden_).map(limpiarPresc_),
       encuestas: buscar_('Encuestas', e => e.pacienteId === p.id).map(e => ({ semana: Number(e.semana), fecha: fecha_(e.fecha), respuestas: parse_(e.respuestas, {}) })),
       cuestionarios: buscar_('Cuestionarios', c => c.pacienteId === p.id).map(c => ({ tipo: c.tipo, semana: Number(c.semana), fecha: fecha_(c.fecha), puntuacion: num_(c.puntuacion) })),
-      sesiones: buscar_('Sesiones', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), dia: Number(s.dia), fecha: fecha_(s.fecha), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), dificultad: num_(s.dificultad), comentario: s.comentario })),
+      sesiones: buscar_('Sesiones', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), dia: Number(s.dia), fecha: fecha_(s.fecha), dolorAntes: num_(s.dolorAntes), dolorDespues: num_(s.dolorDespues), minutos: num_(s.minutos), dificultad: num_(s.dificultad), comentario: s.comentario, sinHacer: listaSinHacer_(s) })),
       ejercicios: buscar_('Ejercicios', s => s.pacienteId === p.id).map(x => ({ semana: Number(x.semana), prescripcionId: x.prescripcionId, dolor: num_(x.dolor), distancia: num_(x.distancia), velMax: num_(x.velMax), fecha: fecha_(x.fecha) })),
       series: buscar_('Series', s => s.pacienteId === p.id).map(s => ({ semana: Number(s.semana), prescripcionId: s.prescripcionId, serie: Number(s.serie), valor: num_(s.valor), kg: num_(s.kg), hecha: esSi_(s.hecha) })),
       dolor: buscar_('Dolor', d => d.pacienteId === p.id).map(d => ({ fecha: fecha_(d.fecha), dolor: num_(d.dolor), nota: d.nota })),
@@ -1662,6 +1665,8 @@ function publicoObjetivo_(o, mes) {
   const meta = num_(o.meta), valor = o.tipo === 'manual' ? null : valorObjetivo_(o.tipo, mes);
   return { id: o.id, mes: o.mes, tipo: o.tipo, texto: o.texto, meta, valor, hecho: o.tipo === 'manual' ? esSi_(o.hecho) : valor >= meta };
 }
+/** Ejercicios que dejó sin hacer en una sesión (columna sinHacer, nombres separados por « · »). */
+function listaSinHacer_(s) { return String(s.sinHacer || '').split(' · ').map(x => x.trim()).filter(Boolean); }
 function nombreComparable_(s) {
   return String(s || '').replace(/\.[a-z0-9]{2,4}$/i, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }

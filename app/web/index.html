@@ -86,7 +86,8 @@
       <input id="session-min" type="number" inputmode="numeric" min="0" placeholder="45">
       <label for="session-note">¿Algo que comentarme sobre la sesión de hoy?</label>
       <textarea id="session-note" placeholder="Ej.: en la búlgara noté tirantez en el gemelo"></textarea>
-      <button class="btn btn-primary btn-block" type="button" id="finish-btn" disabled>Terminar sesión</button>
+      <button class="btn btn-primary btn-block" type="button" id="finish-btn" disabled>Guardar sesión</button>
+      <p class="mute finish-falta" id="finish-falta" hidden></p>
     </div>
   </section>
 
@@ -200,6 +201,17 @@
 </div>
 
 <div class="scrim" id="scrim"></div>
+<dialog class="falta-dlg" id="falta-dlg" aria-labelledby="falta-title">
+  <p class="eyebrow">Antes de guardar</p>
+  <h3 id="falta-title">Te falta por hacer</h3>
+  <ul id="falta-lista"></ul>
+  <p class="soft">¿Lo marcamos como no hecho y guardas la sesión, o terminas los ejercicios?</p>
+  <div class="falta-acts">
+    <button class="btn btn-primary btn-block" type="button" id="falta-terminar">Terminar la sesión</button>
+    <button class="btn btn-ghost btn-block" type="button" id="falta-guardar">Marcar como no hecho y guardar</button>
+  </div>
+</dialog>
+
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head">

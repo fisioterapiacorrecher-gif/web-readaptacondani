@@ -378,3 +378,21 @@ button.dia-s.descanso { cursor: pointer; }
 .prueba-pide .mute { font-size: 13px; }
 .prueba-res { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .prueba-res input { min-width: 0; }
+
+/* Sesión guardada sin terminar */
+.finish-falta { font-size: 13px; text-align: center; margin-top: -4px; }
+.ex.salto { opacity: .62; }
+.ex.salto .ix { background: transparent; border: 1.5px dashed var(--border); }
+.ex.salto .tag { color: var(--coral); }
+.ex.pendiente { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,52,52,.25); }
+.falta-dlg { width: min(400px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: 20px; padding: 20px; background: #0d0d0d; color: var(--text);
+  display: grid; gap: 12px; }
+.falta-dlg:not([open]) { display: none; }
+.falta-dlg::backdrop { background: rgba(0,0,0,.6); }
+.falta-dlg h3 { font-size: 20px; text-transform: uppercase; }
+.falta-dlg ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.falta-dlg li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+.falta-dlg li span { font-family: var(--font-accent); font-size: 13px; color: var(--text-soft); }
+.falta-acts { display: grid; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) { .falta-dlg[open] { animation: falta-in .2s var(--ease); } }
+@keyframes falta-in { from { opacity: 0; transform: scale(.96); } }
