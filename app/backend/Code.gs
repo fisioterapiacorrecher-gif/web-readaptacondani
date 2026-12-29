@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.27.0';
+const VERSION = '1.28.0';
 const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
@@ -138,7 +138,7 @@ function doPost(e) {
 
 const ACCIONES_PUBLICAS = { pedirCodigo: 1, verificarCodigo: 1, invitacion: 1, entrarConEnlace: 1, setterAutomatico: 1 };
 const ACCIONES_PACIENTE = { codigoApp: 1, iniciarSubida: 1, subirTrozo: 1, videoSubido: 1, verVideo: 1, imagenVideo: 1, videoVisto: 1, yo: 1, guardarEjercicio: 1, guardarSesion: 1, guardarDolor: 1, guardarEncuesta: 1, guardarCuestionario: 1, resultadoAlta: 1, progreso: 1, salir: 1, guardarAviso: 1, quitarAviso: 1, guardarPresesion: 1 };
-const ACCIONES_ADMIN = { cuestionarioVisto: 1, pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, actualizarPlantillas: 1, pedirPruebaAlta: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, importarLlamadas: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
+const ACCIONES_ADMIN = { cuestionarioVisto: 1, pedirVideos: 1, videos: 1, accesoVideo: 1, guardarAnalisis: 1, borrarVideo: 1, imagenVideo: 1, darBaja: 1, ventas: 1, actualizarPlantillas: 1, pedirPruebaAlta: 1, guardarSetter: 1, guardarCampana: 1, borrarCampana: 1, claveSetter: 1, guardarLlamada: 1, borrarLlamada: 1, gestion: 1, guardarTarea: 1, borrarTarea: 1, guardarObjetivo: 1, borrarObjetivo: 1, bandeja: 1, pacientes: 1, ficha: 1, crearPaciente: 1, editarPaciente: 1, publicarSemana: 1, guardarAlta: 1, darAlta: 1, guardarBiblioteca: 1, config: 1, guardarConfig: 1, salir: 1, guardarHistoria: 1, codigoManual: 1, enlaceAcceso: 1, guardarFinanzasPaciente: 1, finanzas: 1, guardarMovimiento: 1, borrarMovimiento: 1, sincronizarVideos: 1 };
 
 function enrutar_(req) {
   const a = req.action;
@@ -718,6 +718,7 @@ const ACC = {
 
   /* ---------- Ventas: Setter (mensajes de cada día) y Closer (llamadas) ---------- */
   ventas() {
+    importarLlamadasNotion_();
     const volver = {};
     buscar_('Tareas', t => t.llamadaId && !esSi_(t.hecha)).forEach(t => volver[t.llamadaId] = t.fecha ? fecha_(t.fecha) : '');
     return {
@@ -785,39 +786,6 @@ const ACC = {
     ACC.guardarSetter({ dia: Object.assign({}, req.dia, { fecha: f }) });
     registrar_('ventas', 'Setter apuntado por la rutina de Claude: ' + f);
     return { guardado: f };
-  },
-
-  /* Traspaso de las llamadas de Notion: lee una hoja de Google (columnas en el orden de la tabla Llamadas, desde la fila 2)
-     y añade las que no estén ya (mismo id, o mismo nombre y fecha). La hoja tiene que estar compartida con esta cuenta. */
-  importarLlamadas(req) {
-    const m = String(req.url || '').match(/\/d\/([\w-]{20,})/) || String(req.url || '').match(/^([\w-]{20,})$/);
-    if (!m) throw publico_('Pega el enlace de la hoja de Google con tus llamadas.');
-    if (m[1] === hoja_().getId()) throw publico_('Ese es el enlace de «RCD App · Datos». Pega el de la hoja «RCD · Llamadas de Notion».');
-    let hoja;
-    try { hoja = SpreadsheetApp.openById(m[1]).getSheets()[0]; }
-    catch (e) { throw publico_('No puedo abrir esa hoja. Compártela con ' + (leerConfig_().ADMIN_EMAIL || 'info@rcdclinic.com') + ' (Lector) y vuelve a probar.'); }
-    const cols = TABLAS.Llamadas, n = hoja.getLastRow() - 1;
-    const filas = n > 0 ? hoja.getRange(2, 1, n, cols.length).getValues() : [];
-    const clave = l => nombreComparable_(l.nombre) + '|' + fechaTexto_(l.fecha);
-    let nuevas = 0, repetidas = 0;
-    conBloqueo_(() => {
-      const ya = buscar_('Llamadas', () => true), ids = {}, claves = {};
-      ya.forEach(l => { ids[l.id] = 1; claves[clave(l)] = 1; });
-      filas.forEach(v => {
-        const o = {}; cols.forEach((c, i) => o[c] = v[i] instanceof Date ? fecha_(v[i]) : v[i]);
-        if (!texto_(o.nombre, 120)) return;
-        if ((o.id && ids[o.id]) || claves[clave(o)]) { repetidas++; return; }
-        const fila = {
-          id: texto_(o.id, 40) || id_(), nombre: texto_(o.nombre, 120), telefono: texto_(o.telefono, 30).replace(/[^\d+]/g, ''),
-          fecha: fechaTexto_(o.fecha) || fecha_(new Date()), canal: canalLibre_(o.canal), origen: opcion_(o.origen, ['bienvenida', 'inbound']),
-          lesion: texto_(o.lesion, 80), encaja: opcion_(o.encaja, ['si', 'no']), resultado: opcion_(o.resultado, ['espera', 'compro', 'no']) || 'espera',
-          objeciones: texto_(o.objeciones, 1500), notas: texto_(o.notas, 1500), pacienteId: '', creado: new Date().toISOString(),
-        };
-        anadir_('Llamadas', fila); ids[fila.id] = 1; claves[clave(fila)] = 1; nuevas++;
-      });
-    });
-    registrar_('ventas', `Importadas ${nuevas} llamadas (${repetidas} ya estaban)`);
-    return Object.assign(ACC.ventas(), { importadas: nuevas, repetidas });
   },
 
   guardarLlamada(req) {
@@ -1649,6 +1617,46 @@ const MOTIVOS_BAJA = ['Precio', 'Falta de tiempo', 'Mejoró y lo deja', 'Otra le
 const CAMPOS_SETTER = ['bienvenidas', 'contestadas', 'inboundsInstagram', 'inboundsWhatsapp', 'followUps'];
 const TIPOS_OBJETIVO = { llamadas: 'Llamadas de venta', clientes: 'Clientes nuevos', ingresos: 'Ingresos (€)', bienvenidas: 'Bienvenidas dadas', inbounds: 'Inbounds', manual: '' };
 /** Canal de captación: uno de la lista o, si es «Otro», lo que Dani escriba (p. ej. «Google»). */
+/* Traspaso único de las llamadas de Notion: si hay una hoja «RCD · Llamadas de Notion» compartida con esta cuenta
+   (columnas en el orden de la tabla Llamadas, desde la fila 2), al abrir Ventas se añaden las que no estén ya
+   (mismo id, o mismo nombre y fecha) y no se vuelve a leer. Dani no tiene que hacer nada. */
+const HOJA_LLAMADAS_NOTION = 'RCD · Llamadas de Notion';
+function importarLlamadasNotion_() {
+  if (leerConfig_().LLAMADAS_NOTION_ID) return;
+  let it;
+  try { it = DriveApp.searchFiles(`title = '${HOJA_LLAMADAS_NOTION}' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false`); }
+  catch (e) { return; }
+  if (!it.hasNext()) return;
+  const archivo = it.next();
+  try {
+    const r = importarHojaLlamadas_(SpreadsheetApp.openById(archivo.getId()).getSheets()[0]);
+    guardarClave_('LLAMADAS_NOTION_ID', archivo.getId());
+    registrar_('ventas', `Llamadas de Notion: ${r.nuevas} añadidas (${r.repetidas} ya estaban)`);
+  } catch (e) { registrar_('ventas', 'No se pudieron traer las llamadas de Notion: ' + e); }
+}
+function importarHojaLlamadas_(hoja) {
+    const cols = TABLAS.Llamadas, n = hoja.getLastRow() - 1;
+    const filas = n > 0 ? hoja.getRange(2, 1, n, cols.length).getValues() : [];
+    const clave = l => nombreComparable_(l.nombre) + '|' + fechaTexto_(l.fecha);
+    let nuevas = 0, repetidas = 0;
+    conBloqueo_(() => {
+      const ya = buscar_('Llamadas', () => true), ids = {}, claves = {};
+      ya.forEach(l => { ids[l.id] = 1; claves[clave(l)] = 1; });
+      filas.forEach(v => {
+        const o = {}; cols.forEach((c, i) => o[c] = v[i] instanceof Date ? fecha_(v[i]) : v[i]);
+        if (!texto_(o.nombre, 120)) return;
+        if ((o.id && ids[o.id]) || claves[clave(o)]) { repetidas++; return; }
+        const fila = {
+          id: texto_(o.id, 40) || id_(), nombre: texto_(o.nombre, 120), telefono: texto_(o.telefono, 30).replace(/[^\d+]/g, ''),
+          fecha: fechaTexto_(o.fecha) || fecha_(new Date()), canal: canalLibre_(o.canal), origen: opcion_(o.origen, ['bienvenida', 'inbound']),
+          lesion: texto_(o.lesion, 80), encaja: opcion_(o.encaja, ['si', 'no']), resultado: opcion_(o.resultado, ['espera', 'compro', 'no']) || 'espera',
+          objeciones: texto_(o.objeciones, 1500), notas: texto_(o.notas, 1500), pacienteId: '', creado: new Date().toISOString(),
+        };
+        anadir_('Llamadas', fila); ids[fila.id] = 1; claves[clave(fila)] = 1; nuevas++;
+      });
+    });
+    return { nuevas, repetidas };
+}
 function canalLibre_(v) { return opcion_(v, CANALES) || texto_(v, 60); }
 function opcion_(v, lista) { const s = String(v || '').trim().toLowerCase(); return lista.indexOf(s) >= 0 ? s : ''; }
 function publicoSetter_(x) { const o = { fecha: fecha_(x.fecha), notas: x.notas || '' }; CAMPOS_SETTER.forEach(k => o[k] = Number(x[k]) || 0); return o; }

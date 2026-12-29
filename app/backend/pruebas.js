@@ -655,21 +655,24 @@ paso('la corrección de técnica le llega al paciente (y deja de avisar al verla
 }
 
 {
-  // Traspaso de llamadas de Notion desde una hoja compartida
-  const filas = [['id', 'nombre'], ['', 'Lola Notion', '+34 600 000 001', '2026-11-10', 'instagram', 'inbound', 'Aquiles', 'si', 'compro', 'precio', '', '', ''],
-    ['', 'Pepe Notion', '', new Date('2026-11-12T10:00:00Z'), 'Tiktok', 'bienvenida', '', '', 'no', '', 'nota', '', ''], ['', '', '', '', '', '', '', '', '', '', '', '', '']];
+  // Traspaso único de llamadas de Notion: la hoja compartida se lee sola al abrir Ventas
+  const filas = [['id', 'nombre'], ['notion-1', 'Lola Notion', '+34 600 000 001', '2026-11-10', 'instagram', 'inbound', 'Aquiles', 'si', 'compro', 'precio', '', '', ''],
+    ['', 'Pepe Notion', 600000002, new Date('2026-11-12T10:00:00Z'), 'Tiktok', 'bienvenida', '', '', 'no', '', 'nota', '', ''], ['', '', '', '', '', '', '', '', '', '', '', '', '']];
   const hojaFalsa = { getSheets: () => [{ getLastRow: () => filas.length, getRange: (r, c, n, k) => ({ getValues: () => filas.slice(r - 1, r - 1 + n).map(f => Array.from({ length: k }, (_, j) => f[j] ?? '')) }) }] };
   const abrir = ctx.SpreadsheetApp.openById;
-  ctx.SpreadsheetApp.openById = id => id === '1HojaDeNotionAbcdefghijklmnopqrstuv' ? hojaFalsa : abrir(id);
-  assert.ok(!api({ action: 'importarLlamadas', token: admin, url: 'hola' }).ok);
-  let r = ok(api({ action: 'importarLlamadas', token: admin, url: 'https://docs.google.com/spreadsheets/d/1HojaDeNotionAbcdefghijklmnopqrstuv/edit#gid=0' }));
-  assert.strictEqual(r.importadas, 2);
+  ctx.SpreadsheetApp.openById = id => id === 'hojaNotion' ? hojaFalsa : abrir(id);
+  let veces = 0;
+  ctx.DriveApp.searchFiles = q => { veces++; const hay = q.includes('RCD · Llamadas de Notion'); let dado = false; return { hasNext: () => hay && !dado, next: () => { dado = true; return { getId: () => 'hojaNotion' }; } }; };
+  assert.ok(!api({ action: 'importarLlamadas', token: admin, url: 'hojaNotion' }).ok);   // ya no existe la acción
+  let r = ok(api({ action: 'ventas', token: admin }));
   const lola = r.llamadas.find(l => l.nombre === 'Lola Notion'), pepe = r.llamadas.find(l => l.nombre === 'Pepe Notion');
-  assert.strictEqual(lola.resultado, 'compro'); assert.strictEqual(lola.telefono, '+34600000001'); assert.strictEqual(pepe.fecha, '2026-11-12'); assert.strictEqual(pepe.canal, 'Tiktok');
-  r = ok(api({ action: 'importarLlamadas', token: admin, url: '1HojaDeNotionAbcdefghijklmnopqrstuv' }));
-  assert.strictEqual(r.importadas, 0); assert.strictEqual(r.repetidas, 2);
-  ctx.SpreadsheetApp.openById = abrir;
-  paso('las llamadas de Notion se importan desde la hoja compartida, sin repetirse');
+  assert.ok(lola && pepe);
+  assert.strictEqual(lola.resultado, 'compro'); assert.strictEqual(lola.telefono, '+34600000001'); assert.strictEqual(pepe.fecha, '2026-11-12'); assert.strictEqual(pepe.canal, 'Tiktok'); assert.strictEqual(pepe.telefono, '600000002');
+  const n = r.llamadas.length;
+  r = ok(api({ action: 'ventas', token: admin }));
+  assert.strictEqual(r.llamadas.length, n); assert.strictEqual(veces, 1);   // solo se lee una vez
+  ctx.SpreadsheetApp.openById = abrir; delete ctx.DriveApp.searchFiles;
+  paso('las llamadas de Notion se traen solas una vez desde la hoja compartida, sin repetirse');
 }
 
 {

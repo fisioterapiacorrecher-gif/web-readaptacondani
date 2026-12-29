@@ -226,7 +226,7 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - **Objetivos**: Google Sheets convertía el mes «2026-12» en fecha y no salían. La columna `mes` se lee siempre como
   AAAA-MM. El simulador de pruebas imita esa conversión de Sheets.
 - **Traspaso de llamadas de Notion**: Ventas › Closer › «Traer mis llamadas de Notion». Se pega el enlace de la hoja
-  (compartida con info@rcdclinic.com) y el motor (`importarLlamadas`) añade las que falten, sin repetir.
+  (compartida con info@rcdclinic.com) y el motor la lee sola al abrir Ventas, una sola vez (`importarLlamadasNotion_`, guarda `LLAMADAS_NOTION_ID`). Sin botón de importar desde 1.28.0.
 - **Setter automático**: Ajustes › «Setter automático (Claude)» › «Generar clave». Da unas instrucciones para una
   tarea programada diaria en la app de Claude del ordenador de Dani (con Chrome, Instagram y WhatsApp Business abiertos).
   La tarea usa la acción pública `setterAutomatico` con esa clave: sin `dia` devuelve los días que faltan (máx. 7);
