@@ -6,11 +6,10 @@
 
   <!-- ===================== SEO PRINCIPAL =====================
        Keyword objetivo: "fisio online para runners"
-       IMPORTANTE: sustituye "https://rcdclinic.com/" por tu dominio real
-       (en canonical, Open Graph, Twitter y datos estructurados) al publicar. -->
+       IMPORTANTE: "https://rcdclinic.com/" es un dominio de EJEMPLO. Antes de publicar hay que
+       cambiarlo por el real en todas partes a la vez (ver "Antes de publicar" en README.md). -->
   <title>Fisio online para runners y corredores | RCD Clinic</title>
-  <meta name="description" content="Fisioterapeuta online para runners y corredores con tendinopatía. Recupera tu tendón y vuelve a correr con seguimiento diario e individualizado." />
-  <meta name="keywords" content="fisio online para runners, fisioterapeuta online corredores, tendinopatía del corredor, readaptación running, volver a correr sin dolor, running rehab" />
+  <meta name="description" content="Fisio online para runners y corredores con tendinopatía. Valoración, fuerza progresiva y vuelta a correr, con seguimiento diario. Primera llamada gratuita." />
   <meta name="author" content="RCD Clinic · Readapta con Dani" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#000000" />
@@ -22,7 +21,7 @@
   <meta property="og:locale" content="es_ES" />
   <meta property="og:site_name" content="RCD Clinic" />
   <meta property="og:title" content="Fisio online para runners y corredores | RCD Clinic" />
-  <meta property="og:description" content="Fisioterapeuta online especializado en runners con tendinopatías. Vuelve a correr sin dolor con seguimiento diario e individualizado." />
+  <meta property="og:description" content="Fisio online para runners y corredores con tendinopatía. Valoración, fuerza progresiva y vuelta a correr con seguimiento diario e individualizado." />
   <meta property="og:url" content="https://rcdclinic.com/" />
   <meta property="og:image" content="https://rcdclinic.com/img/compartir.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -32,43 +31,147 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Fisio online para runners y corredores | RCD Clinic" />
-  <meta name="twitter:description" content="Fisioterapeuta online especializado en runners con tendinopatías. Vuelve a correr sin dolor con seguimiento diario e individualizado." />
+  <meta name="twitter:description" content="Fisio online para runners y corredores con tendinopatía. Valoración, fuerza progresiva y vuelta a correr con seguimiento diario e individualizado." />
   <meta name="twitter:image" content="https://rcdclinic.com/img/compartir.jpg" />
 
   <!-- Tipografía web: Geist y Outfit (autoalojadas en /fonts) como sustitutas de Pragmatica y Stavok Groteske -->
   <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
 
-  <link rel="preload" href="img/hero.webp" as="image" type="image/webp" fetchpriority="high" />
+  <link rel="preload" href="img/corredor-fisio-online-runners.webp" imagesrcset="img/corredor-fisio-online-runners-720.webp 720w, img/corredor-fisio-online-runners.webp 1198w" imagesizes="(max-width: 1000px) 100vw, 1000px" as="image" type="image/webp" fetchpriority="high" />
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.png" type="image/png" sizes="96x96" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
   <link rel="stylesheet" href="styles.css" />
 
-  <!-- ============ Datos estructurados (Schema.org) para Google ============ -->
+  <!-- ============ Datos estructurados (Schema.org) para Google ============
+       Solo lo que se ve en la página. Si cambias una pregunta frecuente, cámbiala también aquí.
+       PENDIENTE: nombre completo, titulación y número de colegiado de Dani. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    "name": "RCD Clinic · Readapta con Dani",
-    "description": "Fisioterapia online para runners y corredores con tendinopatías: readaptación y vuelta a correr sin dolor con seguimiento diario e individualizado.",
-    "url": "https://rcdclinic.com/",
-    "image": "https://rcdclinic.com/img/compartir.jpg",
-    "telephone": "+34684780066",
-    "areaServed": { "@type": "Country", "name": "España" },
-    "availableLanguage": "es",
-    "sameAs": [
-      "https://instagram.com/readaptacondani",
-      "https://wa.me/34684780066"
-    ],
-    "founder": {
-      "@type": "Person",
-      "name": "Dani",
-      "jobTitle": "Fisioterapeuta especializado en corredores"
-    },
-    "knowsAbout": [
-      "Tendinopatías del corredor",
-      "Readaptación deportiva",
-      "Fisioterapia online para runners",
-      "Return to run"
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://rcdclinic.com/#organizacion",
+        "name": "RCD Clinic",
+        "alternateName": "Readapta con Dani",
+        "url": "https://rcdclinic.com/",
+        "image": "https://rcdclinic.com/img/compartir.jpg",
+        "telephone": "+34684780066",
+        "founder": {
+          "@id": "https://rcdclinic.com/#dani"
+        },
+        "sameAs": [
+          "https://instagram.com/readaptacondani"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          "telephone": "+34684780066",
+          "availableLanguage": "es"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://rcdclinic.com/#dani",
+        "name": "Dani",
+        "jobTitle": "Fisioterapeuta",
+        "worksFor": {
+          "@id": "https://rcdclinic.com/#organizacion"
+        },
+        "knowsAbout": [
+          "Tendinopatías del corredor",
+          "Readaptación deportiva",
+          "Vuelta a la carrera tras una lesión"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://rcdclinic.com/#web",
+        "url": "https://rcdclinic.com/",
+        "name": "RCD Clinic",
+        "inLanguage": "es",
+        "publisher": {
+          "@id": "https://rcdclinic.com/#organizacion"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://rcdclinic.com/#programa",
+        "name": "Programa ReadaptaConDani",
+        "serviceType": "Fisioterapia online para corredores con tendinopatía",
+        "description": "Fisio online para runners y corredores con tendinopatía. Valoración, fuerza progresiva y vuelta a correr con seguimiento diario e individualizado.",
+        "provider": {
+          "@id": "https://rcdclinic.com/#organizacion"
+        },
+        "areaServed": {
+          "@type": "Country",
+          "name": "España"
+        },
+        "audience": {
+          "@type": "Audience",
+          "audienceType": "Runners y corredores"
+        },
+        "url": "https://rcdclinic.com/#programa"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://rcdclinic.com/#preguntas",
+        "inLanguage": "es",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Funciona la fisio online para runners?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Para una tendinopatía, sí tiene sentido: lo que recupera el tendón es el ejercicio bien dosificado, y eso se puede pautar, corregir y ajustar a distancia. Si veo que necesitas una exploración en persona o una prueba, te lo digo en la primera llamada."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Tengo que dejar de correr?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No siempre. Depende de tu dolor y de cómo responde tu tendón al día siguiente. Si se puede seguir corriendo con menos carga, seguimos corriendo."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Me han dicho que es tendinitis. ¿Es lo mismo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Es el nombre de siempre. Hoy hablamos de tendinopatía, porque el problema suele ser cuánta carga tolera el tendón y no solo una inflamación. Por eso calmarlo ayuda un rato, pero no basta."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué diferencia hay entre un fisio y un readaptador?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "El fisioterapeuta es sanitario: valora la lesión y la trata. El readaptador te lleva con ejercicio desde la lesión hasta volver a entrenar. En el tendón de un corredor una cosa va detrás de la otra, y aquí las dos están en el mismo plan."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuánto se tarda?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Depende del tendón, del tiempo que lleves así y de tu objetivo. Un tendón necesita semanas o meses, no días. No te voy a prometer una fecha: avanzas cuando cumples los criterios de cada fase."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Te lo digo en la llamada, cuando sepa qué necesitas. La llamada es gratuita y no te compromete a nada."
+            }
+          }
+        ]
+      }
     ]
   }
   </script>
@@ -112,7 +215,7 @@
     <!-- ===================== PORTADA ===================== -->
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="pin hero__pin">
-        <div class="hero__photo"><img src="img/hero.webp" alt="Corredor entrenando en una calle vacía" width="1198" height="1676" fetchpriority="high" /></div>
+        <div class="hero__photo"><img src="img/corredor-fisio-online-runners.webp" srcset="img/corredor-fisio-online-runners-720.webp 720w, img/corredor-fisio-online-runners.webp 1198w" sizes="(max-width: 1000px) 100vw, 1000px" alt="Corredor entrenando en una calle vacía" width="1198" height="1676" fetchpriority="high" /></div>
         <div class="wrap hero__text">
           <h1 id="hero-title">
             <span class="line">Tu tendón</span>
@@ -120,7 +223,7 @@
             <span class="line"><span class="strike" id="reposo">reposo.</span></span>
             <span class="line hero__plan"><span>Necesita </span><span>un </span><span>plan.</span></span>
           </h1>
-          <p class="hero__lead">Fisioterapia online para corredores con tendinopatía. Seguimiento diario e individualizado, desde el primer dolor hasta tus kilómetros.</p>
+          <p class="hero__lead">Fisio online para runners con tendinopatía. Seguimiento diario e individualizado, desde el primer dolor hasta tus kilómetros.</p>
           <div class="hero__actions">
             <a href="#contacto" class="btn btn--coral">Llamada gratuita</a>
             <a href="#semaforo" class="btn btn--line">Prueba el semáforo</a>
@@ -187,22 +290,22 @@
           <li class="phase"><div class="phase__card">
             <span class="phase__num" aria-hidden="true">1</span>
             <div class="phase__text"><h3>Entender</h3><p>Valoro tu lesión, tu historial y tus kilómetros. Y te explico por qué duele, para que dejes de tenerle miedo.</p></div>
-            <div class="phase__photo"><img src="img/fase-entender.webp" alt="Piernas de un corredor, donde trabaja el tendón rotuliano" width="1300" height="1420" loading="lazy" /></div>
+            <div class="phase__photo"><img src="img/rodilla-corredor-tendon-rotuliano.webp" alt="Piernas de un corredor, donde trabaja el tendón rotuliano" width="1300" height="1420" loading="lazy" /></div>
           </div></li>
           <li class="phase"><div class="phase__card">
             <span class="phase__num" aria-hidden="true">2</span>
             <div class="phase__text"><h3>Calmar</h3><p>Ajustamos el entrenamiento sin perder tu base. También miramos cómo duermes, cómo comes y el estrés que llevas.</p></div>
-            <div class="phase__photo"><img src="img/fase-calmar.webp" alt="Corredora agachada en el césped" width="612" height="888" loading="lazy" /></div>
+            <div class="phase__photo"><img src="img/corredora-agachada-cesped.webp" alt="Corredora agachada en el césped" width="612" height="888" loading="lazy" /></div>
           </div></li>
           <li class="phase"><div class="phase__card">
             <span class="phase__num" aria-hidden="true">3</span>
             <div class="phase__text"><h3>Cargar</h3><p>Fuerza progresiva para que el tendón aguante lo que le pide la carrera.</p></div>
-            <div class="phase__photo"><img src="img/fase-cargar.webp" alt="Brazo de un deportista haciendo fuerza sobre la pista" width="612" height="888" loading="lazy" /></div>
+            <div class="phase__photo"><img src="img/deportista-fuerza-pista.webp" alt="Brazo de un deportista haciendo fuerza sobre la pista" width="612" height="888" loading="lazy" /></div>
           </div></li>
           <li class="phase"><div class="phase__card">
             <span class="phase__num" aria-hidden="true">4</span>
             <div class="phase__text"><h3>Correr</h3><p>Vuelta gradual, de los primeros minutos a tus kilómetros y tu objetivo.</p></div>
-            <div class="phase__photo"><img src="img/fase-correr.webp" alt="Corredor en movimiento" width="608" height="888" loading="lazy" /></div>
+            <div class="phase__photo"><img src="img/corredor-en-movimiento.webp" alt="Corredor en movimiento" width="608" height="888" loading="lazy" /></div>
           </div></li>
         </ol>
       </div>
@@ -216,54 +319,54 @@
       </div>
       <div class="app__scroll" id="appScroll"><div class="pin app__pin"><div class="wrap app__grid">
           <div class="app__tabs" role="tablist" aria-label="Qué hay en la app" aria-orientation="vertical">
-            <button class="feat" type="button" role="tab" id="tab-plan" aria-controls="screen-plan" aria-selected="true">
-              <span class="feat__body"><span class="feat__name">Tu plan entero</span><span class="feat__text">Las fases, semana a semana, y los criterios de alta. Sabes dónde estás y qué te falta.</span></span>
+            <button class="feat" type="button" role="tab" id="tab-plan" aria-controls="screen-plan" aria-selected="true" aria-labelledby="texto-plan">
+              <span class="feat__body" id="texto-plan"><span class="feat__name" id="nombre-plan">Tu plan entero</span><span class="feat__text">Las fases, semana a semana, y los criterios de alta. Sabes dónde estás y qué te falta.</span></span>
             </button>
-            <button class="feat" type="button" role="tab" id="tab-dolor" aria-controls="screen-dolor" aria-selected="false" tabindex="-1">
-              <span class="feat__body"><span class="feat__name">Si el dolor sube, lo veo</span><span class="feat__text">Rellenas tus cuestionarios y me llega al momento. No tienes que esperar ni escribirme para avisar.</span></span>
+            <button class="feat" type="button" role="tab" id="tab-dolor" aria-controls="screen-dolor" aria-selected="false" tabindex="-1" aria-labelledby="texto-dolor">
+              <span class="feat__body" id="texto-dolor"><span class="feat__name" id="nombre-dolor">Si el dolor sube, lo veo</span><span class="feat__text">Rellenas tus cuestionarios y me llega al momento. No tienes que esperar ni escribirme para avisar.</span></span>
             </button>
-            <button class="feat" type="button" role="tab" id="tab-video" aria-controls="screen-video" aria-selected="false" tabindex="-1">
-              <span class="feat__body"><span class="feat__name">Cada ejercicio, en vídeo</span><span class="feat__text">Con sus series y su carga. Le das al play y lo haces.</span></span>
+            <button class="feat" type="button" role="tab" id="tab-video" aria-controls="screen-video" aria-selected="false" tabindex="-1" aria-labelledby="texto-video">
+              <span class="feat__body" id="texto-video"><span class="feat__name" id="nombre-video">Cada ejercicio, en vídeo</span><span class="feat__text">Con sus series y su carga. Le das al play y lo haces.</span></span>
             </button>
-            <button class="feat" type="button" role="tab" id="tab-semana" aria-controls="screen-semana" aria-selected="false" tabindex="-1">
-              <span class="feat__body"><span class="feat__name">Tu semana, ordenada</span><span class="feat__text">Fuerza, carrera y descanso en un calendario. Nada de improvisar.</span></span>
+            <button class="feat" type="button" role="tab" id="tab-semana" aria-controls="screen-semana" aria-selected="false" tabindex="-1" aria-labelledby="texto-semana">
+              <span class="feat__body" id="texto-semana"><span class="feat__name" id="nombre-semana">Tu semana, ordenada</span><span class="feat__text">Fuerza, carrera y descanso en un calendario. Nada de improvisar.</span></span>
             </button>
-            <button class="feat" type="button" role="tab" id="tab-graficas" aria-controls="screen-graficas" aria-selected="false" tabindex="-1">
-              <span class="feat__body"><span class="feat__name">Tu evolución, en gráficas</span><span class="feat__text">El dolor y las cargas, dibujados. Cuando dudes de si avanzas, lo miras.</span></span>
+            <button class="feat" type="button" role="tab" id="tab-graficas" aria-controls="screen-graficas" aria-selected="false" tabindex="-1" aria-labelledby="texto-graficas">
+              <span class="feat__body" id="texto-graficas"><span class="feat__name" id="nombre-graficas">Tu evolución, en gráficas</span><span class="feat__text">El dolor y las cargas, dibujados. Cuando dudes de si avanzas, lo miras.</span></span>
             </button>
-            <button class="feat" type="button" role="tab" id="tab-chat" aria-controls="screen-chat" aria-selected="false" tabindex="-1">
-              <span class="feat__body"><span class="feat__name">Yo, al otro lado</span><span class="feat__text">Me escribes, me mandas un vídeo y te corrijo la técnica.</span></span>
+            <button class="feat" type="button" role="tab" id="tab-chat" aria-controls="screen-chat" aria-selected="false" tabindex="-1" aria-labelledby="texto-chat">
+              <span class="feat__body" id="texto-chat"><span class="feat__name" id="nombre-chat">Yo, al otro lado</span><span class="feat__text">Me escribes, me mandas un vídeo y te corrijo la técnica.</span></span>
             </button>
           </div>
           <div class="phone">
             <div class="phone__glass">
               <!-- CAPTURA PENDIENTE: img/app-plan.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-plan.jpg" alt="Tu plan entero"> -->
-              <div class="screen screen--plan" role="tabpanel" id="screen-plan" aria-labelledby="tab-plan">
+              <div class="screen screen--plan" role="tabpanel" id="screen-plan" aria-labelledby="nombre-plan">
                 <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
                 <p>Sabes qué toca hoy y qué viene después</p>
               </div>
               <!-- CAPTURA PENDIENTE: img/app-dolor.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-dolor.jpg" alt="Si el dolor sube, lo veo"> -->
-              <div class="screen screen--dolor" role="tabpanel" id="screen-dolor" aria-labelledby="tab-dolor" hidden>
+              <div class="screen screen--dolor" role="tabpanel" id="screen-dolor" aria-labelledby="nombre-dolor" hidden>
                 <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
                 <p>No espero a que me lo cuentes</p>
               </div>
               <!-- CAPTURA PENDIENTE: img/app-video.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-video.jpg" alt="Cada ejercicio, en vídeo"> -->
-              <div class="screen screen--video" role="tabpanel" id="screen-video" aria-labelledby="tab-video" hidden>
+              <div class="screen screen--video" role="tabpanel" id="screen-video" aria-labelledby="nombre-video" hidden>
                 <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
                 <p>Dale al play y a entrenar</p>
               </div>
               <!-- CAPTURA PENDIENTE: img/app-semana.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-semana.jpg" alt="Tu semana, ordenada"> -->
-              <div class="screen screen--semana" role="tabpanel" id="screen-semana" aria-labelledby="tab-semana" hidden>
+              <div class="screen screen--semana" role="tabpanel" id="screen-semana" aria-labelledby="nombre-semana" hidden>
                 <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
                 <p>Fuerza, carrera y descanso</p>
               </div>
               <!-- CAPTURA PENDIENTE: img/app-graficas.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-graficas.jpg" alt="Tu evolución, en gráficas"> -->
-              <div class="screen screen--graficas" role="tabpanel" id="screen-graficas" aria-labelledby="tab-graficas" hidden>
+              <div class="screen screen--graficas" role="tabpanel" id="screen-graficas" aria-labelledby="nombre-graficas" hidden>
                 <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
                 <p>Ves con tus ojos que avanzas</p>
               </div>
               <!-- CAPTURA PENDIENTE: img/app-chat.jpg (1080x2340). Al tenerla, mete aquí <img src="img/app-chat.jpg" alt="Yo, al otro lado"> -->
-              <div class="screen screen--chat" role="tabpanel" id="screen-chat" aria-labelledby="tab-chat" hidden>
+              <div class="screen screen--chat" role="tabpanel" id="screen-chat" aria-labelledby="nombre-chat" hidden>
                 <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#star"></use></svg>
                 <p>Hablas conmigo, no con un robot</p>
               </div>
@@ -281,13 +384,13 @@
             <p class="lead">Lo que haces y, sobre todo, cómo se siente. Es una semana de ejemplo: la tuya la montamos contigo.</p>
           </div>
           <ol class="days">
-            <li class="day"><p class="day__when">Lunes. Fuerza</p><h3 class="day__feel">Alivio</h3><p class="day__text">Abres la app y ya sabes qué toca. Se acabó buscar ejercicios en internet.</p></li>
-            <li class="day"><p class="day__when">Martes. Carrera</p><h3 class="day__feel">Respeto</h3><p class="day__text">Corres lo que marca tu plan, ni más ni menos. Al volver apuntas cómo ha respondido el tendón.</p></li>
-            <li class="day"><p class="day__when">Miércoles. Ajuste</p><h3 class="day__feel">Calma</h3><p class="day__text">Hoy molesta un poco más. Lo veo en la app y te cambio la sesión de mañana.</p></li>
-            <li class="day"><p class="day__when">Jueves. Fuerza</p><h3 class="day__feel">Confianza</h3><p class="day__text">Me mandas un vídeo del ejercicio y te corrijo la técnica.</p></li>
-            <li class="day"><p class="day__when">Viernes. Videollamada</p><h3 class="day__feel">Claridad</h3><p class="day__text">Repasamos la semana cara a cara y resolvemos lo que te ronda la cabeza.</p></li>
-            <li class="day"><p class="day__when">Sábado. Carrera</p><h3 class="day__feel">Libertad</h3><p class="day__text">Tu rato, tu ruta, tus zapatillas. A esto venías.</p></li>
-            <li class="day"><p class="day__when">Domingo. Descanso</p><h3 class="day__feel">Control</h3><p class="day__text">Miras tu gráfica y entiendes por qué el lunes subimos un poco la carga.</p></li>
+            <li class="day"><p class="day__when">Lunes. Fuerza</p><p class="day__feel">Alivio</p><p class="day__text">Abres la app y ya sabes qué toca. Se acabó buscar ejercicios en internet.</p></li>
+            <li class="day"><p class="day__when">Martes. Carrera</p><p class="day__feel">Respeto</p><p class="day__text">Corres lo que marca tu plan, ni más ni menos. Al volver apuntas cómo ha respondido el tendón.</p></li>
+            <li class="day"><p class="day__when">Miércoles. Ajuste</p><p class="day__feel">Calma</p><p class="day__text">Hoy molesta un poco más. Lo veo en la app y te cambio la sesión de mañana.</p></li>
+            <li class="day"><p class="day__when">Jueves. Fuerza</p><p class="day__feel">Confianza</p><p class="day__text">Me mandas un vídeo del ejercicio y te corrijo la técnica.</p></li>
+            <li class="day"><p class="day__when">Viernes. Videollamada</p><p class="day__feel">Claridad</p><p class="day__text">Repasamos la semana cara a cara y resolvemos lo que te ronda la cabeza.</p></li>
+            <li class="day"><p class="day__when">Sábado. Carrera</p><p class="day__feel">Libertad</p><p class="day__text">Tu rato, tu ruta, tus zapatillas. A esto venías.</p></li>
+            <li class="day"><p class="day__when">Domingo. Descanso</p><p class="day__feel">Control</p><p class="day__text">Miras tu gráfica y entiendes por qué el lunes subimos un poco la carga.</p></li>
           </ol>
         </div>
         <p class="week__dots" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></p>
@@ -298,7 +401,7 @@
          ENLACE PENDIENTE: cambia el href por el del reel de Julia. Ahora lleva al perfil. -->
     <section class="julia" id="julia" aria-labelledby="julia-title">
       <div class="pin julia__pin">
-        <div class="julia__photo"><img src="img/julia.webp" alt="Julia, corredora, en su vídeo de testimonio" width="1600" height="1190" loading="lazy" /></div>
+        <div class="julia__photo"><img src="img/julia-corredora-testimonio.webp" alt="Julia, corredora, en su vídeo de testimonio" width="1600" height="1190" loading="lazy" /></div>
         <div class="wrap julia__text">
           <h2 id="julia-title" class="h1">Julia</h2>
           <p class="julia__big">Tres años lesionada de la cintilla. Mejor que te lo cuente ella.</p>
@@ -349,26 +452,30 @@
     <!-- ===================== PREGUNTAS ===================== -->
     <section class="faq" id="preguntas" aria-labelledby="faq-title">
       <div class="wrap faq__inner">
-        <h2 id="faq-title" class="h2 rise">Lo que me preguntáis siempre</h2>
+        <h2 id="faq-title" class="h2 rise">Lo que me preguntáis sobre la fisio online</h2>
         <div class="faq__list">
           <details class="q">
-            <summary>¿Funciona la fisio online?</summary>
+            <summary><h3>¿Funciona la fisio online para runners?</h3></summary>
             <p>Para una tendinopatía, sí tiene sentido: lo que recupera el tendón es el ejercicio bien dosificado, y eso se puede pautar, corregir y ajustar a distancia. Si veo que necesitas una exploración en persona o una prueba, te lo digo en la primera llamada.</p>
           </details>
           <details class="q">
-            <summary>¿Tengo que dejar de correr?</summary>
+            <summary><h3>¿Tengo que dejar de correr?</h3></summary>
             <p>No siempre. Depende de tu dolor y de cómo responde tu tendón al día siguiente. Si se puede seguir corriendo con menos carga, seguimos corriendo.</p>
           </details>
           <details class="q">
-            <summary>Me han dicho que es tendinitis. ¿Es lo mismo?</summary>
+            <summary><h3>Me han dicho que es tendinitis. ¿Es lo mismo?</h3></summary>
             <p>Es el nombre de siempre. Hoy hablamos de tendinopatía, porque el problema suele ser cuánta carga tolera el tendón y no solo una inflamación. Por eso calmarlo ayuda un rato, pero no basta.</p>
           </details>
           <details class="q">
-            <summary>¿Cuánto se tarda?</summary>
+            <summary><h3>¿Qué diferencia hay entre un fisio y un readaptador?</h3></summary>
+            <p>El fisioterapeuta es sanitario: valora la lesión y la trata. El readaptador te lleva con ejercicio desde la lesión hasta volver a entrenar. En el tendón de un corredor una cosa va detrás de la otra, y aquí las dos están en el mismo plan.</p>
+          </details>
+          <details class="q">
+            <summary><h3>¿Cuánto se tarda?</h3></summary>
             <p>Depende del tendón, del tiempo que lleves así y de tu objetivo. Un tendón necesita semanas o meses, no días. No te voy a prometer una fecha: avanzas cuando cumples los criterios de cada fase.</p>
           </details>
           <details class="q">
-            <summary>¿Cuánto cuesta?</summary>
+            <summary><h3>¿Cuánto cuesta?</h3></summary>
             <p>Te lo digo en la llamada, cuando sepa qué necesitas. La llamada es gratuita y no te compromete a nada.</p>
           </details>
         </div>
@@ -401,6 +508,7 @@
           </div>
           <button type="submit" class="btn btn--coral btn--block">Enviar por WhatsApp</button>
           <p class="form__hint" id="formHint" role="status"></p>
+          <p class="form__note">Se abre tu WhatsApp con el mensaje escrito. Esta web no guarda lo que escribes aquí.</p>
         </form>
       </div>
     </section>

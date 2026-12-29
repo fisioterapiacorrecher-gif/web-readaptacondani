@@ -16,7 +16,7 @@ Bun.serve({
       const ext = path.split(".").pop();
       return new Response(file, { headers: { "Content-Type": TYPES[ext] || "application/octet-stream" } });
     }
-    return new Response("Not found", { status: 404 });
+    return new Response(Bun.file(ROOT + "404.html"), { status: 404, headers: { "Content-Type": "text/html" } });
   },
 });
 console.log("Listening on http://localhost:4310");

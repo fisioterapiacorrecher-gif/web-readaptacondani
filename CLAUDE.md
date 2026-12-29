@@ -65,8 +65,19 @@ Se dice **"seguimiento diario e individualizado"**, nunca "1:1". CTA único: **"
 
 ## SEO ya hecho
 
-Título, meta description, Open Graph/Twitter, datos estructurados Schema.org (`MedicalBusiness`),
-`robots.txt` y `sitemap.xml`. Keyword objetivo: **"fisio online para runners"**.
+Keyword objetivo: **"fisio online para runners"** (hipótesis, sin medir volumen ni dificultad).
+
+- Medidas que seguimos: título 50-60 caracteres con la búsqueda delante; meta description 150-160; un solo H1;
+  H2 y H3 en orden; respuestas de 40-60 palabras; fotos en WebP de menos de 100 KB, con nombre descriptivo y ALT.
+- Datos estructurados `@graph` (Organization, Person, WebSite, Service, FAQPage): **solo lo que se ve en la página**.
+  Si cambia una pregunta de `#preguntas`, cambiarla también ahí. No marcar reseñas propias.
+- `404.html` con noindex, favicon con la estrella oficial, `robots.txt` abierto (también a buscadores de IA).
+- Todo sale de un **único dominio**: canonical, Open Graph, datos estructurados, robots y sitemap (comando en `README.md`).
+- Salud: sin promesas de curación ni "sin dolor"; señales de alarma visibles en el semáforo.
+- Medición (cuando haya dominio): Search Console, Bing y GA4 con Tag Manager **solo tras consentimiento**. Nunca mandar
+  a Analytics datos de salud (resultado del semáforo o texto del formulario).
+- El H1 es el lema elegido por Dani: no lleva la búsqueda, que va en la primera frase. No cambiarlo sin preguntarle.
+- Nunca meter en este repo (es **público**) documentos internos de otros negocios.
 
 ## Skills del proyecto
 

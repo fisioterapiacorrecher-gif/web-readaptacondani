@@ -242,6 +242,7 @@ html:not(.mo) .week__dots { display: none; }
 .q summary::-webkit-details-marker { display: none; }
 .q summary::after { content: ""; flex: none; width: 18px; height: 18px; color: var(--coral); background: linear-gradient(currentColor, currentColor) center / 100% 3px no-repeat, linear-gradient(currentColor, currentColor) center / 3px 100% no-repeat; transition: transform 200ms var(--ease); }
 .q[open] summary::after { transform: rotate(45deg); }
+.q h3 { font: inherit; letter-spacing: inherit; }
 .q p { padding-bottom: 26px; max-width: 62ch; color: var(--soft); }
 
 /* ---------- Contacto ---------- */
@@ -257,6 +258,7 @@ html:not(.mo) .week__dots { display: none; }
 .field ::placeholder { color: var(--soft); }
 .field [aria-invalid="true"] { border-color: var(--coral); }
 .form__hint:empty { display: none; }
+.form__note { font-size: .95rem; color: var(--soft); }
 
 /* ---------- Pie ---------- */
 .site-footer { padding-block: 64px calc(40px + env(safe-area-inset-bottom)); }
