@@ -222,6 +222,8 @@ html:not(.mo) .week__dots { display: none; }
 .tried { margin-top: clamp(72px, 10vw, 160px); font-weight: 800; font-size: clamp(1.9rem, 8.7vw, 9rem); letter-spacing: -.06em; line-height: 1.16; text-transform: uppercase; }
 .tried__yes { color: var(--coral); line-height: 1; margin-top: .25em; }
 .about__text { margin-top: 36px; font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.4; max-width: 46ch; color: var(--soft); }
+.about__cred { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--border); max-width: 52ch; }
+.about__cred strong { display: block; margin-bottom: 6px; font-size: 1.35rem; letter-spacing: -.03em; }
 
 /* ---------- Programa ---------- */
 .program { padding-block: 0 var(--pad); overflow-x: clip; }

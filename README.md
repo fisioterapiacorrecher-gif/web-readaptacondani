@@ -41,19 +41,17 @@ Al ser estática, el deploy es de los más sencillos:
 
 ## Antes de publicar — personalizar
 
-1. **Dominio en el SEO.** `rcdclinic.com` es un dominio **de ejemplo**. Si se publica así, le dice a
-   Google que la página buena es otra y puede no salir en el buscador. Se cambia en todas partes a la vez:
+1. **Dominio:** `https://rcdclinic.com/` (sin www), ya puesto en `index.html`, `robots.txt` y `sitemap.xml`.
+   Comprobar en el hosting que `www.` y `http://` redirigen a esa dirección. Si algún día cambia:
 
    ```bash
-   sed -i 's#https://rcdclinic\.com/#https://TU-DOMINIO/#g' index.html robots.txt sitemap.xml
+   sed -i 's#https://rcdclinic\.com/#https://NUEVO-DOMINIO/#g' index.html robots.txt sitemap.xml
    ```
 
-   Después, comprobar que no queda ninguno: `grep -rn "rcdclinic.com" index.html robots.txt sitemap.xml`
 2. **Versiones de prueba:** siempre con `noindex`, y quitarlo al publicar la buena.
 3. **Página 404:** comprobar en el hosting que una dirección inventada enseña `404.html` y responde 404.
-4. **Datos de Dani** en los datos estructurados y en la web: nombre completo, titulación y colegiado.
-5. **Aviso legal, privacidad y cookies** (antes de instalar cualquier medición).
-6. **Fotos:** retrato (`img/dani.jpg`) y capturas de la app (`img/app-*.jpg`, con datos de prueba).
+4. **Aviso legal, privacidad y cookies** (antes de instalar cualquier medición).
+5. **Fotos:** retrato (`img/dani.jpg`) y capturas de la app (`img/app-*.jpg`, con datos de prueba).
 
 ## Textos y colores
 

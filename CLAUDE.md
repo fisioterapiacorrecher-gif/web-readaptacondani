@@ -53,11 +53,13 @@ Se dice **"seguimiento diario e individualizado"**, nunca "1:1". CTA único: **"
 
 - WhatsApp: **+34 684 78 00 66**
 - Instagram: **@readaptacondani**
+- Titular profesional: **Daniel Correcher Sales**, fisioterapeuta por la Universitat de València, máster en Valoración,
+  Fisioterapia y Readaptación en el Deporte, colegiado **8187** (Colegio de Fisioterapeutas de la Comunitat Valenciana).
+  Se dice "fisioterapeuta con máster en readaptación". Su otra formación no se menciona (decisión suya).
 
 ## Pendiente / ideas
 
-- Poner el **dominio real** en el SEO (ahora `rcdclinic.com` de ejemplo): `index.html`
-  (canonical/Open Graph/Twitter/datos estructurados), `robots.txt`, `sitemap.xml`.
+- Publicar en **https://rcdclinic.com/** (dominio confirmado por Dani, sin www): falta elegir hosting y comprobar redirecciones.
 - Tipografía oficial (licencias web de Pragmatica y Stavok) cuando esté disponible.
 - Fotos: retrato de Dani, capturas de la app y foto propia de portada (la actual sale del manual de marca).
 - Enlace al reel de Julia.
