@@ -1,0 +1,7 @@
+# Cloudflare Pages: la dirección de prueba (*.pages.dev) no debe salir en Google.
+# No afecta a rcdclinic.com.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

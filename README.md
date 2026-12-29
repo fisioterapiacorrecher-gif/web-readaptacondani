@@ -30,14 +30,14 @@ Es estática, así que vale cualquiera de estas:
   - Con Python: `python3 -m http.server 4310` y abre `http://localhost:4310`
   - Con Node: `npx serve` (o `npx http-server`)
 
-## Publicarla (elige una)
+## Publicarla
 
-Al ser estática, el deploy es de los más sencillos:
+Plan: **Cloudflare Pages**, con el dominio comprado en IONOS.
 
-- **Netlify** (drag & drop): entra en app.netlify.com → arrastra esta carpeta → listo.
-- **Vercel**: `vercel` en la carpeta, o importando el repo de GitHub.
-- **GitHub Pages**: sube la carpeta a un repo y actívalo en Settings → Pages.
-- **Cloudflare Pages**, etc.
+- Comando de compilación: `sh publicar.sh`. Carpeta de salida: `dist`. Así no se publican las notas ni `reels-kit/`.
+- `_headers` evita que Google muestre la dirección de prueba (`*.pages.dev`).
+- **Ojo con el correo:** existe `info@rcdclinic.com`. Antes de cambiar los servidores de nombres en IONOS hay que
+  copiar a Cloudflare todos los registros de correo (MX, SPF, DKIM, DMARC y autodiscover) y comprobarlos uno a uno.
 
 ## Antes de publicar — personalizar
 
