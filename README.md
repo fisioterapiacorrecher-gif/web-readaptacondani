@@ -36,8 +36,14 @@ Plan: **Cloudflare Pages**, con el dominio comprado en IONOS.
 
 - Comando de compilación: `sh publicar.sh`. Carpeta de salida: `dist`. Así no se publican las notas ni `reels-kit/`.
 - `_headers` evita que Google muestre la dirección de prueba (`*.pages.dev`).
-- **Ojo con el correo:** existe `info@rcdclinic.com`. Antes de cambiar los servidores de nombres en IONOS hay que
-  copiar a Cloudflare todos los registros de correo (MX, SPF, DKIM, DMARC y autodiscover) y comprobarlos uno a uno.
+- **Proyecto aparte:** en esa cuenta de Cloudflare ya existe `rcd-app`, que publica la app de pacientes
+  (`app.rcdclinic.com`) desde la rama `claude/beautiful-brown-d4d5t4` de este mismo repositorio. **No tocarlo.** La landing
+  va en otro proyecto (`rcdclinic`) con la rama `claude/funny-volta-nu75bl`.
+- `rcd-app` también intenta compilar la rama de la landing y sale "Build failed": es una vista previa, no afecta a la app.
+- **DNS en IONOS, delicado:** de ahí cuelgan la app (CNAME `app`) y el correo `info@rcdclinic.com` (Google Workspace:
+  MX y TXT). Opción preferida, sin cambiar los servidores de nombres: CNAME `www` hacia Cloudflare y `rcdclinic.com`
+  redirigido a `www` desde IONOS (la dirección principal del SEO pasaría a ser con www). Pendiente de que Dani lo confirme.
+  Si se cambian los servidores de nombres, copiar antes TODOS los registros, `app` incluido.
 
 ## Antes de publicar — personalizar
 

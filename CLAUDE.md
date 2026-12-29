@@ -60,7 +60,8 @@ Se dice **"seguimiento diario e individualizado"**, nunca "1:1". CTA único: **"
 ## Pendiente / ideas
 
 - Publicar en **https://rcdclinic.com/** (dominio confirmado por Dani, sin www): comprado en IONOS, plan de alojarla en
-  Cloudflare Pages (`publicar.sh`, ver `README.md`). Hay correo en ese dominio (`info@`): no tocar los DNS sin copiar antes sus registros.
+  Cloudflare Pages (`publicar.sh`, ver `README.md`). Del DNS cuelgan el correo `info@` (Google Workspace)
+  y la app de pacientes (`app.rcdclinic.com`, proyecto `rcd-app` de Cloudflare): **no tocar ninguno de los dos**.
 - Tipografía oficial (licencias web de Pragmatica y Stavok) cuando esté disponible.
 - Fotos: retrato de Dani, capturas de la app y foto propia de portada (la actual sale del manual de marca).
 - Enlace al reel de Julia.
