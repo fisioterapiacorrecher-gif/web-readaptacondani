@@ -40,18 +40,20 @@ Plan: **Cloudflare Pages**, con el dominio comprado en IONOS.
   (`app.rcdclinic.com`) desde la rama `claude/beautiful-brown-d4d5t4` de este mismo repositorio. **No tocarlo.** La landing
   va en otro proyecto (`rcdclinic`) con la rama `claude/funny-volta-nu75bl`.
 - `rcd-app` también intenta compilar la rama de la landing y sale "Build failed": es una vista previa, no afecta a la app.
-- **DNS en IONOS, delicado:** de ahí cuelgan la app (CNAME `app`) y el correo `info@rcdclinic.com` (Google Workspace:
-  MX y TXT). Opción preferida, sin cambiar los servidores de nombres: CNAME `www` hacia Cloudflare y `rcdclinic.com`
-  redirigido a `www` desde IONOS (la dirección principal del SEO pasaría a ser con www). Pendiente de que Dani lo confirme.
-  Si se cambian los servidores de nombres, copiar antes TODOS los registros, `app` incluido.
+- **DNS en IONOS, delicado:** de ahí cuelgan la app (CNAME `app`) y el correo `info@rcdclinic.com` (Google: MX, SPF,
+  DKIM y DMARC). No se cambian los servidores de nombres ni esas líneas. Orden, cuando estén los textos legales:
+  1. Cloudflare, proyecto `rcdclinic` > Custom domains > `www.rcdclinic.com`.
+  2. IONOS: CNAME `www` hacia `rcdclinic.pages.dev`.
+  3. IONOS: redirigir `rcdclinic.com` a `https://www.rcdclinic.com/` y comprobarlo con https.
+- La web de prueba está en `https://rcdclinic.pages.dev` y se actualiza con cada push a esta rama.
 
 ## Antes de publicar — personalizar
 
-1. **Dominio:** `https://rcdclinic.com/` (sin www), ya puesto en `index.html`, `robots.txt` y `sitemap.xml`.
-   Comprobar en el hosting que `www.` y `http://` redirigen a esa dirección. Si algún día cambia:
+1. **Dominio:** `https://www.rcdclinic.com/` (con www, confirmado por Dani el 30-12-2026), ya puesto en `index.html`,
+   `robots.txt` y `sitemap.xml`. Comprobar que `rcdclinic.com` y `http://` redirigen a esa dirección. Si algún día cambia:
 
    ```bash
-   sed -i 's#https://rcdclinic\.com/#https://NUEVO-DOMINIO/#g' index.html robots.txt sitemap.xml
+   sed -i 's#https://www\.rcdclinic\.com/#https://NUEVO-DOMINIO/#g' index.html robots.txt sitemap.xml
    ```
 
 2. **Versiones de prueba:** siempre con `noindex`, y quitarlo al publicar la buena.
