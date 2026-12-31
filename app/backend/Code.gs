@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.28.0';
+const VERSION = '1.29.0';
 const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
@@ -1036,18 +1036,24 @@ const ACC = {
     let carpeta;
     try { carpeta = DriveApp.getFolderById(id); }
     catch (e) { throw publico_('No puedo abrir esa carpeta. Compártela con ' + (cfg.ADMIN_EMAIL || 'info@rcdclinic.com') + ' (Lector) y vuelve a probar.'); }
-    const docs = {}, it = carpeta.getFiles();
-    while (it.hasNext()) {
-      const f = it.next(), n = nombreComparable_(f.getName());
-      const tipo = /tratamiento|protocolo/.test(n) ? 'tratamientos' : /valoracion/.test(n) ? 'valoraciones' : '';
-      if (!tipo || docs[tipo]) continue;
-      docs[tipo] = f;
-    }
-    if (!docs.tratamientos && !docs.valoraciones) throw publico_('En esa carpeta no encuentro los documentos TRATAMIENTOS ni VALORACIONES.');
+    // Todos los documentos de la carpeta (y de sus subcarpetas): los que se llaman «valoración…» son valoraciones;
+    // el resto, tratamientos. Antes solo se leía el primero de cada tipo y los demás se ignoraban.
+    const docs = { tratamientos: [], valoraciones: [] }, otros = [];
+    const recorrer = (c, nivel) => {
+      const it = c.getFiles();
+      while (it.hasNext()) {
+        const f = it.next();
+        if (f.getMimeType() !== 'application/vnd.google-apps.document') { otros.push(f); continue; }
+        docs[/valoracion/.test(nombreComparable_(f.getName())) ? 'valoraciones' : 'tratamientos'].push(f);
+      }
+      if (nivel < 2) { const sub = c.getFolders(); while (sub.hasNext()) recorrer(sub.next(), nivel + 1); }
+    };
+    recorrer(carpeta, 0);
     const avisos = [];
+    otros.filter(f => /tratamiento|protocolo|valoracion/.test(nombreComparable_(f.getName())))
+      .forEach(f => avisos.push(`«${f.getName()}» no es un documento de Google: ábrelo y guárdalo como documento de Google (Archivo › Guardar como Documentos de Google).`));
+    if (!docs.tratamientos.length && !docs.valoraciones.length) throw publico_('En esa carpeta no encuentro documentos de Google con tus tratamientos o valoraciones.');
     const texto = f => {
-      if (!f) return '';
-      if (f.getMimeType() !== 'application/vnd.google-apps.document') { avisos.push(`«${f.getName()}» no es un documento de Google: ábrelo y guárdalo como documento de Google (Archivo › Guardar como Documentos de Google).`); return ''; }
       const r = UrlFetchApp.fetch(DRIVE_API + '/drive/v3/files/' + encodeURIComponent(f.getId()) + '/export?mimeType=text%2Fplain', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
       if (r.getResponseCode() !== 200) { avisos.push(`No he podido leer «${f.getName()}» (error ${r.getResponseCode()}).`); return ''; }
       return r.getContentText();
@@ -1059,10 +1065,28 @@ const ACC = {
       plantillas: (con.plantillas || []).map(t => ({ id: String(t.id), nombre: String(t.nombre || ''), corto: String(t.corto || '') })),
       ejercicios: (con.ejercicios || []).map(nombreComparable_),
     };
-    if (!docs.tratamientos) avisos.push('En la carpeta falta el documento TRATAMIENTOS: sigo con las plantillas de la app.');
-    if (!docs.valoraciones) avisos.push('En la carpeta falta el documento VALORACIONES: sigo con las valoraciones de la app.');
-    const plantillas = leerTratamientos_(texto(docs.tratamientos), conocidos, avisos);
-    const valoraciones = leerValoraciones_(texto(docs.valoraciones), conocidos, avisos, plantillas);
+    if (!docs.tratamientos.length) avisos.push('En la carpeta no hay documentos de tratamientos: sigo con las plantillas de la app.');
+    if (!docs.valoraciones.length) avisos.push('En la carpeta falta el documento VALORACIONES: sigo con las valoraciones de la app.');
+    // Cada documento por separado. Si un documento de tratamiento no tiene ninguna línea «TRATAMIENTO …», su nombre hace de cabecera.
+    const leidos = [], plantillas = [];
+    docs.tratamientos.sort((a, b) => a.getName() < b.getName() ? -1 : 1).forEach(f => {
+      let txt = texto(f);
+      if (txt && !lineasDoc_(txt).some(l => /^(tratamiento|protocolo|plantilla)\b/.test(nombreComparable_(l)))) txt = 'TRATAMIENTO: ' + f.getName() + '\n' + txt;
+      const ts = txt ? leerTratamientos_(txt, conocidos, avisos) : [];
+      ts.forEach(t => {
+        const i = plantillas.findIndex(x => x.id === t.id);
+        if (i >= 0) { avisos.push(`«${t.nombre}» aparece dos veces (también en «${f.getName()}»): uso la última.`); plantillas.splice(i, 1); }
+        plantillas.push(t);
+      });
+      leidos.push({ nombre: f.getName(), tipo: 'tratamientos', n: ts.length, que: ts.map(t => t.nombre) });
+    });
+    const valoraciones = {};
+    docs.valoraciones.forEach(f => {
+      const v = leerValoraciones_(texto(f), conocidos, avisos, plantillas);
+      Object.assign(valoraciones, v);
+      leidos.push({ nombre: f.getName(), tipo: 'valoraciones', n: Object.keys(v).length, que: Object.keys(v).map(k => v[k].nombre) });
+    });
+    leidos.filter(d => !d.n).forEach(d => avisos.push(`«${d.nombre}»: no he encontrado ${d.tipo === 'valoraciones' ? 'ninguna valoración (cada una empieza por «VALORACIÓN …»)' : 'ningún tratamiento con semanas («SEM 1», «DÍA 1»…)'}.`));
     if (!plantillas.length && !Object.keys(valoraciones).length) throw publico_('No he encontrado ningún tratamiento ni valoración en los documentos. Cada uno empieza por «TRATAMIENTO …» o «VALORACIÓN …».');
     const previo = plantillasDrive_();
     const ahora = new Date().toISOString();
@@ -1071,7 +1095,7 @@ const ACC = {
       borrar_('PlantillasDrive', () => true);
       plantillas.forEach(t => anadir_('PlantillasDrive', { id: t.id, tipo: 'plantilla', datos: JSON.stringify(t), actualizado: ahora }));
       Object.keys(valoraciones).forEach(k => anadir_('PlantillasDrive', { id: k, tipo: 'valoracion', datos: JSON.stringify(valoraciones[k]), actualizado: ahora }));
-      anadir_('PlantillasDrive', { id: 'estado', tipo: 'estado', datos: JSON.stringify({ avisos, carpeta: enlace }), actualizado: ahora });
+      anadir_('PlantillasDrive', { id: 'estado', tipo: 'estado', datos: JSON.stringify({ avisos, carpeta: enlace, leidos }), actualizado: ahora });
       guardarClave_('PLANTILLAS_CARPETA', id);
     });
     const nuevos = avisos.filter(a => previo.avisos.indexOf(a) < 0);
@@ -2018,5 +2042,5 @@ function plantillasDrive_() {
   const valoraciones = {};
   filas.filter(f => f.tipo === 'valoracion').forEach(f => { valoraciones[f.id] = parse_(f.datos, []); });
   return { plantillas: filas.filter(f => f.tipo === 'plantilla').map(f => parse_(f.datos, null)).filter(Boolean), valoraciones,
-    avisos: e.avisos || [], actualizado: est ? String(est.actualizado) : '', carpeta: e.carpeta || '' };
+    avisos: e.avisos || [], actualizado: est ? String(est.actualizado) : '', carpeta: e.carpeta || '', leidos: e.leidos || [] };
 }

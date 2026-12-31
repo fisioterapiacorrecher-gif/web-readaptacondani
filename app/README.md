@@ -374,3 +374,11 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - `Cuestionarios` gana la columna `visto`. El aviso «X completó su cuestionario…» se queda hasta que Dani lo abre
   (como mucho 14 días), no 3 días fijos. Pulsar el aviso abre Registros con el cuestionario desplegado y lo marca visto
   (`cuestionarioVisto`, solo panel); abrir cualquier cuestionario en Registros también.
+
+## Plantillas de Drive: todos los documentos de la carpeta (motor 1.29.0, 31/12/2026)
+
+- Antes solo se leía el primer documento «tratamiento/protocolo» y el primero «valoración»; los demás se ignoraban.
+- Ahora se leen todos los documentos de Google de la carpeta y de sus subcarpetas (2 niveles). Los que se llaman «valoración…»
+  son valoraciones; el resto, tratamientos. Cada documento se lee por separado; si uno no tiene ninguna línea «TRATAMIENTO …»,
+  su nombre hace de cabecera. Si un tratamiento sale dos veces, gana el último y se avisa.
+- `plantillasDrive.leidos`: qué documentos se han leído y qué ha salido de cada uno. El panel lo enseña en Plantillas.

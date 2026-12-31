@@ -957,6 +957,18 @@ DÍA 1:
   assert.strictEqual(ok(api({ action: 'config', token: admin })).plantillasDrive.plantillas.length, 3, 'si la lectura falla se queda lo de antes');
   assert.ok(!api({ action: 'actualizarPlantillas', token: admin, carpeta: 'https://drive.google.com/drive/folders/noexiste', conocidos }).ok);
   drive.textos.docTrat = TRAT; drive.textos.docVal = VAL; ok(api({ action: 'actualizarPlantillas', token: admin, conocidos }));
+  // Caso de Dani: un tratamiento nuevo en OTRO documento (sin la palabra «TRATAMIENTO» dentro) y otro en una subcarpeta
+  carpetas.dirPlantillas1234567890 = carpeta([['TRATAMIENTOS', 'docTrat', 'application/vnd.google-apps.document'], ['VALORACIONES', 'docVal', 'application/vnd.google-apps.document'],
+    ['Tendinopatía de isquiotibiales', 'docIsq', 'application/vnd.google-apps.document']],
+    [carpeta([['Protocolo pata de ganso', 'docPg', 'application/vnd.google-apps.document']])]);
+  drive.textos.docIsq = 'SEM 1\nDÍA 1\nPuente isométrico\nCurl nórdico excéntrico\nSEM 2\nProgresar cargas';
+  drive.textos.docPg = 'PROTOCOLO: Pata de ganso\nSEM 1\nDÍA 1\nSentadilla isométrica';
+  const pd2 = ok(api({ action: 'actualizarPlantillas', token: admin, conocidos })).plantillasDrive;
+  assert.strictEqual(pd2.plantillas.length, 5, pd2.plantillas.map(t => t.nombre).join(', '));
+  assert.ok(pd2.plantillas.some(t => /isquiotibiales/i.test(t.nombre)) && pd2.plantillas.some(t => /pata de ganso/i.test(t.nombre)));
+  assert.strictEqual(pd2.leidos.length, 4); assert.ok(pd2.leidos.find(d => d.nombre === 'TRATAMIENTOS').n === 3);
+  paso('se leen todos los documentos de la carpeta (y subcarpetas), no solo el primero; el panel dice qué ha sacado de cada uno');
+  carpetas.dirPlantillas1234567890 = dir; ok(api({ action: 'actualizarPlantillas', token: admin, conocidos }));
   paso('los tratamientos y valoraciones se leen de los documentos TRATAMIENTOS y VALORACIONES de la carpeta de Drive y avisan de lo que la app no tiene');
 }
 

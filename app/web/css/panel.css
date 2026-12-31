@@ -440,3 +440,5 @@ a.btn.btn-primary { color: var(--black); }
 .tpl-guion > p, .tpl-guion summary { padding: 8px 0; font-weight: 500; }
 .tpl-guion summary { cursor: pointer; }
 .tpl-guion ul { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 4px; color: var(--soft); }
+.tpl-leidos ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.tpl-leidos { margin-top: 10px; }
