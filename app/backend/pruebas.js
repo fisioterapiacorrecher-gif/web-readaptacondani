@@ -968,6 +968,21 @@ DÍA 1:
   assert.ok(pd2.plantillas.some(t => /isquiotibiales/i.test(t.nombre)) && pd2.plantillas.some(t => /pata de ganso/i.test(t.nombre)));
   assert.strictEqual(pd2.leidos.length, 4); assert.ok(pd2.leidos.find(d => d.nombre === 'TRATAMIENTOS').n === 3);
   paso('se leen todos los documentos de la carpeta (y subcarpetas), no solo el primero; el panel dice qué ha sacado de cada uno');
+  // Pruebas de alta en sus propios documentos: uno con cabeceras «ALTA: …» y otro cuyo nombre dice el tratamiento
+  carpetas.dirPlantillas1234567890 = carpeta([['TRATAMIENTOS', 'docTrat', 'application/vnd.google-apps.document'], ['VALORACIONES', 'docVal', 'application/vnd.google-apps.document'],
+    ['PRUEBAS DE ALTA', 'docAlta', 'application/vnd.google-apps.document'], ['Alta isquiotibiales', 'docAltaIsq', 'application/vnd.google-apps.document'],
+    ['Tendinopatía de isquiotibiales', 'docIsq', 'application/vnd.google-apps.document']]);
+  drive.textos.docAlta = 'ALTA: Tendinopatía rotuliana\nVISA-P: ≥ 90 puntos\nSALTO MONOPODAL A DISTANCIA: ≥ 95 % de la pierna sana\nCorrer 45 min sin dolor';
+  drive.textos.docAltaIsq = 'Puente a una pierna: 25 repeticiones sin dolor\nSprint progresivo: sin dolor a las 24 h';
+  const pd3 = ok(api({ action: 'actualizarPlantillas', token: admin, conocidos })).plantillasDrive;
+  const altaRot = pd3.valoraciones.rotuliana?.alta || [];
+  assert.deepStrictEqual(altaRot.map(a => a.prueba), ['VISA-P', 'SALTO MONOPODAL A DISTANCIA', 'Correr 45 min sin dolor'], JSON.stringify(pd3.valoraciones.rotuliana));
+  assert.strictEqual(altaRot[1].criterio, '≥ 95 % de la pierna sana');
+  assert.ok((pd3.valoraciones.rotuliana.pruebas || []).length, 'se mantiene la valoración de VALORACIONES');
+  const isq = pd3.plantillas.find(t => /isquiotibiales/i.test(t.nombre));
+  assert.deepStrictEqual((pd3.valoraciones[isq.id]?.alta || []).map(a => a.prueba), ['Puente a una pierna', 'Sprint progresivo']);
+  assert.ok(pd3.leidos.some(d => d.tipo === 'altas' && d.nombre === 'PRUEBAS DE ALTA' && d.n === 1));
+  paso('las pruebas de alta se leen de sus propios documentos de la carpeta y mandan sobre las de VALORACIONES');
   carpetas.dirPlantillas1234567890 = dir; ok(api({ action: 'actualizarPlantillas', token: admin, conocidos }));
   paso('los tratamientos y valoraciones se leen de los documentos TRATAMIENTOS y VALORACIONES de la carpeta de Drive y avisan de lo que la app no tiene');
 }

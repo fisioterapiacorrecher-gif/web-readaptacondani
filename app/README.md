@@ -382,3 +382,6 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
   son valoraciones; el resto, tratamientos. Cada documento se lee por separado; si uno no tiene ninguna línea «TRATAMIENTO …»,
   su nombre hace de cabecera. Si un tratamiento sale dos veces, gana el último y se avisa.
 - `plantillasDrive.leidos`: qué documentos se han leído y qué ha salido de cada uno. El panel lo enseña en Plantillas.
+- 1.30.0: los documentos cuyo nombre lleva «alta» («PRUEBAS DE ALTA», «Alta isquiotibiales»…) son pruebas de alta. Se leen
+  todos; cada «ALTA: tratamiento» abre un bloque y debajo va una prueba por línea («Prueba: criterio»). Sin cabecera, el nombre
+  del documento dice el tratamiento. Lo de varios documentos se junta por tratamiento y el alta del último documento manda.

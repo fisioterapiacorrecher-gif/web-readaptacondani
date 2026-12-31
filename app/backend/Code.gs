@@ -13,7 +13,7 @@
 
 /* ============================== Configuración ============================== */
 
-const VERSION = '1.29.0';
+const VERSION = '1.30.0';
 const DIAS_AVISO_SETTER = 5;   // el aviso del Setter sale cuando faltan estos días (solo en campaña)
 const NOMBRE_HOJA = 'RCD App · Datos';
 const DURACION_SESION_DIAS = 90;      // cuánto dura el acceso antes de volver a pedir código
@@ -1038,21 +1038,22 @@ const ACC = {
     catch (e) { throw publico_('No puedo abrir esa carpeta. Compártela con ' + (cfg.ADMIN_EMAIL || 'info@rcdclinic.com') + ' (Lector) y vuelve a probar.'); }
     // Todos los documentos de la carpeta (y de sus subcarpetas): los que se llaman «valoración…» son valoraciones;
     // el resto, tratamientos. Antes solo se leía el primero de cada tipo y los demás se ignoraban.
-    const docs = { tratamientos: [], valoraciones: [] }, otros = [];
+    const docs = { tratamientos: [], valoraciones: [], altas: [] }, otros = [];
     const recorrer = (c, nivel) => {
       const it = c.getFiles();
       while (it.hasNext()) {
         const f = it.next();
         if (f.getMimeType() !== 'application/vnd.google-apps.document') { otros.push(f); continue; }
-        docs[/valoracion/.test(nombreComparable_(f.getName())) ? 'valoraciones' : 'tratamientos'].push(f);
+        const nf = nombreComparable_(f.getName());
+        docs[/valoracion/.test(nf) ? 'valoraciones' : /\balta\b/.test(nf) ? 'altas' : 'tratamientos'].push(f);
       }
       if (nivel < 2) { const sub = c.getFolders(); while (sub.hasNext()) recorrer(sub.next(), nivel + 1); }
     };
     recorrer(carpeta, 0);
     const avisos = [];
-    otros.filter(f => /tratamiento|protocolo|valoracion/.test(nombreComparable_(f.getName())))
+    otros.filter(f => /tratamiento|protocolo|valoracion|\balta\b/.test(nombreComparable_(f.getName())))
       .forEach(f => avisos.push(`«${f.getName()}» no es un documento de Google: ábrelo y guárdalo como documento de Google (Archivo › Guardar como Documentos de Google).`));
-    if (!docs.tratamientos.length && !docs.valoraciones.length) throw publico_('En esa carpeta no encuentro documentos de Google con tus tratamientos o valoraciones.');
+    if (!docs.tratamientos.length && !docs.valoraciones.length && !docs.altas.length) throw publico_('En esa carpeta no encuentro documentos de Google con tus tratamientos o valoraciones.');
     const texto = f => {
       const r = UrlFetchApp.fetch(DRIVE_API + '/drive/v3/files/' + encodeURIComponent(f.getId()) + '/export?mimeType=text%2Fplain', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
       if (r.getResponseCode() !== 200) { avisos.push(`No he podido leer «${f.getName()}» (error ${r.getResponseCode()}).`); return ''; }
@@ -1080,13 +1081,29 @@ const ACC = {
       });
       leidos.push({ nombre: f.getName(), tipo: 'tratamientos', n: ts.length, que: ts.map(t => t.nombre) });
     });
+    // Valoraciones y documentos de pruebas de alta: todos, y lo de cada tratamiento se junta (las pruebas de alta del último documento mandan)
     const valoraciones = {};
+    const juntar = v => Object.keys(v).forEach(k => {
+      const a = valoraciones[k], b = v[k];
+      if (!a) { valoraciones[k] = b; return; }
+      ['pruebas', 'cuestionarios', 'tecnica', 'guion'].forEach(c => { a[c] = (a[c] || []).concat(b[c] || []); });
+      if ((b.alta || []).length) a.alta = b.alta;
+    });
     docs.valoraciones.forEach(f => {
       const v = leerValoraciones_(texto(f), conocidos, avisos, plantillas);
-      Object.assign(valoraciones, v);
+      juntar(v);
       leidos.push({ nombre: f.getName(), tipo: 'valoraciones', n: Object.keys(v).length, que: Object.keys(v).map(k => v[k].nombre) });
     });
-    leidos.filter(d => !d.n).forEach(d => avisos.push(`«${d.nombre}»: no he encontrado ${d.tipo === 'valoraciones' ? 'ninguna valoración (cada una empieza por «VALORACIÓN …»)' : 'ningún tratamiento con semanas («SEM 1», «DÍA 1»…)'}.`));
+    docs.altas.forEach(f => {
+      let txt = texto(f);
+      // Sin ninguna línea «ALTA: tratamiento», el documento entero es el alta del tratamiento que dice su nombre («Alta rotuliana»)
+      if (txt && !lineasDoc_(txt).some(l => /^(sesion de )?alta\b/.test(nombreComparable_(l)) && nombreDeCabecera_(l))) txt = 'SESIÓN DE ALTA: ' + f.getName() + '\n' + txt;
+      const v = txt ? leerValoraciones_(txt, conocidos, avisos, plantillas) : {};
+      Object.keys(v).forEach(k => { if (!(v[k].alta || []).length) delete v[k]; });
+      juntar(v);
+      leidos.push({ nombre: f.getName(), tipo: 'altas', n: Object.keys(v).length, que: Object.keys(v).map(k => `${v[k].nombre} (${v[k].alta.length} prueba${v[k].alta.length === 1 ? '' : 's'})`) });
+    });
+    leidos.filter(d => !d.n).forEach(d => avisos.push(`«${d.nombre}»: no he encontrado ${d.tipo === 'valoraciones' ? 'ninguna valoración (cada una empieza por «VALORACIÓN …»)' : d.tipo === 'altas' ? 'pruebas de alta (pon una línea «ALTA: nombre del tratamiento» y debajo una prueba por línea, «Prueba: criterio»)' : 'ningún tratamiento con semanas («SEM 1», «DÍA 1»…)'}.`));
     if (!plantillas.length && !Object.keys(valoraciones).length) throw publico_('No he encontrado ningún tratamiento ni valoración en los documentos. Cada uno empieza por «TRATAMIENTO …» o «VALORACIÓN …».');
     const previo = plantillasDrive_();
     const ahora = new Date().toISOString();
@@ -2002,7 +2019,7 @@ function leerValoraciones_(txt, conocidos, avisos, plantillas) {
     if (!v) return;
     // Apartado nuevo: una línea en mayúsculas o que termina en «:» sin nada detrás
     const cab = l.split(':')[0].trim(), mayus = cab === cab.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(cab);
-    const esApartado = /:$/.test(l) || (mayus && (/\s/.test(cab) || /cuestionario|prueba|test|tecnica|video|criterio|objetivo|explicacion/.test(nombreComparable_(cab))));
+    const esApartado = /:$/.test(l) || (tipo !== 'alta' || !/:\s*\S/.test(l)) && (mayus && (/\s/.test(cab) || /cuestionario|prueba|test|tecnica|video|criterio|objetivo|explicacion/.test(nombreComparable_(cab))));
     if (esApartado) {
       const titulo = mayus1_(cab.toLowerCase());
       const clase = /cuestionario/.test(n) ? 'cuestionarios' : /video.*tecnica|tecnica/.test(n) ? 'tecnica' : /criterio|alta/.test(n) || tipo === 'alta' ? 'alta' : /prueba|test|funcional|especific/.test(n) ? 'pruebas' : 'guion';
