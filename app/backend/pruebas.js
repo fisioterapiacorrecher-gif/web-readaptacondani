@@ -987,4 +987,19 @@ DÍA 1:
   paso('los tratamientos y valoraciones se leen de los documentos TRATAMIENTOS y VALORACIONES de la carpeta de Drive y avisan de lo que la app no tiene');
 }
 
+{
+  // Vídeo de un ejercicio de su plan a través del motor (el iPhone no puede bajarlo directo de Drive)
+  const vid = '1VideoDeEjercicioDeDani0123456789';
+  ok(api({ action: 'crearPaciente', token: admin, nombre: 'Vicente Vídeo', email: 'vicente.video@ejemplo.com', plantilla: 'aquiles' }));
+  ok(api({ action: 'pedirCodigo', email: 'vicente.video@ejemplo.com' }));
+  const tV = ok(api({ action: 'verificarCodigo', email: 'vicente.video@ejemplo.com', codigo: ultimoCodigo() })).token;
+  const pidV = ctx.buscar_('Pacientes', x => x.email === 'vicente.video@ejemplo.com')[0].id;
+  drive.archivos[vid] = { getSize: () => 4, getMimeType: () => 'video/quicktime', getBlob: () => ({ getBytes: () => [1, 2, 3, 4] }) };
+  assert.ok(!api({ action: 'videoEjercicio', token: tV, id: vid }).ok, 'un vídeo que no está en su plan no se sirve');
+  ctx.anadir_('Prescripcion', { id: 'pr-video', pacienteId: pidV, semana: 1, dia: 1, orden: 9, tipo: 'fuerza', ejercicio: 'L-T', publicada: 'si', video: 'https://drive.google.com/file/d/' + vid + '/view' });
+  const r = ok(api({ action: 'videoEjercicio', token: tV, id: vid }));
+  assert.strictEqual(r.tipo, 'video/quicktime'); assert.strictEqual(r.datos, Buffer.from([1, 2, 3, 4]).toString('base64'));
+  paso('el vídeo de un ejercicio de su plan se ve dentro de la app a través del motor; otros vídeos no');
+}
+
 console.log(`\nTodo correcto: ${pasos} pruebas.`);

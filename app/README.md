@@ -385,3 +385,10 @@ la app), Mejoras del servicio, Página web y Experiencia de los pacientes. Redes
 - 1.30.0: los documentos cuyo nombre lleva «alta» («PRUEBAS DE ALTA», «Alta isquiotibiales»…) son pruebas de alta. Se leen
   todos; cada «ALTA: tratamiento» abre un bloque y debajo va una prueba por línea («Prueba: criterio»). Sin cabecera, el nombre
   del documento dice el tratamiento. Lo de varios documentos se junta por tratamiento y el alta del último documento manda.
+
+## Vídeos de ejercicios dentro de la app (motor 1.31.0, 2/1/2027)
+
+- La ficha del ejercicio reproduce el vídeo de Drive con el reproductor del móvil. Orden: copia guardada en el móvil
+  (caché `rcd-videos`) → descarga directa de Drive → el motor (`videoEjercicio`, solo vídeos de la prescripción de ese
+  paciente, hasta 20 MB) → reproductor de Drive incrustado. Drive sirve el archivo como octet-stream y sin sesión de Google
+  no deja bajarlo desde Safari; por eso el paso por el motor.

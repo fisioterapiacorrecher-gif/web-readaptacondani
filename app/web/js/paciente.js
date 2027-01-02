@@ -308,11 +308,20 @@
   /* Drive sirve el archivo como «octet-stream» y el iPhone no lo reproduce así: se descarga, se le pone tipo de vídeo y se
      reproduce desde la memoria (los de ejercicios son cortos). Se guarda en la sesión para no volver a bajarlo. */
   const videosDrive = {};
+  const blobVideo = b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }));
   function verVideoDrive(id) {
-    return videosDrive[id] = videosDrive[id] || fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download`)
-      .then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error('no'); return r.blob(); })
-      .then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' })))
-      .catch(x => { delete videosDrive[id]; throw x; });
+    const clave = '/__ejercicio/' + id;
+    return videosDrive[id] = videosDrive[id] || (async () => {
+      // 1) Guardado en el móvil de otra vez
+      try { const r = await (await caches.open('rcd-videos')).match(clave); if (r) return blobVideo(await r.blob()); } catch { }
+      let b = null;
+      // 2) Directo de Drive (si el vídeo es público y el navegador lo deja)
+      try { const r = await fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download`); if (r.ok && !/text\/html/.test(r.headers.get('content-type') || '')) b = await r.blob(); } catch { }
+      // 3) A través del motor, que es el dueño de los vídeos
+      if (!b) { const r = await api('videoEjercicio', { id }); const bin = atob(r.datos), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); b = new Blob([a]); }
+      try { (await caches.open('rcd-videos')).put(clave, new Response(b)); } catch { }
+      return blobVideo(b);
+    })().catch(x => { delete videosDrive[id]; throw x; });
   }
   function aDrive(el, id, e) {
     el.replaceWith(Object.assign(document.createElement('iframe'), { src: `https://drive.google.com/file/d/${id}/preview`, title: 'Vídeo: ' + e.ejercicio, allow: 'autoplay; fullscreen', allowFullscreen: true }));
