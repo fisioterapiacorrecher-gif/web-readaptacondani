@@ -55,7 +55,7 @@ input[type="email"], input[type="tel"], input[type="number"], input[type="text"]
   color-scheme: light;
 }
 [data-tema="claro"] body { background: var(--bg); color: var(--text); }
-[data-tema="claro"] .sheet, [data-tema="claro"] .modal, [data-tema="claro"] .survey-progress { background: var(--bg); box-shadow: 0 -12px 40px rgba(0,0,0,.12); }
+[data-tema="claro"] .sheet, [data-tema="claro"] .modal, [data-tema="claro"] .survey-progress, [data-tema="claro"] .falta-dlg, [data-tema="claro"] .aviso-version { background: var(--bg); box-shadow: 0 -12px 40px rgba(0,0,0,.12); }
 [data-tema="claro"] .tabs, [data-tema="claro"] .qfoot { background: rgba(255,251,232,.94); }
 [data-tema="claro"] .scrim, [data-tema="claro"] .scrim.open { background: rgba(0,0,0,.35); }
 [data-tema="claro"] .timeline li::before { border-color: var(--bg); }
@@ -405,3 +405,4 @@ details.cq > summary .v small { font-size: 11px; margin-left: 2px; }
 .camp-hist > summary { padding: 12px 16px; }
 .camp-hist ul { margin: 0; padding: 0 16px; }
 .camp-hist .mt-add { margin: 4px 16px 14px; }
+[data-tema="claro"] .falta-dlg::backdrop { background: rgba(0,0,0,.35); }
