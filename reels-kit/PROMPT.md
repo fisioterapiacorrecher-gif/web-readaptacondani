@@ -219,9 +219,18 @@ palabras destacadas, demasiados sonidos y demasiados zooms a la vez. Lo que apro
 | `anim_compartir.py` | botón de enviar + aviones de papel repetidos hasta el amigo | CTA "envíaselo a ese amigo" |
 | `anim_sin.py` | jeringa y electrodo que se tachan con señal de prohibido | "sin agujas y sin corrientes molestas" |
 | `anim_carga.py` | barras que crecen + flecha menta que sube | "aumenta la capacidad de carga del tendón" |
+| `anim_tenocitos.py` | células-albañil entre las fibras: `albaniles` (casco, martillo, colágeno nuevo), `vagos` (duermen y un dedo les da el toque), `quimica` (carga → efecto químico → repara), `pasivo` (masaje/máquina/crema y siguen durmiendo), `casco` | «Qué necesita tu tendón» |
+| `anim_chat.py` | grupo FAMILIA: 3 mensajes sin respuesta → audio a gritos → contestan todos (arriba, con subtítulos debajo) | "es como el grupo de WhatsApp de la familia" |
+| `anim_dosis.py` | medidor POCA / ADECUADA / DEMASIADA con aguja | "ni demasiado que lo irrite, ni muy poco" |
+| `anim_ondas.py` | `ondas`: cabezal que manda pulsos al tendón · `golpes`: martillito | "impulsos que una máquina envía", "golpecitos" |
+| `anim_compara.py` | dos barras que llegan al mismo nivel | "no tienen más beneficio que…" |
+| `anim_iceberg.py` | `punta`: zapatilla en la punta y la cámara descubre lo de debajo · `error`: aspa y se enciende lo de debajo | "la punta del iceberg" |
+| `anim_pie.py` | pie pronador desde atrás, músculo más potente / más débil, colapsa | "tu pie colapsará" |
+| `anim_mitos.py` | lista que se tacha de golpe (`mito:`) o filas con aspa (`no:`) | "te estaría engañando", "por sí solas no van a…" |
+| `anim_comentarios.py` | casilla de comentario que se escribe sola + burbujas | CTA "déjame en comentarios" |
 | `animacion_estabilidad.py` | `eje`: modelo anatómico de frente (silueta de `assets/modelo_frontal.png`, la lámina de Dani) con CADERA → RODILLA → PIE que se encienden y se unen · `cintilla`: zoom-out desde la cintilla iliotibial hasta la pierna entera con dolor en la cara externa de la rodilla · (`fisio`, `correr`, `fuerza`: personas planas, sustituidas por vídeos reales) | «La clave para recuperar tu cintilla» |
 
-Para una idea nueva, crea un módulo con `anim_base.py` (canvas ×2, `to_full`, `fade_io`, easings, colores) y ponlo
+Para una idea nueva, crea un módulo con `sk.py` (skia: más rápido y fino; `lienzo`, `sale`, `text`, `pill`, `cruz`, `dolor`) o con `anim_base.py`, y ponlo
 en `graphics` con `"module"`. Ideas que encajan: sol-luna (paso de días), reloj, carga/peso, fibras que se ordenan.
 
 ---
@@ -271,7 +280,7 @@ Trabaja en el scratchpad: `vN/ENTRADA/` (descargas) y `vN/TRABAJO/`.
    Tamaños con `from medir import fit`. Aplica §3-§5 desde la primera versión.
 7. **Animaciones**: pruébalas con `probar.py` sobre un fotograma real.
 8. `textos.py` → `audio.py` → limitador + fundido final:
-   `ffmpeg -i mix_raw.wav -af "alimiter=limit=0.97:attack=3:release=60:level=disabled,afade=t=out:st=<END-0.3>:d=0.3" -ar 48000 -c:a pcm_s16le mix.wav`
+   `ffmpeg -i mix_raw.wav -af "aresample=192000,alimiter=limit=0.84:attack=3:release=60:level=disabled,aresample=48000,afade=t=out:st=<END-0.3>:d=0.3" -ar 48000 -c:a pcm_s16le mix.wav` (limitar a 192 kHz: así el pico real no pasa de -1 dB)
 9. **Render** (`render.py`) en segundo plano: ~25-30 min con animaciones (10 min sin ellas) + 4 min de
    compresión. Encadena render + compresión en un solo comando y avisa a Dani de cuánto falta si pregunta.
    Si hay dos vídeos, **en cola** (uno detrás de otro), no a la vez.
@@ -286,6 +295,14 @@ Trabaja en el scratchpad: `vN/ENTRADA/` (descargas) y `vN/TRABAJO/`.
 12. **Entregar** con `SendUserFile` (nombre claro: `Reel_<tema>_vN.mp4`), resumen corto de qué cambió y qué
     sonidos revisar. Recuérdale subirlo desde el iPhone (HDR).
 13. Cuando apruebe, guarda su `edit.json` como `ejemplo-<tema>/` y lo aprendido en este prompt; commit + push.
+
+### Más rápido (ene 2027)
+- `palabras.py`: tiempos por palabra reales en segundos (en vez de repartir por sílabas). Sirve también para **elegir tomas**
+  de un bruto con repeticiones; monta luego una base con `trim`+`concat` (fundidos de audio de 10-20 ms en cada corte).
+- `render_tramos.py`: render por trozos en paralelo; con el último argumento se repiten solo los tramos corregidos.
+- `TRAMO=t,t+0.034 render.py …` saca un fotograma final exacto: revisa así todos los textos antes del render completo.
+- Ropa clara al final del vídeo → `"sombra_suave": false` para que se lean los subtítulos.
+- `subs_fuera: [[ini,fin]]` quita de los subtítulos una palabra que ya sale en grande mientras conviven (`keep_subs`).
 
 ### Trucos técnicos
 - libass no escribe transparencia: `render.py` dibuja los textos sobre negro y sobre blanco y calcula el alfa.

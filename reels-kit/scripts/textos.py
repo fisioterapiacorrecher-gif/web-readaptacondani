@@ -31,13 +31,14 @@ def in_card(t): return any(c["st"]-0.05<=t<c["en"]+0.05 for c in cards)
 keys+=[(G["st"],G["en"]) for G in E.get("graphics",[]) if G.get("hide_subs")]   # gráficos que sustituyen al subtítulo (p. ej. listas)
 def in_key(t): return any(a-0.08<=t<b for a,b in keys)
 def clip_to_key(st,en):
-    for a,b in keys:
+    for a,b in keys+[(E["hook"]["lines"][0][1],0)]:
         if st<a<en: en=a
     return en
 # 1) white one-word subtitles (hidden while a key text is on screen)
 ITEMS=[]   # (inicio, fin, [(palabra, roja)])
 for st,en,txt,red in W:
-    if st<E["hook"]["end"]-0.07 or in_key(st): continue
+    if (E["hook"]["lines"][0][1]-0.05<=st<E["hook"]["end"]-0.07) or in_key(st): continue   # antes del título sí hay subtítulos
+    if any(a-0.02<=st<b-0.02 for a,b in E.get("subs_fuera",[])): continue   # palabras sueltas que ya salen en grande
     txt=re.sub(r'[¿?¡!.,:;]','',txt).lower()
     ITEMS.append([st,min(en,E["END"]),[(txt,red)]])
 G_=E.get("subs_grupo")   # [palabras_max, ancho_max_px]: subtítulos de 2-3 palabras que duran más (Dani: "van muy rápidos")

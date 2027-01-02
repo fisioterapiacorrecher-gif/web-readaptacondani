@@ -1,5 +1,6 @@
 import sys, json, subprocess, numpy as np, cv2
 # Uso: python3 -I render.py edit.json subs.ass audio.wav salida.mp4 [segundos_max_para_prueba]
+# Por tramos: TRAMO=12.0,24.0 python3 -I render.py ... -> solo ese trozo y sin audio (ver render_tramos.py, que los lanza en paralelo y los une)
 import os
 KIT=os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[0])))
 E=json.load(open(sys.argv[1])); ASS=sys.argv[2]; AUD=sys.argv[3]; out=sys.argv[4]
@@ -14,7 +15,9 @@ def modulo(name):   # cada animación puede usar su propio módulo ("module" en 
         MODS[name]=m
     return MODS[name]
 for G_ in E.get("graphics",[]): G_["_mod"]=modulo(G_.get("module",E.get("graphic_module","animacion_tendon")))
-W,H,FPS=1080,1920,30; END=E["END"]; NF=int(round(END*FPS))
+W,H,FPS=1080,1920,30; END=E["END"]; NF=int(round(END*FPS)); I0=0; TR=os.environ.get('TRAMO')
+if TR: I0=int(round(float(TR.split(',')[0])*FPS)); NF=min(NF,int(round(float(TR.split(',')[1])*FPS)))-I0
+T0=I0/FPS
 # ---- sRGB (SDR graphics) -> HLG code values in BT.2020 (SDR white = 75% HLG, BT.2408)
 M=np.array([[0.6274,0.3293,0.0433],[0.0691,0.9195,0.0114],[0.0164,0.0880,0.8956]],np.float32)
 a_,b_,c_=0.17883277,0.28466892,0.55991073
@@ -24,19 +27,20 @@ def to_hlg(rgb,ref=0.203):
     Y=np.maximum(l2@np.array([0.2627,0.6780,0.0593],np.float32),1e-6)[...,None]
     E_=np.clip(l2*Y**(-0.2/1.2),0,1)
     return np.where(E_<=1/12,np.sqrt(3*E_),a_*np.log(np.maximum(12*E_-b_,1e-6))+c_).astype(np.float32)
-dec=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-i",E["video"],"-vf",
-  f"trim=duration={E.get('video_end',E['END'])},tpad=stop_mode=clone:stop_duration=3,fps=30,scale=in_color_matrix=bt2020:in_range=tv:out_range=pc,format=rgb48le",
+dec=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-ss",f"{T0:.5f}","-i",E["video"],"-vf",
+  f"trim=duration={E.get('video_end',E['END'])-T0},tpad=stop_mode=clone:stop_duration=3,fps=30,scale=in_color_matrix=bt2020:in_range=tv:out_range=pc,format=rgb48le",
   "-frames:v",str(NF),"-f","rawvideo","-pix_fmt","rgb48le","-"],stdout=subprocess.PIPE)
 ovr=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-f","lavfi","-i",f"color=c=black:s=1080x1920:r=30:d={END+1}","-f","lavfi","-i",f"color=c=white:s=1080x1920:r=30:d={END+1}",
-  "-filter_complex",f"[0]format=rgb24,ass={ASS}:fontsdir={FONTS}[b];[1]format=rgb24,ass={ASS}:fontsdir={FONTS}[w];[b][w]vstack",
+  "-filter_complex",f"[0]format=rgb24,setpts=PTS+{T0}/TB,ass={ASS}:fontsdir={FONTS}[b];[1]format=rgb24,setpts=PTS+{T0}/TB,ass={ASS}:fontsdir={FONTS}[w];[b][w]vstack,setpts=PTS-STARTPTS",
   "-frames:v",str(NF),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
-enc=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-f","rawvideo","-pix_fmt","rgb48le","-s","1080x1920","-r","30","-i","-","-i",AUD,
-  "-vf","scale=out_color_matrix=bt2020:out_range=tv:in_range=pc,format=yuv420p10le","-map","0:v","-map","1:a","-t",str(END),
+enc=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-f","rawvideo","-pix_fmt","rgb48le","-s","1080x1920","-r","30","-i","-"]+([] if TR else ["-i",AUD])+[
+  "-vf","scale=out_color_matrix=bt2020:out_range=tv:in_range=pc,format=yuv420p10le","-map","0:v"]+([] if TR else ["-map","1:a"])+["-t",str(NF/FPS),
   "-c:v","libx265","-preset","medium","-crf","17","-x265-params","log-level=error:colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc:range=limited",
   "-tag:v","hvc1","-color_primaries","bt2020","-color_trc","arib-std-b67","-colorspace","bt2020nc","-color_range","tv",
   "-c:a","aac","-b:a","192k","-movflags","+faststart",out,"-y"],stdin=subprocess.PIPE)
 BRS=E.get("broll") or []                 # uno o varios vídeos de apoyo: {"st","en","offset","path","hdr",...} o una lista
 if isinstance(BRS,dict): BRS=[BRS]
+if TR: BRS=[B for B in BRS if B['st']<T0+NF/FPS and B['en']>T0]
 for BR in BRS:
     nb=int(round((BR["en"]-BR["st"])*FPS))
     sp=f"setpts=PTS/{BR['speed']}," if BR.get("speed") else ""   # "speed": 1.6 -> el clip va más rápido (grabación de pantalla)
@@ -127,7 +131,7 @@ fb=W*H*6; ob=W*H*2*3; last=None
 for i in range(NF):
     raw=dec.stdout.read(fb)
     if len(raw)<fb: raw=last
-    last=raw; t=i/FPS
+    last=raw; t=(i+I0)/FPS
     f=np.frombuffer(raw,np.uint16).reshape(H,W,3).astype(np.float32)/65535.0
     z=zoom(t)
     if abs(z-1)>1e-4:
