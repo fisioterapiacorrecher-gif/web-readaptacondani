@@ -9,6 +9,7 @@
   let Y = null;            // datos de «yo»
   let dia = 1;             // día del plan que se está viendo
   let actual = null;       // ejercicio abierto en la hoja
+  let hojaPrevio = null;   // lo que ya había guardado de ese ejercicio
   const escalas = {};      // valores elegidos en cada escala
 
   /* ---------- Arranque y acceso ---------- */
@@ -284,15 +285,20 @@
           <input type="number" inputmode="numeric" class="s-val" value="${esc(g?.valor ?? (parseFloat(e.valor) || ''))}" aria-label="${e.unidad === 's' ? 'Segundos' : 'Repeticiones'} serie ${s}">
           <input type="number" inputmode="decimal" step="0.5" class="s-kg" value="${esc(g?.kg ?? (e.kg || 0))}" aria-label="Kilos extra serie ${s}">
           <button class="tick" type="button" aria-pressed="${g ? g.hecha : false}" aria-label="Serie ${s} hecha"><svg width="18" height="18"><use href="#i-check"></use></svg></button>`;
-        const t = $('.tick', row); t.addEventListener('click', () => t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true')));
+        const t = $('.tick', row); t.addEventListener('click', () => { t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true')); etiquetaHoja(); });
         cont.appendChild(row);
       }
     }
     limpiarEscala('exercise');
     if (previo && previo.dolor !== '') { const b = $$('[data-scale="exercise"] button')[previo.dolor]; b?.click(); }
-    $('#sheet-done').textContent = previo ? 'Guardar cambios' : 'Marcar como hecho';
+    hojaPrevio = previo; etiquetaHoja();
     $('#scrim').classList.add('open'); $('#sheet').classList.add('open'); $('#sheet').scrollTop = 0;
     setTimeout(() => $('#sheet-title').focus({ preventScroll: true }), 50);
+  }
+  /* Botón de la hoja: sin series marcadas, «Marcar como hecho» las da todas por hechas; si marcas solo algunas, se guardan solo esas. */
+  function etiquetaHoja() {
+    const ticks = $$('#sheet-sets .tick'), n = ticks.filter(t => t.getAttribute('aria-pressed') === 'true').length;
+    $('#sheet-done').textContent = hojaPrevio ? 'Guardar cambios' : (!ticks.length || !n || n === ticks.length) ? 'Marcar como hecho' : `Guardar ${n} de ${ticks.length} series`;
   }
   function cerrarHoja() { $('#scrim').classList.remove('open'); $('#sheet').classList.remove('open'); foco?.focus?.(); }
   $('#scrim').addEventListener('click', cerrarHoja);
@@ -305,7 +311,8 @@
     const datos = { prescripcionId: e.id, dolor: escalas.exercise ?? '' };
     if (e.tipo === 'cardio') Object.assign(datos, { distancia: $('#c-dist').value, tiempo: $('#c-time').value, velMax: $('#c-vel').value });
     else {
-      $$('#sheet-sets .tick').forEach(t => { if (btn.textContent === 'Marcar como hecho') t.setAttribute('aria-pressed', 'true'); });
+      const ticks = $$('#sheet-sets .tick');
+      if (!hojaPrevio && !ticks.some(t => t.getAttribute('aria-pressed') === 'true')) ticks.forEach(t => t.setAttribute('aria-pressed', 'true'));   // nada marcado: hecho entero
       datos.series = $$('#sheet-sets .set').map(r => ({ valor: $('.s-val', r).value, kg: $('.s-kg', r).value, hecha: $('.tick', r).getAttribute('aria-pressed') === 'true' }));
     }
     btn.disabled = true;
