@@ -311,10 +311,16 @@
     if (!actual?.video) { ev.preventDefault(); return; }
     const id = idDrive(actual.video); if (!id) return;
     ev.preventDefault();
-    const box = $('#video-dentro');
-    box.innerHTML = `<iframe src="https://drive.google.com/file/d/${id}/preview" title="Vídeo: ${esc(actual.ejercicio)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    const box = $('#video-dentro'), titulo = esc(actual.ejercicio);
+    // Primero el reproductor del propio móvil (limpio y a su tamaño); si Drive no lo sirve así (vídeos muy grandes), el de Drive
+    box.innerHTML = `<video src="https://drive.usercontent.google.com/download?id=${id}&export=download" controls playsinline loop preload="auto" aria-label="Vídeo: ${titulo}"></video>
       <a class="mute" href="${esc(actual.video)}" target="_blank" rel="noopener">¿No carga? Ábrelo en Drive</a>`;
+    const v = $('video', box);
+    v.addEventListener('error', () => {
+      v.replaceWith(Object.assign(document.createElement('iframe'), { src: `https://drive.google.com/file/d/${id}/preview`, title: 'Vídeo: ' + actual.ejercicio, allow: 'autoplay; fullscreen', allowFullscreen: true }));
+    }, { once: true });
     box.hidden = false; $('#video-btn').hidden = true;
+    v.play().catch(() => {});
   });
 
   $('#sheet-done').addEventListener('click', async () => {
