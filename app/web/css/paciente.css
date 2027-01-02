@@ -397,3 +397,8 @@ button.dia-s.descanso { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .falta-dlg[open] { animation: falta-in .2s var(--ease); } }
 @keyframes falta-in { from { opacity: 0; transform: scale(.96); } }
 .falta-dlg { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+/* Vídeo de Drive dentro de la ficha del ejercicio */
+.video-dentro { display: grid; gap: 6px; }
+.video-dentro[hidden] { display: none; }
+.video-dentro iframe { width: 100%; aspect-ratio: 3 / 4; max-height: 62vh; border: 0; border-radius: 16px; background: #000; }
+.video-dentro a { font-size: 13px; justify-self: center; }

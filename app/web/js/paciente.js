@@ -253,6 +253,7 @@
     $('#sheet-cat').textContent = `Ejercicio ${i + 1} de ${total} · ${e.tipo === 'cardio' ? 'Cardio' : 'Fuerza'}`;
     $('#sheet-title').textContent = e.ejercicio;
     const video = $('#video-btn');
+    $('#video-dentro').hidden = true; $('#video-dentro').innerHTML = ''; video.hidden = false;
     if (e.video) { video.href = e.video; video.classList.remove('off'); $('#video-note').textContent = 'Ver el vídeo de Dani'; video.removeAttribute('aria-disabled'); }
     else { video.removeAttribute('href'); video.classList.add('off'); $('#video-note').textContent = 'Dani aún no ha añadido el vídeo'; video.setAttribute('aria-disabled', 'true'); }
     const c = e.tipo === 'cardio' ? e.cardio : null;
@@ -304,7 +305,17 @@
   $('#scrim').addEventListener('click', cerrarHoja);
   $('#sheet-close').addEventListener('click', cerrarHoja);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarHoja(); cerrarQ(); } });
-  $('#video-btn').addEventListener('click', ev => { if (!actual?.video) ev.preventDefault(); });
+  // Los vídeos de Drive se ven dentro de la app con el reproductor de Drive; si no es de Drive, se abre aparte como antes
+  const idDrive = u => (String(u || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/) || [])[1];
+  $('#video-btn').addEventListener('click', ev => {
+    if (!actual?.video) { ev.preventDefault(); return; }
+    const id = idDrive(actual.video); if (!id) return;
+    ev.preventDefault();
+    const box = $('#video-dentro');
+    box.innerHTML = `<iframe src="https://drive.google.com/file/d/${id}/preview" title="Vídeo: ${esc(actual.ejercicio)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <a class="mute" href="${esc(actual.video)}" target="_blank" rel="noopener">¿No carga? Ábrelo en Drive</a>`;
+    box.hidden = false; $('#video-btn').hidden = true;
+  });
 
   $('#sheet-done').addEventListener('click', async () => {
     const e = actual, btn = $('#sheet-done');
