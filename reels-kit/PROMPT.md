@@ -303,6 +303,8 @@ Trabaja en el scratchpad: `vN/ENTRADA/` (descargas) y `vN/TRABAJO/`.
 - `TRAMO=t,t+0.034 render.py …` saca un fotograma final exacto: revisa así todos los textos antes del render completo.
 - Ropa clara al final del vídeo → `"sombra_suave": false` para que se lean los subtítulos.
 - `subs_fuera: [[ini,fin]]` quita de los subtítulos una palabra que ya sale en grande mientras conviven (`keep_subs`).
+- `"subs_sombra": "fuerte"`: halo oscuro pegado a la letra. Úsalo si los subtítulos caen sobre ropa o fondo claros (p. ej. sudadera gris clara).
+- Dos animaciones seguidas: que se crucen al menos 0,2 s (`st` de la segunda antes del `en` de la primera) para que no aparezca Dani un instante entre medias.
 
 ### Trucos técnicos
 - libass no escribe transparencia: `render.py` dibuja los textos sobre negro y sobre blanco y calcula el alfa.

@@ -157,9 +157,10 @@ for i in range(NF):
             if t>en-0.18: q=(en-t)/0.18; a*=q; s*=0.97+0.03*q
             f=blurbg(f,max(0,min(1,(t-st)/0.18,(en-t)/0.18)))
             over(f,cv2.resize(im,None,fx=s*csc,fy=s*csc,interpolation=cv2.INTER_AREA),540,ccy,a)
+    ba=min(1,sum(min(1,(t-G["st"])/0.2,(G["en"]-t)/0.2) for G in GR if G.get("blur",True) and G["st"]<=t<=G["en"]))
+    if ba>0: f=blurbg(f,ba)   # se suma: si dos animaciones se cruzan, el fondo no se aclara entre medias
     for G in GR:
         if G["st"]<=t<=G["en"]:
-            if G.get("blur",True): f=blurbg(f,max(0,min(1,(t-G["st"])/0.2,(G["en"]-t)/0.2)))
             g=G["_mod"].draw(t,G.get("scene",""),G["st"],G["en"],G.get("pulses",[]),G.get("broken",[]))
             IR=G.get("iris")   # transición: la animación se abre en círculo desde un punto (p. ej. el agujero de la camilla)
             if g is not None and IR and t<G["st"]+IR["d"]:

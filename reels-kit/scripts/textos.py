@@ -76,6 +76,8 @@ for st,en,ws in ITEMS:
     txt=ws[0][0]
     pop=r"\fscx86\fscy86\t(0,110,0.6,\fscx100\fscy100)"
     D(0,st,en,"W",f"\\an5\\pos(540,{y+4})\\c&H000000&\\alpha{'&HA8&' if SOFT else '&H70&'}\\blur9{pop}",txt)
+    if E.get("subs_sombra")=="fuerte":   # ropa o fondo claros: halo oscuro pegado a la letra para que se lea
+        D(0,st,en,"W",f"\\an5\\pos(540,{y+3})\\c&H000000&\\3c&H000000&\\bord5\\alpha&H48&\\blur7{pop}",txt)
     D(1,st,en,"W",f"\\an5\\pos(540,{y})\\c{WH}{pop}",txt)
 # 2) title: stacked, centred, tight, big
 H=E["hook"]
