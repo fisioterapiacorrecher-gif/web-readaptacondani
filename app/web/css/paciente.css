@@ -403,3 +403,4 @@ button.dia-s.descanso { cursor: pointer; }
 .video-dentro iframe { width: 100%; aspect-ratio: 3 / 4; max-height: 62vh; border: 0; border-radius: 16px; background: #000; }
 .video-dentro video { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: 62vh; border-radius: 16px; background: #000; }
 .video-dentro a { font-size: 13px; justify-self: center; }
+.video-carga { display: grid; place-items: center; min-height: 200px; border-radius: 16px; background: var(--surface); color: var(--text-mute); font-size: 14px; }

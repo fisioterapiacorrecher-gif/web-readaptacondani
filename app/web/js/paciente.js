@@ -305,22 +305,34 @@
   $('#scrim').addEventListener('click', cerrarHoja);
   $('#sheet-close').addEventListener('click', cerrarHoja);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarHoja(); cerrarQ(); } });
+  /* Drive sirve el archivo como «octet-stream» y el iPhone no lo reproduce así: se descarga, se le pone tipo de vídeo y se
+     reproduce desde la memoria (los de ejercicios son cortos). Se guarda en la sesión para no volver a bajarlo. */
+  const videosDrive = {};
+  function verVideoDrive(id) {
+    return videosDrive[id] = videosDrive[id] || fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download`)
+      .then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error('no'); return r.blob(); })
+      .then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' })))
+      .catch(x => { delete videosDrive[id]; throw x; });
+  }
+  function aDrive(el, id, e) {
+    el.replaceWith(Object.assign(document.createElement('iframe'), { src: `https://drive.google.com/file/d/${id}/preview`, title: 'Vídeo: ' + e.ejercicio, allow: 'autoplay; fullscreen', allowFullscreen: true }));
+  }
   // Los vídeos de Drive se ven dentro de la app con el reproductor de Drive; si no es de Drive, se abre aparte como antes
   const idDrive = u => (String(u || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/) || [])[1];
   $('#video-btn').addEventListener('click', ev => {
     if (!actual?.video) { ev.preventDefault(); return; }
     const id = idDrive(actual.video); if (!id) return;
     ev.preventDefault();
-    const box = $('#video-dentro'), titulo = esc(actual.ejercicio);
-    // Primero el reproductor del propio móvil (limpio y a su tamaño); si Drive no lo sirve así (vídeos muy grandes), el de Drive
-    box.innerHTML = `<video src="https://drive.usercontent.google.com/download?id=${id}&export=download" controls playsinline loop preload="auto" aria-label="Vídeo: ${titulo}"></video>
-      <a class="mute" href="${esc(actual.video)}" target="_blank" rel="noopener">¿No carga? Ábrelo en Drive</a>`;
-    const v = $('video', box);
-    v.addEventListener('error', () => {
-      v.replaceWith(Object.assign(document.createElement('iframe'), { src: `https://drive.google.com/file/d/${id}/preview`, title: 'Vídeo: ' + actual.ejercicio, allow: 'autoplay; fullscreen', allowFullscreen: true }));
-    }, { once: true });
+    const box = $('#video-dentro'), e = actual;
+    box.innerHTML = `<div class="video-carga" role="status">Cargando el vídeo…</div><a class="mute" href="${esc(e.video)}" target="_blank" rel="noopener">¿No carga? Ábrelo en Drive</a>`;
     box.hidden = false; $('#video-btn').hidden = true;
-    v.play().catch(() => {});
+    verVideoDrive(id).then(url => {
+      if (actual !== e) return;
+      const v = Object.assign(document.createElement('video'), { src: url, controls: true, loop: true, playsInline: true });
+      v.setAttribute('playsinline', ''); v.setAttribute('aria-label', 'Vídeo: ' + e.ejercicio);
+      v.addEventListener('error', () => aDrive(v, id, e), { once: true });
+      $('.video-carga', box).replaceWith(v); v.play().catch(() => {});
+    }).catch(() => { const c = $('.video-carga', box); if (c && actual === e) aDrive(c, id, e); });
   });
 
   $('#sheet-done').addEventListener('click', async () => {
